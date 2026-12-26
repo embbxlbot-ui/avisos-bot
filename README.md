@@ -8,3 +8,4 @@ Cuenta no oficial [@espana.bxl](https://www.instagram.com/espana.bxl/).
 - Lo que aparece en el feed, también lo que se sube desde el móvil, se comparte en las stories con la función `share_stories`.
 - `reloj.yml` lo vuelve a lanzar. Usa el temporizador del entorno `espera` (Settings > Environments). Para parar el bot, desactiva los dos en Actions.
 - `renovar-token.yml` renueva `IG_TOKEN` cada lunes. Necesita el secreto `CLAVE_SECRETOS`, una clave de GitHub limitada a este repositorio con el permiso Secrets de lectura y escritura.
+- `estadisticas.yml` manda cada domingo por Telegram las estadísticas de Instagram. Las cifras no se guardan en el repositorio. La de seguidores va al secreto `IG_SEGUIDORES`, que se crea solo, para comparar con la semana siguiente.
