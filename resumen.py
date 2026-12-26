@@ -23,6 +23,8 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; avisos-bot/1.0)"}
 MONTHS = ("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre").split()
 MAX_PHRASE = 200      # una primera frase más larga no se pone: cortarla podría cambiar lo que dice
 
+CARD_PHRASE = 110     # en la tarjeta solo caben frases cortas; las demás van en el texto de la publicación
+
 
 def config():
     return json.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {"activo": False}
@@ -191,7 +193,7 @@ CARD = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>* { margin: 0; box-sizing: border-box; } .c { font-weight: 800; font-stretch: 78%; letter-spacing: -0.012em; }
 .l { flex: 1; min-height: 0; overflow: hidden; padding: 44px 80px 0; display: flex; flex-direction: column; justify-content: space-evenly; font-size: 40px; }
-.n h2 { font-size: 1em; line-height: 1.08; } .n p { font-size: .66em; line-height: 1.3; margin-top: .3em; font-weight: 500; } .n b { color: #8E1B2C; }</style></head><body>
+.n h2 { font-size: 1em; line-height: 1.08; } .n p { font-size: .66em; line-height: 1.3; margin-top: .3em; font-weight: 500; } .n b { color: #8E1B2C; white-space: nowrap; }</style></head><body>
 <div style="width: 1080px; height: 1350px; background: #FFFFFF; color: #0F2341; font-family: Archivo, 'DejaVu Sans', sans-serif; display: flex; flex-direction: column">
 <div style="flex: none; background: #E3B23C; padding: 56px 80px 48px">
 <svg viewBox="0 0 640 176" width="220" height="61" style="display: block"><path fill="#8E1B2C" d="__TILDE__"/></svg>
@@ -207,9 +209,14 @@ FIT = """() => { const l = document.querySelector('.l'); let s = 54;
   while (s > 24 && l.scrollHeight > l.clientHeight) l.style.fontSize = --s + 'px'; }"""
 
 
+def short(n):
+    phrase = n["phrase_es"] or ""
+    return phrase if len(phrase) <= CARD_PHRASE else ""
+
+
 def render(items, day, out_jpg):
     rows = "".join(
-        f'<div class="n"><h2 class="c">{html.escape(n["es"])}</h2><p>{html.escape(n["phrase_es"] or "")} '
+        f'<div class="n"><h2 class="c">{html.escape(n["es"])}</h2><p>{html.escape(short(n))} '
         f'<b>{html.escape(n["source"])}</b></p></div>' for n in items)
     page_html = (CARD.replace("__TILDE__", TILDE).replace("__LOGO__", LOGO)
                  .replace("__DAY__", f"{day_text(day)} de {day.year}").replace("__ITEMS__", rows))
