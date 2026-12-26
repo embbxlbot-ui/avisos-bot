@@ -7,7 +7,7 @@ se encarga bot.py, y solo si "activo" es true.
 
 Para ver una muestra sin publicar: python resumen.py   (deja resumen-muestra.jpg y .txt)
 """
-import calendar, html, json, os, pathlib, re, time, warnings
+import calendar, html, json, os, pathlib, re, warnings
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -103,24 +103,35 @@ def same_story(a, b):
     return bool(x and y) and len(x & y) / min(len(x), len(y)) >= 0.5
 
 
+MODELS = {}
+
+
+def local_translate(text, lang):
+    """Traductor de código abierto (Helsinki-NLP) que corre en la propia máquina, sin clave ni cupo.
+    Necesita los paquetes de requirements-resumen.txt, que bot.yml instala solo a la hora del resumen."""
+    from transformers import MarianMTModel, MarianTokenizer
+    if lang not in MODELS:
+        name = f"Helsinki-NLP/opus-mt-{lang}-es"
+        MODELS[lang] = MarianTokenizer.from_pretrained(name), MarianMTModel.from_pretrained(name)
+    tokenizer, model = MODELS[lang]
+    out = model.generate(**tokenizer([text], return_tensors="pt"), num_beams=6, max_length=200)
+    return tokenizer.decode(out[0], skip_special_tokens=True)
+
+
 def translate(text, lang):
-    """Al español: DeepL si está la clave DEEPL_KEY, si no MyMemory. None si falla."""
+    """Al español: con DeepL si está la clave DEEPL_KEY, si no con el traductor local. None si falla."""
     key = os.environ.get("DEEPL_KEY")
     try:
-        if key:
-            host = "api-free.deepl.com" if key.endswith(":fx") else "api.deepl.com"
-            r = requests.post(f"https://{host}/v2/translate", timeout=30,
-                              headers={"Authorization": f"DeepL-Auth-Key {key}"},
-                              json={"text": [text], "source_lang": lang.upper(), "target_lang": "ES"})
-            r.raise_for_status()
-            return r.json()["translations"][0]["text"]
-        r = requests.get("https://api.mymemory.translated.net/get",
-                         params={"q": text, "langpair": f"{lang}|es"}, timeout=30).json()
-        if r.get("responseStatus") != 200:
-            return None
-        return html.unescape(r["responseData"]["translatedText"]) or None
+        if not key:
+            return local_translate(text, lang) or None
+        host = "api-free.deepl.com" if key.endswith(":fx") else "api.deepl.com"
+        r = requests.post(f"https://{host}/v2/translate", timeout=30,
+                          headers={"Authorization": f"DeepL-Auth-Key {key}"},
+                          json={"text": [text], "source_lang": lang.upper(), "target_lang": "ES"})
+        r.raise_for_status()
+        return r.json()["translations"][0]["text"]
     except Exception as e:
-        print(f"[resumen] no se pudo traducir: {type(e).__name__}")
+        print(f"[resumen] no se pudo traducir: {type(e).__name__} {str(e)[:200] if not key else ''}")
         return None
 
 
@@ -150,7 +161,6 @@ def choose(cfg, today):
         item["phrase_es"] = translate(item["phrase"], item["lang"]) if item["phrase"] else ""
         per_source[item["source"]] = per_source.get(item["source"], 0) + 1
         chosen.append(item)
-        time.sleep(1)
     return chosen
 
 
