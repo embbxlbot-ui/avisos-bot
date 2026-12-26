@@ -797,9 +797,10 @@ def tidy(text):
 def parse_tweet(d):
     urls = (d.get("entities") or {}).get("urls", [])
     known = {u["url"] for u in urls}
+    start = (d.get("display_text_range") or [0])[0]   # en las respuestas, X no enseña los @usuarios del principio
     # los demás enlaces acortados son los de la foto, el vídeo o el tweet citado
     short = full = re.sub(r"https?://t\.co/\w+", lambda m: m.group(0) if m.group(0) in known else "",
-                          html.unescape(d.get("text", "")))
+                          html.unescape(d.get("text", "")[start:]))
     for u in urls:
         short = short.replace(u["url"], u.get("display_url") or u["url"])
         full = full.replace(u["url"], u.get("expanded_url") or u["url"])
