@@ -1,11 +1,12 @@
 """
 tweet2insta v2
 
-1) Tweets: le mandas el enlace a tu bot de Telegram -> captura -> se publica en Instagram.
-2) Fuentes web (RSS o páginas vigiladas, en sources.json): el bot detecta novedades,
+1) Tweets: le mandas el enlace a tu bot de Telegram -> tarjeta con el texto -> te la propone.
+2) Fuentes web (RSS, páginas vigiladas o cuentas de X, en sources.json): el bot detecta novedades,
    genera una tarjeta y te la propone por Telegram con botones Publicar / Descartar.
-   Si no la descartas en 2 horas, se publica sola. De 21:00 a 8:00 espera a la mañana,
-   salvo las emergencias del Centro de Crisis.
+
+Lo que no descartes en 2 horas se publica solo. De 21:00 a 8:00 espera a la mañana,
+salvo las emergencias del Centro de Crisis.
 
 Se ejecuta en GitHub Actions. Cada vez revisa las fuentes, atiende Telegram unos minutos
 y termina. El siguiente arranque lo programa .github/workflows/reloj.yml.
@@ -19,7 +20,6 @@ import requests
 import feedparser
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
-from PIL import Image, ImageDraw, ImageFont
 
 import resumen
 
@@ -62,7 +62,7 @@ BIO_RE = re.compile(r"\b(?:enlace|link)\s+en\s+(?:la\s+)?bio\b", re.I)
 URL_RE = re.compile(r"https?://[^\s<>\"]+")
 IMG_DIR = pathlib.Path("images")
 IMG_DIR.mkdir(exist_ok=True)
-TWEET_RE = re.compile(r"https?://(?:www\.|mobile\.)?(?:twitter|x)\.com/(\w+)/status/(\d+)\S*")
+TWEET_RE = re.compile(r"https?://(?:www\.|mobile\.)?(?:twitter|x)\.com/(?:i/web|\w+)/status/(\d+)\S*")
 
 
 # ---------------------------------------------------------------- utilidades
@@ -193,14 +193,17 @@ def save_links(links):
     LINKS.write_text(json.dumps(links[:MAX_LINKS], ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def add_link(title, url, source=""):
-    """Pone un enlace el primero en la página de la bio. Si la dirección ya estaba, la sustituye."""
+def add_link(title, url, source="", origin=""):
+    """Pone un enlace el primero en la página de la bio. Si la dirección ya estaba, la sustituye.
+    origin ("es" o "be") fija el color cuando la dirección no dice de qué país es la fuente."""
     title = " ".join(title.split())
     if len(title) > 120:
         title = title[:120].rsplit(" ", 1)[0] + "…"
     links = [x for x in load_links() if x["url"] != url]
-    links.insert(0, {"title": title, "url": url, "source": source,
-                     "date": datetime.now().strftime("%Y-%m-%d")})
+    entry = {"title": title, "url": url, "source": source, "date": datetime.now().strftime("%Y-%m-%d")}
+    if origin:
+        entry["origin"] = origin
+    links.insert(0, entry)
     save_links(links)
 
 
@@ -243,70 +246,13 @@ def handle_bio(text):
 
 
 # ---------------------------------------------------------------- imágenes
-def capture_tweet(url, out_png):
-    """Renderiza el tweet embebido oficial y le hace captura."""
-    oembed = requests.get(
-        "https://publish.twitter.com/oembed",
-        params={"url": url, "hide_thread": "true", "dnt": "true"},
-        timeout=30,
-    ).json()
-    page_html = (
-        "<html><body style='margin:0;background:#fff;display:flex;justify-content:center'>"
-        f"<div style='width:550px'>{oembed['html']}</div></body></html>"
-    )
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page(device_scale_factor=2, viewport={"width": 600, "height": 1400})
-        page.set_content(page_html, wait_until="networkidle")
-        frame = page.wait_for_selector("iframe", timeout=30000)
-        page.wait_for_timeout(4000)
-        frame.screenshot(path=str(out_png))
-        browser.close()
-
-
-def watermark_font(size):
-    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-                 "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"):
-        try:
-            return ImageFont.truetype(path, size)
-        except OSError:
-            continue
-    return ImageFont.load_default(size=size)
-
-
-def add_watermark(jpg):
-    """Marca de agua discreta en la esquina inferior derecha (capturas de tweets)."""
-    im = Image.open(jpg).convert("RGBA")
-    W, H = im.size
-    size = 24
-    while True:   # reduce la letra hasta que quepa
-        font = watermark_font(size)
-        x0, y0, x1, y1 = font.getbbox(WATERMARK)
-        tw, th = x1 - x0, y1 - y0
-        if tw + 40 <= W - 40 or size <= 14:
-            break
-        size -= 1
-    pad_x, pad_y = 20, 10
-    box_w, box_h = tw + 2 * pad_x, th + 2 * pad_y
-    bx, by = W - box_w - 20, H - box_h - 14
-    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-    draw.rounded_rectangle([bx, by, bx + box_w, by + box_h], radius=box_h // 2, fill=(15, 35, 65, 200))
-    draw.text((bx + pad_x - x0, by + pad_y - y0), WATERMARK, font=font, fill=(255, 255, 255, 240))
-    Image.alpha_composite(im, layer).convert("RGB").save(jpg, "JPEG", quality=92)
-
-
-def to_instagram(png, jpg, W=1080, H=1350, margin=70):
-    """Centra la captura en un lienzo 4:5. Instagram solo acepta JPEG."""
-    im = Image.open(png).convert("RGB")
-    scale = min((W - 2 * margin) / im.width, (H - 2 * margin) / im.height)
-    im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
-    canvas = Image.new("RGB", (W, H), (255, 255, 255))
-    canvas.paste(im, ((W - im.width) // 2, (H - im.height) // 2))
-    canvas.save(jpg, "JPEG", quality=92)
-
-
 ACCOUNT = "@espana.bxl"
+
+# Las fotos cuadradas o verticales van al lado del texto, y las apaisadas, debajo
+TWEET_LAYOUT = """() => {
+  const m = document.querySelector('.m');
+  if (m && m.naturalWidth < 1.3 * m.naturalHeight) document.querySelector('.w').classList.add('side');
+}"""
 
 CARD_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
@@ -330,15 +276,48 @@ CARD_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 </div>
 </body></html>"""
 
+# Tarjeta de un tweet. Sin la foto de perfil de la cuenta, para que no parezca una publicación suya.
+TWEET_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>body, p { margin: 0; } .t:empty, .n:empty { display: none; }
+.t { overflow-wrap: break-word; }
+.w { flex: 1 1 0; display: flex; flex-direction: column; gap: 36px; }
+.w:not(:has(.m)) { flex: none; }
+.m { flex: 1 1 0; min-height: 400px; object-fit: contain; object-position: left top; display: block; }
+.side { flex-direction: row; } .side .t { flex: 1 1 0 !important; min-width: 0; } .side .m { flex: none; width: 480px; min-height: 0; max-height: 100%; }</style></head><body>
+<div style="width: 1080px; height: 1350px; box-sizing: border-box; background: __BG__; color: #FFFFFF; font-family: Archivo, 'DejaVu Sans', 'Noto Color Emoji', sans-serif; display: flex; flex-direction: column">
+<div class="f" style="flex: 1; min-height: 0; padding: 64px 80px 52px; display: flex; flex-direction: column; gap: 36px; overflow: hidden">
+<div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 40px">
+<svg viewBox="0 0 640 176" aria-hidden="true" width="218" height="60" style="flex: none; display: block"><path fill="#E3B23C" d="M0.0 50.8C57.6 18.0 115.2 0.0 179.2 0.0C281.6 0.0 358.4 82.0 460.8 82.0C524.8 82.0 582.4 64.0 640.0 31.2V125.2C582.4 158.0 524.8 176.0 460.8 176.0C358.4 176.0 281.6 94.0 179.2 94.0C115.2 94.0 57.6 112.0 0.0 144.8Z"/></svg>
+<p style="font-size: 36px; font-weight: 700; font-stretch: 84%; white-space: nowrap">Tweet de @__USER__</p>
+</div>
+<div class="w">
+<p class="t" style="flex: none; font-weight: 700; font-stretch: 80%; letter-spacing: -0.006em; line-height: 1.12; white-space: pre-line">__TEXT__</p>
+__PHOTO__
+</div>
+<p class="n" style="flex: none; font-size: 30px; line-height: 1.3; font-weight: 600; color: #F2CF73">__NOTE__</p>
+</div>
+<div style="flex: none; background: #FFFFFF; color: #0F2341; padding: 40px 80px 36px; display: flex; flex-direction: column; gap: 30px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<p style="font-size: 38px; line-height: 1.14; font-weight: 800; font-stretch: 80%">__NAME__</p>
+<p style="font-size: 29px; line-height: 1.35; font-weight: 500">Tweet del __DATE__<br>Original en x.com, enlace en la bio</p>
+</div>
+<svg viewBox="0 0 1648 932" role="img" aria-label="bxl con tilde" width="176" height="100" style="flex: none; display: block"><path fill="#0F2341" d="M380 932Q325 932 276 911Q228 890 195 842H187L171 920H0V0H211V445H218Q238 422 265 408Q291 394 322 387Q352 380 380 380Q454 380 511 410Q567 440 599 501Q631 562 631 655Q631 749 599 811Q567 872 511 902Q454 932 380 932ZM314 781Q352 781 375 767Q398 753 408 729Q419 705 419 674V638Q419 608 408 584Q398 560 375 546Q352 531 314 531Q286 531 266 541Q246 550 234 566Q221 581 215 602Q209 623 209 646V666Q209 697 220 724Q230 750 254 765Q277 781 314 781ZM653 920L884 640L675 392H933L1031 528H1036L1134 392H1376L1164 645L1390 920H1134L1018 758H1013L897 920ZM1437 920V0H1648V920Z"/><path fill="#8E1B2C" d="M273.0 91.6C372.2 36.4 471.4 6.0 581.6 6.0C757.9 6.0 890.1 144.0 1066.4 144.0C1176.6 144.0 1275.8 113.6 1375.0 58.4V224.4C1275.8 279.6 1176.6 310.0 1066.4 310.0C890.1 310.0 757.9 172.0 581.6 172.0C471.4 172.0 372.2 202.4 273.0 257.6Z"/></svg>
+</div>
+<p style="font-size: 22px; line-height: 1.3; font-weight: 500; font-stretch: 88%; white-space: nowrap; color: #4A5669">Cuenta no oficial. __WATERMARK__</p>
+</div>
+</div>
+</body></html>"""
+
 # Color de fondo según el origen del aviso
 CARD_RED, CARD_NAVY = "#8E1B2C", "#0F2341"   # granate: España, marino: Bélgica
 MONTHS = ("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre").split()
 
-# Pone el titular al tamaño más grande que cabe en la tarjeta
-FIT_TITLE = """() => {
+# Pone el titular al tamaño más grande que cabe en la tarjeta, entre los dos límites
+FIT_TITLE = """([a, b] = [40, 172]) => {
   const box = document.querySelector('.f'), t = document.querySelector('.t');
   t.style.overflowWrap = 'normal';   // al medir, para que no parta una palabra por agrandar la letra
-  let a = 40, b = 172;
   while (b - a > 1) {
     const m = (a + b) >> 1;
     t.style.fontSize = m + 'px';
@@ -356,6 +335,10 @@ def origin(link):
     return domain, CARD_NAVY if belgian else CARD_RED
 
 
+def spanish_date(d):
+    return f"{d.day} de {MONTHS[d.month - 1]} de {d.year}"
+
+
 def render_card(source_name, title, out_jpg, tag="Aviso", summary="", link=""):
     paras = [x for x in summary.split("\n\n") if x]
     short = " ".join(paras[:2])
@@ -370,13 +353,34 @@ def render_card(source_name, title, out_jpg, tag="Aviso", summary="", link=""):
                  .replace("__TITLE__", html.escape(title))
                  .replace("__SUMMARY__", html.escape(short))
                  .replace("__DOMAIN__", html.escape(domain))
-                 .replace("__DATE__", f"{today.day} de {MONTHS[today.month - 1]} de {today.year}"))
+                 .replace("__DATE__", spanish_date(today)))
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1080, "height": 1350})
         page.set_content(page_html, wait_until="networkidle")   # espera a la tipografía
         page.wait_for_timeout(500)
         page.evaluate(FIT_TITLE)
+        page.screenshot(path=str(out_jpg), type="jpeg", quality=92)
+        browser.close()
+
+
+def render_tweet(tweet, text, notes, color, out_jpg):
+    photo = ""
+    if tweet["photo"]:
+        photo = f'<img class="m" alt="" src="data:image/jpeg;base64,{base64.b64encode(tweet["photo"]).decode()}">'
+    fields = {"BG": color, "PHOTO": photo, "USER": html.escape(tweet["user"]), "NAME": html.escape(tweet["name"]),
+              "DATE": spanish_date(tweet["date"]), "NOTE": "<br>".join(map(html.escape, notes)),
+              "WATERMARK": html.escape(WATERMARK), "TEXT": re.sub(r"(?<=[a-z])/(?=[A-Za-z])", "/<wbr>", html.escape(text))}   # deja partir los enlaces
+    # de una sola pasada: así un tweet que contenga "__NOTE__" no altera la plantilla
+    page_html = re.sub(r"__([A-Z]+)__", lambda m: fields[m.group(1)], TWEET_TEMPLATE)
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1080, "height": 1350})
+        page.set_content(page_html, wait_until="networkidle")   # espera a la tipografía
+        page.wait_for_timeout(500)
+        if text:
+            page.evaluate(TWEET_LAYOUT)
+            page.evaluate(FIT_TITLE, [26, 104])
         page.screenshot(path=str(out_jpg), type="jpeg", quality=92)
         browser.close()
 
@@ -425,10 +429,6 @@ def publish_container(cid):
 
 class ContainerLost(RuntimeError):
     """Instagram ha descartado lo preparado sin publicarlo: hay que prepararlo otra vez."""
-
-
-def publish(image_url, caption):
-    return publish_container(create_container(image_url, caption))
 
 
 def quota_full():
@@ -594,86 +594,461 @@ def share_stories(state):
     return False
 
 
-# ---------------------------------------------------------------- Telegram: mensajes y botones
-def tweet_info(url):
-    """Texto e idioma del tweet, sacados del embed oficial de X."""
+# ---------------------------------------------------------------- traducción
+# Lo que el traductor no debe tocar: enlaces, @usuarios, #etiquetas y nombres propios (paradas, calles, lugares)
+CAP = r"[A-ZÀ-ÖØ-Þ][\w'’-]*"
+JOIN = r"(?:de la|de l['’]|des|du|de|la|le|les|van de|van den|van|den|d['’]|l['’])"
+PLACE = (r"(?:[Gg]are|[Pp]lace|[Pp]orte|[Rr]ue|[Aa]venue|[Bb]oulevard|[Cc]haussée|[Pp]ont|[Pp]arc|[Bb]ois|[Qq]uai|"
+         r"[Ss]quare|[Gg]alerie|[Rr]ond-point)")
+LINK_LIKE = r"https?://\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:be|brussels|es|eu|com|org|net)\b(?:/\S*)?"
+KEEP_RE = re.compile(rf"{LINK_LIKE}|[@#]\w+"
+                     rf"|\b{PLACE}\s+(?:{JOIN}\s*)?{CAP}(?:\s+(?:{JOIN}\s*)?{CAP})*"
+                     rf"|\b{CAP}(?:\s+(?:{JOIN}\s*)?{CAP})*")
+# Palabras con mayúscula que sí se traducen
+COMMON = set("""monday tuesday wednesday thursday friday saturday sunday january february march april may june july
+august september october november december i we the grève greve métro metro tram trams bus train trains info infos
+alerte alert attention travaux works staking strike let op nouveau new nieuw urgent important""".split())
+# Lugares con nombre en español. Solo si van sueltos: "Bruxelles" cambia, "Bruxelles-Midi" no
+EXONYMS = {"Bruxelles": "Bruselas", "Brussel": "Bruselas", "Brussels": "Bruselas", "Belgique": "Bélgica",
+           "België": "Bélgica", "Belgium": "Bélgica", "Anvers": "Amberes", "Antwerpen": "Amberes",
+           "Antwerp": "Amberes", "Gand": "Gante", "Gent": "Gante", "Ghent": "Gante", "Liège": "Lieja",
+           "Luik": "Lieja", "Bruges": "Brujas", "Brugge": "Brujas", "Louvain": "Lovaina", "Leuven": "Lovaina",
+           "Espagne": "España", "Spanje": "España", "Spain": "España"}
+
+
+def split_kept(text, src_lang):
+    """Parte el texto en trozos (texto, se_traduce)."""
+    parts, pos = [], 0
+    for m in KEEP_RE.finditer(text):
+        start, word = m.start(), m.group(0)
+        if word[0] not in "@#" and not re.fullmatch(LINK_LIKE, word) and not re.match(PLACE + r"\s", word):
+            if src_lang == "de":   # en alemán todos los nombres comunes llevan mayúscula
+                continue
+            first = re.split(r"\s", word)[0]
+            opening = not re.search(r"[\w,;)\"»’'-]\s*$", text[:start])   # empieza frase: puede ser una palabra normal
+            acronym = first.isupper() and 2 <= len(first) <= 5
+            if (opening and not acronym and first not in EXONYMS) or first.lower() in COMMON:
+                rest = re.match(rf"\S+\s+(?:{JOIN}\s*)?", word)   # el nombre propio puede venir justo detrás
+                if not rest or rest.end() >= len(word):
+                    continue
+                start, word = start + rest.end(), word[rest.end():]
+                if word.lower() in COMMON:
+                    continue
+            if all(w.isupper() and len(w) > 5 for w in word.split()):   # frases escritas en mayúsculas
+                continue
+        parts += [(text[pos:start], True), (EXONYMS.get(word, word), False)]
+        pos = m.end()
+    return parts + [(text[pos:], True)]
+
+
+def ask_deepl(text, src_lang, dest):
+    """Una consulta a DeepL con la clave DEEPL_KEY. None si falta, no admite el idioma o falla."""
+    key = os.environ.get("DEEPL_KEY", "").strip()
+    if not key:
+        return None
+    # las claves del plan gratuito y las de pago usan direcciones distintas: si una la rechaza, se prueba la otra
+    for host in sorted(("api-free.deepl.com", "api.deepl.com"), reverse=not key.endswith(":fx")):
+        try:
+            r = requests.post(f"https://{host}/v2/translate", timeout=30,
+                              headers={"Authorization": f"DeepL-Auth-Key {key}"},
+                              json={"text": [text], "source_lang": src_lang.upper(), "target_lang": dest.upper()})
+            if r.status_code == 403:
+                continue
+            r.raise_for_status()
+            return r.json()["translations"][0]["text"]
+        except Exception as e:
+            print(f"DeepL no ha traducido: {type(e).__name__}")
+            return None
+    print("DeepL no acepta la clave")
+    return None
+
+
+def ask_translator(text, src_lang, dest):
+    """Una consulta a DeepL y, si no puede, a MyMemory (gratis, sin clave). None si fallan los dos."""
+    out = ask_deepl(text, src_lang, dest)
+    if out:
+        return out
     try:
-        oembed = requests.get("https://publish.twitter.com/oembed",
-                              params={"url": url, "dnt": "true"}, timeout=30).json()
-        p = BeautifulSoup(oembed["html"], "html.parser").find("p")
-        if p is None:
-            return "", None
-        for a in p.find_all("a"):
-            if a.get_text().startswith(("http", "pic.")):   # quita enlaces acortados
-                a.decompose()
-        return " ".join(p.get_text(" ").split()), p.get("lang")
+        r = requests.get("https://api.mymemory.translated.net/get",
+                         params={"q": text, "langpair": f"{src_lang}|{dest}"}, timeout=30).json()
+        piece = (r.get("responseData") or {}).get("translatedText")
     except Exception:
-        return "", None
+        return None
+    if str(r.get("responseStatus")) != "200" or not piece or "MYMEMORY WARNING" in piece:
+        return None
+    return html.unescape(piece)
+
+
+def translate_chunk(text, src_lang, dest):
+    parts = split_kept(text, src_lang)
+    if not any(t and re.search(r"[^\W\d_]", s) for s, t in parts):   # no hay nada que traducir
+        return "".join(s for s, _ in parts)
+    kept = [s for s, t in parts if not t]
+    marked, n = "", 0
+    for s, t in parts:
+        marked += s if t else f"QX{n}"   # sin corchetes: así acierta más con los artículos
+        n += not t
+    out = ask_translator(marked, src_lang, dest)
+    if out is None:
+        return None
+    if sorted(re.findall(r"\bQX(\d+)\b", out)) == sorted(str(i) for i in range(n)):
+        return re.sub(r"\bQX(\d+)\b", lambda m: kept[int(m.group(1))], out)
+    done = []   # el traductor ha perdido alguna marca: se traduce lo que hay entre medias
+    for s, t in parts:
+        if t and re.search(r"[^\W\d_]", s):
+            tr = ask_translator(s.strip(), src_lang, dest)
+            if tr is None:
+                return None
+            s = s[:len(s) - len(s.lstrip())] + tr.strip() + s[len(s.rstrip()):]
+        done.append(s)
+    return "".join(done)
 
 
 def translate(text, src_lang, dest="es"):
-    """Traducción gratuita con MyMemory (sin clave). Devuelve None si falla."""
-    chunks, current = [], ""
-    for sentence in re.split(r"(?<=[.!?])\s+", text):   # trozos de menos de 450 bytes
-        if len((current + " " + sentence).encode()) > 450 and current:
+    """Traduce respetando los saltos de línea. Devuelve None si falla."""
+    lines = []
+    for line in text.split("\n"):
+        chunks, current = [], ""
+        for sentence in re.split(r"(?<=[.!?])\s+", line.strip()):   # trozos de menos de 450 bytes
+            if len((current + " " + sentence).encode()) > 450 and current:
+                chunks.append(current)
+                current = sentence
+            else:
+                current = (current + " " + sentence).strip()
+        if current:
             chunks.append(current)
-            current = sentence
-        else:
-            current = (current + " " + sentence).strip()
-    if current:
-        chunks.append(current)
-    out = []
-    for chunk in chunks:
-        try:
-            r = requests.get("https://api.mymemory.translated.net/get",
-                             params={"q": chunk, "langpair": f"{src_lang}|{dest}"}, timeout=30).json()
-            piece = (r.get("responseData") or {}).get("translatedText")
-            if r.get("responseStatus") != 200 or not piece:
-                return None
-            out.append(html.unescape(piece))
-        except Exception:
+        out = [translate_chunk(c, src_lang, dest) for c in chunks]
+        if None in out:
             return None
-    return " ".join(out)
+        lines.append(" ".join(out))
+    return "\n".join(lines)
 
 
-def handle_tweet(text):
+# ---------------------------------------------------------------- tweets
+LANGUAGES = {"fr": "francés", "nl": "neerlandés", "en": "inglés", "de": "alemán", "ca": "catalán",
+             "gl": "gallego", "eu": "euskera", "it": "italiano", "pt": "portugués"}
+SPANISH_X = re.compile(r"Esp|gob|[Ss]pain|MAEC|SEPE|DGT")
+BELGIAN_X = re.compile(r"stib|mivb|sncb|nmbs|infrabel|belg|brux|bruss|bxl|be$", re.I)
+CAPTION_MAX = 2200      # límite de Instagram
+TRANSLATE_TRIES = 6     # arranques en los que se vuelve a probar un tweet sin traducir
+X_MINUTES = 60          # cada cuánto se mira una cuenta de X
+X_MAX_DAYS = 2          # no propone tweets más antiguos
+X_DOWN_HOURS = 24       # tiempo sin poder leer una cuenta antes de avisar
+
+
+class TweetGone(Exception):
+    """El tweet está borrado o la cuenta es privada."""
+
+
+class NoTranslation(Exception):
+    """El traductor no ha respondido."""
+
+
+def tweet_oembed(tid):
+    """Respuesta oficial de X para incrustar el tweet. Sirve también para saber si sigue publicado."""
+    r = requests.get("https://publish.twitter.com/oembed",
+                     params={"url": f"https://x.com/i/status/{tid}", "hide_thread": "true", "dnt": "true"}, timeout=30)
+    if r.status_code in (403, 404):
+        raise TweetGone(tid)
+    r.raise_for_status()
+    return r.json()
+
+
+def embed_data(oembed_html):
+    """Abre el tweet incrustado y recoge los datos que carga: texto completo, idioma y fotos. None si falla."""
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            try:
+                page = browser.new_page(viewport={"width": 600, "height": 1400})
+                with page.expect_response(lambda r: "/tweet-result" in r.url and r.request.method == "GET",
+                                          timeout=30000) as info:
+                    page.set_content(oembed_html)
+                return info.value.json()
+            finally:
+                browser.close()
+    except Exception as e:
+        print(f"no se pudo abrir el tweet incrustado: {type(e).__name__}")
+        return None
+
+
+def fetch_tweet(tid):
+    oembed = tweet_oembed(tid)
+    data = embed_data(oembed["html"]) or {}
+    if data.get("__typename") == "TweetTombstone":
+        raise TweetGone(tid)
+    if data.get("user") and data.get("created_at"):
+        return parse_tweet(data)
+    return parse_oembed(oembed, tid)   # tiene el texto, pero no las fotos
+
+
+def tidy(text):
+    return re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]+(?=\n|$)", "", text)).strip()
+
+
+def parse_tweet(d):
+    urls = (d.get("entities") or {}).get("urls", [])
+    known = {u["url"] for u in urls}
+    # los demás enlaces acortados son los de la foto, el vídeo o el tweet citado
+    short = full = re.sub(r"https?://t\.co/\w+", lambda m: m.group(0) if m.group(0) in known else "",
+                          html.unescape(d.get("text", "")))
+    for u in urls:
+        short = short.replace(u["url"], u.get("display_url") or u["url"])
+        full = full.replace(u["url"], u.get("expanded_url") or u["url"])
+    media = d.get("mediaDetails") or []
+    quoted = ((d.get("quoted_tweet") or {}).get("user") or {}).get("screen_name")
+    more = bool(d.get("note_tweet"))   # tweets largos: X solo da el principio
+    end = "…" if more else ""
+    return {"id": d["id_str"], "user": d["user"]["screen_name"], "name": d["user"]["name"], "lang": d.get("lang"),
+            "date": datetime.fromisoformat(d["created_at"].replace("Z", "+00:00")).astimezone(TIMEZONE),
+            "text": tidy(short).rstrip("…") + end, "full": tidy(full).rstrip("…") + end, "more": more,
+            "media": len(media), "photo_url": media[0].get("media_url_https") if media else None,
+            "video": bool(media) and media[0].get("type") != "photo", "quoted": quoted, "photo": None}
+
+
+def expand_link(url):
+    """Dirección real de un enlace acortado de X."""
+    try:
+        return requests.head(url, timeout=15).headers.get("location") or url
+    except requests.RequestException:
+        return url
+
+
+def parse_oembed(d, tid):
+    """Lo mismo con la respuesta de oembed, que da el texto en HTML y no las fotos."""
+    p = BeautifulSoup(d["html"], "html.parser").find("p")
+    urls, media = [], []
+    for a in p.find_all("a"):
+        if a.get_text().startswith("pic."):
+            media = [{"type": "photo"}]
+            a.decompose()
+        elif a.get_text().startswith("http"):
+            short, real = a.get_text(), expand_link(a.get_text())
+            if TWEET_RE.match(real):   # el tweet citado o la propia foto
+                a.decompose()
+                continue
+            urls.append({"url": short, "expanded_url": real,
+                         "display_url": cut_url(re.sub(r"^https?://(?:www\.)?", "", real))})
+    for br in p.find_all("br"):
+        br.replace_with("\n")
+    text = p.get_text()
+    when = ((int(tid) >> 22) + 1288834974657) / 1000   # el número del tweet lleva dentro la fecha y la hora
+    return parse_tweet({"id_str": tid, "text": text, "lang": p.get("lang"), "mediaDetails": media,
+                        "user": {"screen_name": d["author_url"].rstrip("/").rsplit("/", 1)[-1],
+                                 "name": d["author_name"]},
+                        "created_at": datetime.fromtimestamp(when, timezone.utc).isoformat(),
+                        "entities": {"urls": urls}, "note_tweet": text.rstrip().endswith("…")})
+
+
+def cut_url(url, size=32):
+    return url if len(url) <= size else url[:size] + "…"
+
+
+def download_photo(url):
+    try:
+        r = requests.get(url, params={"name": "large"}, headers=HEADERS, timeout=30)
+        r.raise_for_status()
+        return r.content if r.headers.get("content-type", "").startswith("image/") else None
+    except requests.RequestException:
+        return None
+
+
+def tweet_origin(tweet):
+    """"es" o "be". Por el nombre de la cuenta y, si no dice nada, por el idioma del tweet."""
+    if SPANISH_X.search(tweet["user"]):
+        return "es"
+    return "be" if BELGIAN_X.search(tweet["user"]) or tweet["lang"] in ("fr", "nl", "de") else "es"
+
+
+def tweet_notes(tweet, translated):
+    """Avisos que van en la tarjeta debajo del texto."""
+    notes = []
+    if translated:
+        source = LANGUAGES.get(tweet["lang"])
+        notes.append("Traducción automática" + (f" del {source}" if source else ""))
+    if tweet["more"]:
+        notes.append("El texto sigue en el tweet original")
+    if tweet["video"]:
+        notes.append("El vídeo está en el tweet original")
+    elif tweet["media"] and not tweet["photo"]:
+        notes.append("El tweet original lleva imagen")
+    elif tweet["media"] > 1:
+        notes.append(f"El tweet original tiene {tweet['media']} fotos")
+    if tweet["quoted"]:
+        notes.append(f"Cita un tweet de @{tweet['quoted']}")
+    return notes
+
+
+def cut_text(text, size):
+    return text if len(text) <= size else text[:size].rsplit(" ", 1)[0] + "…"
+
+
+def tweet_caption(tweet, translation, extra):
+    url = f"https://x.com/{tweet['user']}/status/{tweet['id']}"
+    end = f"\n\nEnlace en la bio. Tweet original: {url}\nFuente: @{tweet['user']} en X" + DISCLAIMER
+    blocks = [extra] if extra else []
+    if translation:
+        blocks += [f"Traducción automática:\n{translation}", f"Texto original:\n{tweet['full']}"]
+    elif tweet["full"]:
+        blocks.append(tweet["full"])
+    return cut_text("\n\n".join(blocks), CAPTION_MAX - len(end)) + end
+
+
+def propose_tweet(state, tweet, extra="", keep_language=False):
+    """Hace la tarjeta de un tweet y la propone en Telegram, con el mismo plazo que los demás avisos."""
+    tid, lang = tweet["id"], tweet["lang"] or "und"
+    translated = card_text = ""
+    foreign = lang not in ("es", "und", "zxx", "art") and not lang.startswith("q") and tweet["text"]
+    if foreign and not keep_language:
+        card_text = translate(tweet["text"], lang)
+        translated = card_text if tweet["full"] == tweet["text"] else translate(tweet["full"], lang)
+        if not card_text or not translated:
+            raise NoTranslation(lang)
+    if tweet["photo_url"]:
+        tweet["photo"] = download_photo(tweet["photo_url"])
+    url = f"https://x.com/{tweet['user']}/status/{tid}"
+    where = tweet_origin(tweet)
+    render_tweet(tweet, card_text or tweet["text"], tweet_notes(tweet, bool(card_text)),
+                 CARD_NAVY if where == "be" else CARD_RED, IMG_DIR / f"{tid}.jpg")
+    own = URL_RE.search(extra)   # si escribes un enlace, la web lleva a ese en vez de al tweet
+    link = clean_url(own.group(0)) if own else url
+    lines = (extra or translated or tweet["full"]).split("\n")   # en la web va la primera línea con texto
+    title = next((t for t in (" ".join(URL_RE.sub("", x).split()) for x in lines) if len(words(t)) > 1),
+                 f"Tweet de @{tweet['user']}")
+    item = {"caption": tweet_caption(tweet, translated, extra), "tweet": tid,
+            "link": [title, link, f"@{tweet['user']} en X", where], "date": date.today().isoformat()}
+    old = state["pending"].get(tid)
+    send_proposal(state, tid, item)
+    if old:   # lo has mandado otra vez, quizá con otro texto: vale la última
+        remove_buttons(old["message_id"])
+    state["pending"][tid] = item
+    if tid in state["published"]:
+        state["published"].remove(tid)
+    for src in SOURCES:   # si la cuenta está vigilada, no se propone otra vez
+        if src["type"] == "x" and src["user"].lower() == tweet["user"].lower() and src["id"] in state["seen"]:
+            state["seen"][src["id"]].append(url)
+
+
+def handle_tweet(text, state, tries=0):
+    """Tweet enviado por Telegram. El texto que acompañe al enlace va en el pie de foto."""
     m = TWEET_RE.search(text)
     if not m:
         return
-    user, tid = m.group(1), m.group(2)
-    url = f"https://x.com/{user}/status/{tid}"
-    extra = TWEET_RE.sub("", text).strip()   # texto junto al enlace = pie de foto
-
-    translation = ""
-    original, lang = tweet_info(url)
-    if original and lang and lang not in ("es", "und", "zxx"):
-        tr = translate(original, lang)
-        if tr:
-            translation = f"🇪🇸 Traducción automática:\n{tr}\n\n"
-        else:
-            say(f"⚠️ No se pudo traducir el tweet ({lang}). Se publica sin traducción.")
-
-    caption = (extra + "\n\n" if extra else "") + translation + f"Fuente: @{user} en X" + DISCLAIMER
+    tid = m.group(1)
+    extra = BIO_RE.sub("", TWEET_RE.sub("", text))   # el enlace a la bio va siempre
+    extra, again = re.subn(r"\brepetir\b", "", extra, flags=re.I)
+    extra, keep_language = re.subn(r"\bsin traducir\b", "", extra, flags=re.I)
+    extra = re.sub(r"^[\s,;:.]+|[\s,;:]+\.?$", "", re.sub(r"[ \t]{2,}", " ", extra))
+    if not re.search(r"\w", extra):
+        extra = ""
+    if tid in state["published"] and not again:
+        say("Este tweet ya se publicó. Si quieres publicarlo otra vez, manda el enlace con la palabra repetir.")
+        return
+    if "creation_id" in state["pending"].get(tid, {}):
+        say("Este tweet ya se está publicando.")
+        return
     try:
-        png, jpg = IMG_DIR / f"{tid}.png", IMG_DIR / f"{tid}.jpg"
-        capture_tweet(url, png)
-        to_instagram(png, jpg)
-        add_watermark(jpg)
-        png.unlink()
-        git_push(f"imagen {tid}")
-        url_img = image_url(tid)
-        wait_until_online(url_img)
-        post_id = publish(url_img, caption)
-        say(f"✅ Tweet publicado en Instagram (id {post_id})")
-        if BIO_RE.search(extra):   # tu texto dice "enlace en la bio": va el que escribas o, si no, el tweet
-            m = URL_RE.search(extra)
-            link = clean_url(m.group(0)) if m else url
-            title = " ".join(BIO_RE.sub("", URL_RE.sub("", extra)).split()).strip(" .,:;")
-            add_link(title or original or f"Tweet de @{user}", link, f"@{user} en X")
+        propose_tweet(state, fetch_tweet(tid), extra, keep_language)
+    except TweetGone:
+        say("Ese tweet no se puede leer. Está borrado o la cuenta es privada.")
+    except NoTranslation:
+        if tries == 0:
+            say("El traductor no responde. Lo vuelvo a intentar en los próximos arranques. Si lo prefieres en su "
+                "idioma, manda el enlace con las palabras sin traducir.")
+        if tries < TRANSLATE_TRIES:
+            state.setdefault("tweets_waiting", {})[tid] = [text, tries + 1]
+            return
+        say(f"No he podido traducir el tweet y lo dejo: https://x.com/i/status/{tid}")
     except Exception as e:
-        say(f"❌ Error con {url}:\n{e}")
+        say(f"❌ No he podido preparar el tweet {tid}:\n{e}")
+    state.get("tweets_waiting", {}).pop(tid, None)
 
 
+def retry_tweets(state):
+    """Vuelve a probar los tweets que se quedaron sin traducir."""
+    for text, tries in list(state.get("tweets_waiting", {}).values()):
+        handle_tweet(text, state, tries)
+
+
+# ---------------------------------------------------------------- cuentas de X vigiladas
+def x_turn(state, src):
+    """Cada cuenta se mira como mucho una vez por hora, para no cargar la web de la que se lee."""
+    last = state.setdefault("x_read", {}).get(src["id"], 0)
+    if time.time() - last < X_MINUTES * 60:
+        return False
+    state["x_read"][src["id"]] = int(time.time())
+    return True
+
+
+def fetch_x(src):
+    """Tweets nuevos de una cuenta, leídos en una copia no oficial de X. De aquí solo sale el número del tweet:
+    el texto y el autor los da después X. Sin retuits ni respuestas."""
+    r = requests.get(src["url"], headers=HEADERS, timeout=30)
+    if r.status_code != 200 or "xml" not in r.headers.get("content-type", ""):
+        raise RuntimeError(f"respuesta {r.status_code}, sin lista de tweets")
+    items = []
+    for e in feedparser.parse(r.content).entries:
+        m = re.search(r"/status/(\d+)", e.get("link", ""))
+        own = e.get("author", "").lstrip("@").lower() == src["user"].lower()
+        if m and own and not re.match(r"(?:RT by|R to) @", e.get("title", "")):
+            items.append({"title": e.get("title", ""), "link": f"https://x.com/{src['user']}/status/{m.group(1)}"})
+    return items
+
+
+def x_health(state, src, error=None):
+    """Avisa una vez si una cuenta lleva un día sin poder leerse, y otra cuando vuelve."""
+    down = state.setdefault("x_down", {})
+    entry = down.get(src["id"])
+    if error is None:
+        if entry and entry["told"]:
+            say(f"Ya vuelvo a leer los tweets de @{src['user']}.")
+        down.pop(src["id"], None)
+        return
+    entry = down.setdefault(src["id"], {"since": int(time.time()), "told": False})
+    if not entry["told"] and time.time() - entry["since"] > X_DOWN_HOURS * 3600:
+        say(f"⚠️ Llevo un día sin poder leer los tweets de @{src['user']} en {urlparse(src['url']).netloc}. "
+            f"Mientras tanto, mándame tú los enlaces.\n{error}")
+        entry["told"] = True
+
+
+def words(text):
+    return set(re.findall(r"\w{4,}", URL_RE.sub("", text).lower()))
+
+
+def already_notified(tweet, state):
+    """True si el tweet cuenta un aviso que el bot ya ha sacado de una web."""
+    since = (date.today() - timedelta(days=REPEAT_DAYS)).isoformat()
+    text = words(tweet["full"])
+    for title in [t for t, day in state["titles"].items() if day >= since]:
+        w = words(title)
+        if len(w) >= 3 and len(w & text) >= 0.75 * len(w):
+            return True
+    notices = {x["url"] for x in load_links() if x["date"] >= since}
+    notices |= {v["link"][1] for v in state["pending"].values() if "link" in v}
+    linked = {clean_url(u).split("#")[0] for u in URL_RE.findall(tweet["full"])}
+    return any(urlparse(u).path.strip("/") for u in linked & notices)
+
+
+def propose_from_x(src, item, state):
+    tid = item["link"].rsplit("/", 1)[-1]
+    if tid in state["pending"] or tid in state["published"]:
+        return False
+    try:
+        tweet = fetch_tweet(tid)
+    except TweetGone:   # X no lo confirma: no se propone
+        return False
+    if tweet["user"].lower() != src["user"].lower():
+        return False
+    if datetime.now(TIMEZONE) - tweet["date"] > timedelta(days=X_MAX_DAYS):   # tras un parón, no saca lo atrasado
+        return False
+    if already_notified(tweet, state):
+        print(f"[{src['id']}] ya salió como aviso: {item['link']}")
+        return False
+    propose_tweet(state, tweet)
+    return True
+
+
+# ---------------------------------------------------------------- Telegram: mensajes y botones
 def publish_item(state, pid):
     """Publica una propuesta, por botón o sola. Devuelve el texto del resultado o lanza el error."""
     item = state["pending"][pid]
@@ -747,7 +1122,7 @@ def handle_updates(state, wait=0):
                 if re.match(r"bio\b", text, re.I):
                     handle_bio(text)
                 else:
-                    handle_tweet(text)
+                    handle_tweet(text, state)
     return len(updates)
 
 
@@ -826,6 +1201,42 @@ def article_summary(url, max_chars=900):
         return ""
 
 
+# Simulacros y pruebas, en francés, neerlandés, alemán, inglés y español. Palabras completas.
+DRILL_RE = re.compile(
+    r"\b(?:exercices?|simulations?|simulacres?|essais?|test(?:s|e|er|és?|ées?|en)?|"
+    r"test(?:alarm|alert|bericht|dag|message|nachricht|sms|tag|warnung|melding)\w*|"
+    r"\w*oefening(?:en)?|simulaties?|proef\w*|"
+    r"\w*übung(?:en)?|probe(?:alarm|warnung)\w*|"
+    r"exercises?|drills?|simulated|simulacros?|pruebas?|ensayos?|ejercicios?|simulación|simulaciones)\b", re.I)
+NOT_DRILL_RE = re.compile(
+    r"n['’]est pas un|pas d['’]un|geen (?:test|oefening)|not a (?:test|drill)|no es un|keine übung|kein test", re.I)
+
+
+def page_text(url):
+    """Todo el texto del comunicado, también las frases cortas. None si no se puede leer."""
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=30)
+        r.raise_for_status()
+        if "html" not in r.headers.get("content-type", "text/html"):
+            return None
+        soup = BeautifulSoup(r.content, "html.parser")
+        for tag in soup(["script", "style", "nav", "header", "footer", "aside", "form", "noscript"]):
+            tag.decompose()
+        root = soup.find("article") or soup.find("main") or soup.body or soup
+        return " ".join(root.get_text(" ").split()) or None
+    except Exception:
+        return None
+
+
+def drill_check(title, url):
+    """"si": el titular anuncia un simulacro o una prueba. "duda": lo menciona el texto, lo niega
+    el titular o no se ha podido leer. "no": ni el titular ni el texto lo mencionan."""
+    if DRILL_RE.search(title):
+        return "duda" if NOT_DRILL_RE.search(title) else "si"
+    text = page_text(url)
+    return "duda" if text is None or DRILL_RE.search(text) else "no"
+
+
 def fetch_stib(src):
     """Avisos de la STIB (API pública de datos abiertos, sin clave). Solo devuelve los importantes."""
     r = requests.get(src["url"], headers=HEADERS, timeout=30)
@@ -858,6 +1269,10 @@ def propose(src, item, state):
         return
     if pid in state["pending"] or pid in state["published"]:   # mismo enlace aparecido en otra fuente
         return
+    drill = drill_check(item["title"], item["link"].split("#")[0]) if src.get("skip_drills") else "no"
+    if drill == "si":
+        print(f"[{src['id']}] simulacro o prueba, no se propone: {item['title']}")
+        return
     jpg = IMG_DIR / f"{pid}.jpg"
     title, original = item["title"], ""
     if src.get("translate_from"):
@@ -889,6 +1304,10 @@ def propose(src, item, state):
            "src": src["id"], "key": item["link"]}
     if is_urgent(src, item["title"]):
         new["urgent"] = True
+    if src.get("skip_drills"):
+        new["original"] = item["title"]   # para volver a mirarlo justo antes de publicar
+    if drill == "duda":
+        new["manual"] = True
     send_proposal(state, pid, new)
     state["pending"][pid] = new
     state["titles"][title_key] = date.today().isoformat()
@@ -926,13 +1345,19 @@ def auto_time(state, when, urgent=False):
     return slot
 
 
+DRILL_ASK = ("Puede ser un simulacro o una prueba, o no se ha podido leer el comunicado. "
+             "No se publicará sola. ¿Es real? Si lo es, pulsa Publicar.")
+
+
 def send_proposal(state, pid, item, auto_at=None):
-    """Envía la propuesta a Telegram. Sin auto_at, el plazo para publicarse sola cuenta desde este mensaje."""
+    """Envía la propuesta a Telegram. Sin auto_at, el plazo para publicarse sola cuenta desde este mensaje.
+    Las que llevan "manual" no tienen plazo: solo salen con el botón."""
     auto_at = auto_at or auto_time(state, datetime.now(timezone.utc) + timedelta(hours=AUTO_HOURS),
                                    item.get("urgent", False))
     local = auto_at.astimezone(TIMEZONE)
-    text = (f"Se publicará sola el {local.day}/{local.month} a partir de las {local:%H:%M} "
-            f"si no la descartas.\n\n{item['caption']}")
+    when = (f"Se publicará sola el {local.day}/{local.month} a partir de las {local:%H:%M} "
+            "si no la descartas.")
+    text = f"{DRILL_ASK if item.get('manual') else when}\n\n{item['caption']}"
     keyboard = {"inline_keyboard": [[
         {"text": "✅ Publicar ya", "callback_data": f"ok:{pid}"},
         {"text": "❌ Descartar", "callback_data": f"no:{pid}"},
@@ -943,7 +1368,8 @@ def send_proposal(state, pid, item, auto_at=None):
     if item.get("message_id"):
         remove_buttons(item["message_id"])
     item["message_id"] = sent["result"]["message_id"]
-    item["auto_at"] = auto_at.isoformat(timespec="seconds")
+    if not item.get("manual"):
+        item["auto_at"] = auto_at.isoformat(timespec="seconds")
 
 
 def check_sources(state):
@@ -952,12 +1378,18 @@ def check_sources(state):
     for src in SOURCES:
         if not src.get("enabled", True):
             continue
+        if src["type"] == "x" and not x_turn(state, src):
+            continue
         try:
-            fetch = {"rss": fetch_rss, "stib": fetch_stib}.get(src["type"], fetch_page)
+            fetch = {"rss": fetch_rss, "stib": fetch_stib, "x": fetch_x}.get(src["type"], fetch_page)
             items = fetch(src)
         except Exception as e:
             print(f"[{src['id']}] no se pudo leer: {e}")
+            if src["type"] == "x":
+                x_health(state, src, e)
             continue
+        if src["type"] == "x":
+            x_health(state, src)
         live[src["id"]] = {i["link"] for i in items}
 
         keywords = [k.lower() for k in src.get("keywords", [])]
@@ -985,8 +1417,11 @@ def check_sources(state):
             if proposals >= MAX_PROPOSALS_PER_RUN:
                 break   # lo que quede se propone en la siguiente ejecución
             try:
-                propose(src, item, state)
-                proposals += 1
+                if src["type"] == "x":
+                    proposals += propose_from_x(src, item, state)
+                else:
+                    propose(src, item, state)
+                    proposals += 1
                 if src.get("min_days"):
                     state["last"][src["id"]] = date.today().isoformat()
             except Exception as e:
@@ -1006,7 +1441,7 @@ def announce_pending(state):
     """Vuelve a enviar lo pendiente que aún no tiene plazo o lo tiene muy pasado (el bot estuvo parado)."""
     late = datetime.now(timezone.utc) - timedelta(hours=AUTO_LATE_HOURS)
     for pid, item in list(state["pending"].items()):
-        if in_queue(state, item):
+        if in_queue(state, item) or item.get("manual"):
             continue
         waiting = item.get("fails") or item.get("quota_wait")   # ya avisadas: siguen su curso
         if waiting or ("auto_at" in item and datetime.fromisoformat(item["auto_at"]) > late):
@@ -1042,6 +1477,13 @@ def still_valid(item, live):
         if item.get("src") not in live:
             return None
         return item["key"] in live[item["src"]]
+    if "tweet" in item:   # si lo han borrado, no se publica
+        try:
+            tweet_oembed(item["tweet"])
+        except TweetGone:
+            return False
+        except Exception:
+            return None
     return True
 
 
@@ -1084,6 +1526,15 @@ def auto_publish(state, live, limit):
         if not valid:
             drop_pending(state, pid)
             save_and_push(state, "propuesta caducada")
+            if "tweet" in item:
+                say("No se publica: el tweet ya no está en X.", reply_to_message_id=item["message_id"])
+            continue
+        if "original" in item and not already_out(item) and \
+                drill_check(item["original"], item["key"].split("#")[0]) != "no":
+            item["manual"] = True   # el comunicado ha cambiado desde que se propuso, o no se puede leer
+            del item["auto_at"]
+            save_and_push(state, "aviso retenido por si es un simulacro")
+            say(DRILL_ASK, reply_to_message_id=item["message_id"])
             continue
         if quota_full():
             if not item.get("quota_wait"):
@@ -1262,6 +1713,7 @@ def main():
     share_stories(state)
     read_all_updates(state)
     purge_pending(state)
+    retry_tweets(state)
     live = check_sources(state)
     announce_pending(state)
     save_and_push(state, "fuentes revisadas")
