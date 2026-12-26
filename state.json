@@ -585,7 +585,19 @@
    "http://www.enable-javascript.com/"
   ]
  },
- "pending": {},
+ "pending": {
+  "cola-vivencia-2027": {
+   "caption": "Acreditación de vivencia para pensionistas de la seguridad social española y residentes en el exterior en el año 2027\n\nSi cobras una pensión de la Seguridad Social española y vives en el extranjero, en 2027 tienes que acreditar tu vivencia tres veces:\n\n1. Del 1 al 31 de enero\n2. Del 1 al 31 de mayo\n3. Del 1 al 30 de septiembre\n\nHacerlo en enero no te exime de hacerlo en mayo y en septiembre. Si no la acreditas, se suspende el pago de la pensión.\n\nEnlace en la bio. También puedes copiarlo de aquí: https://consejeria.mites.gob.es/belgica/novedades/2026/diciembre/23-12-2026\nFuente: Consejería de Trabajo, Migraciones y Seguridad Social en Bélgica\n\nℹ️ Cuenta no oficial. Contenido compartido de fuentes oficiales; no nos responsabilizamos de cambios o información desactualizada. Confirma siempre en los canales oficiales.",
+   "date": "2026-12-26",
+   "queue": true,
+   "link": [
+    "Acreditación de vivencia para pensionistas de la seguridad social española y residentes en el exterior en el año 2027",
+    "https://consejeria.mites.gob.es/belgica/novedades/2026/diciembre/23-12-2026",
+    "Consejería de Trabajo, Migraciones y Seguridad Social en Bélgica"
+   ],
+   "creation_id": "18143183551756209"
+  }
+ },
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
