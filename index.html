@@ -142,15 +142,6 @@ footer{font-size:15px;max-width:62ch}
 // Los nombres de organismos y los títulos de los avisos se quedan como los publica la fuente.
 const LENGUAS = {
   es: {nombre: 'Castellano', lang: 'es', idioma: 'Idioma'},
-  oc: {nombre: 'Aranés', lang: 'oc-aranes', idioma: 'Lengua',
-    t: "Avisi entara gent d'Espanha en Brussèles", no: 'Compde non oficiau', ig: 'Seguir en Instagram',
-    posts: 'Ligams des publicacions', nota: 'Es títols des avisi son en castelhan.', more: 'Veir es anteriors',
-    cons: 'Consolat', c1: 'Passapòrt, DNI, registre civiu e auti tramits', c2: 'Orari, telefons e dies de barrament', c3: 'Avisi deth Consolat', c4: 'Aufèrtes de trebalh deth Consolat',
-    sos: 'Emergéncia consulara', sosp: "Des d'Espanha, +32 2 509 87 46. Sonque entà emergéncies grèues, aquiu non atienen tramits. Se quauquarrés ei en perilh, telefona abans ath 112.",
-    otras: 'Auti webs espanhòus', e1: "Ambaishada d'Espanha en Belgica", e2: 'Recomanacions de viatge en Belgica',
-    inv: 'Es avisi se publiquen en Instagram, en @espana.bxl',
-    belgas: 'Webs bèlgues, en francés', b1: 'STIB: mètro, tramvia e autobús', b2: 'Centre de Crisi bèlga', b3: "BE-Alert, avisi d'emergéncia en mobil",
-    pie: "Non èm dera Ambaishada, deth Consolat ne de cap des institucions qu'enlaçam. Se recomane consultar canaus oficiaus."},
   ca: {nombre: 'Català', lang: 'ca', idioma: 'Llengua',
     t: 'Avisos per a espanyolxs a Brussel·les', no: 'Compte no oficial', ig: 'Segueix a Instagram',
     posts: 'Enllaços de les publicacions', nota: 'Els títols dels avisos són en castellà.', more: 'Veure els anteriors',
@@ -187,6 +178,15 @@ const LENGUAS = {
     inv: 'Els avisos es publiquen en Instagram, en @espana.bxl',
     belgas: 'Webs belgues, en francés', b1: 'STIB: metro, tramvia i autobús', b2: 'Centre de Crisi belga', b3: "BE-Alert, avisos d'emergència en el mòbil",
     pie: "No pertanyem a l'Ambaixada, al Consolat ni a cap de les institucions que enllacem. Es recomana consultar canals oficials."},
+  oc: {nombre: 'Aranés', lang: 'oc-aranes', idioma: 'Lengua',
+    t: "Avisi entara gent d'Espanha en Brussèles", no: 'Compde non oficiau', ig: 'Seguir en Instagram',
+    posts: 'Ligams des publicacions', nota: 'Es títols des avisi son en castelhan.', more: 'Veir es anteriors',
+    cons: 'Consolat', c1: 'Passapòrt, DNI, registre civiu e auti tramits', c2: 'Orari, telefons e dies de barrament', c3: 'Avisi deth Consolat', c4: 'Aufèrtes de trebalh deth Consolat',
+    sos: 'Emergéncia consulara', sosp: "Des d'Espanha, +32 2 509 87 46. Sonque entà emergéncies grèues, aquiu non atienen tramits. Se quauquarrés ei en perilh, telefona abans ath 112.",
+    otras: 'Auti webs espanhòus', e1: "Ambaishada d'Espanha en Belgica", e2: 'Recomanacions de viatge en Belgica',
+    inv: 'Es avisi se publiquen en Instagram, en @espana.bxl',
+    belgas: 'Webs bèlgues, en francés', b1: 'STIB: mètro, tramvia e autobús', b2: 'Centre de Crisi bèlga', b3: "BE-Alert, avisi d'emergéncia en mobil",
+    pie: "Non èm dera Ambaishada, deth Consolat ne de cap des institucions qu'enlaçam. Se recomane consultar canaus oficiaus."},
 };
 const textos = document.querySelectorAll('[data-t]');
 for (const e of textos) LENGUAS.es[e.dataset.t] ??= e.textContent;
