@@ -22,15 +22,18 @@ a{color:inherit}svg{display:block}
 :focus-visible{outline:3px solid var(--marino);outline-offset:3px}
 
 /* Panel oro: cabecera en el móvil, columna fija en el ordenador */
-.panel{background:var(--oro);padding:max(14px,env(safe-area-inset-top)) 18px 6px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.panel{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;background:var(--oro);padding:max(14px,env(safe-area-inset-top)) 18px 6px}
 .logo svg{width:84px}
 .panel h1{font-size:30px;margin-top:16px}
 .panel .no{margin-top:4px}
-.panel .til,.langs,.panel .ig{display:none}
+.panel h1,.panel .no{grid-column:1/-1}
+.panel .til,.panel .ig{display:none}
+.langs{display:flex;justify-content:flex-end;margin-right:-6px}
+.langs button{flex:0 1 42px;height:44px;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer}
+.langs svg{width:28px;max-width:calc(100% - 6px);border-radius:3px;box-shadow:0 0 0 1px rgba(15,35,65,.35)}
+.langs button:hover svg{box-shadow:0 0 0 2px var(--marino)}
+.langs [aria-pressed=true] svg{box-shadow:0 0 0 2px var(--oro),0 0 0 4.5px var(--marino)}
 .ola{display:block;width:100%;height:30px;fill:var(--oro);margin-top:-1px}
-select{appearance:none;font:700 16px Archivo,sans-serif;color:#fff;background:var(--marino) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/12px;border:0;border-radius:99px;height:44px;padding:0 38px 0 18px;cursor:pointer}
-option{background:#fff;color:var(--marino)}
 
 main{padding:10px 18px calc(108px + env(safe-area-inset-bottom))}
 section{margin-bottom:38px}
@@ -75,7 +78,7 @@ footer{font-size:15px;max-width:62ch}
 @media(min-width:620px){.grid,.avisos{grid-template-columns:1fr 1fr}main{padding-left:28px;padding-right:28px}.panel{padding-left:28px;padding-right:28px}.grid li:last-child:nth-child(odd){grid-column:1/-1}}
 @media(min-width:960px){
   body{display:grid;grid-template-columns:minmax(380px,40%) 1fr}
-  .ola,.fijo,select{display:none}
+  .ola,.fijo{display:none}
   .panel{position:sticky;top:0;height:100vh;padding:clamp(24px,4vh,44px) clamp(28px,3vw,52px);display:flex;flex-direction:column;align-items:flex-start;overflow-y:auto}
   .logo svg{width:112px}
   .panel .til{display:block;width:100%;height:clamp(70px,17vh,170px);margin-top:auto;flex:none}
@@ -83,10 +86,9 @@ footer{font-size:15px;max-width:62ch}
   :lang(eu) .panel h1{font-size:clamp(38px,min(4vw,10vh),76px)}
   .panel .no{font-size:18px;margin-top:12px}
   .panel .ig{display:inline-flex;margin-top:clamp(14px,3vh,28px)}
-  .langs{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:auto;padding-top:18px}
-  .langs button{font:600 16px Archivo,sans-serif;color:inherit;background:none;border:0;padding:0;min-height:40px;cursor:pointer;text-underline-offset:5px;text-decoration-thickness:2px}
-  .langs button:hover{text-decoration-line:underline}
-  .langs [aria-pressed=true]{font-weight:800;text-decoration-line:underline}
+  .langs{order:1;gap:2px;margin:auto 0 0 -7px;padding-top:18px}
+  .langs button{flex:0 0 52px;height:44px}
+  .langs svg{width:38px;max-width:none}
   main{padding:clamp(24px,4vh,44px) clamp(28px,4vw,72px) 48px;max-width:1000px}
   h2{font-size:32px}.aviso{min-height:190px}.aviso h3{font-size:28px}
   .grid a{min-height:84px}
@@ -96,12 +98,12 @@ footer{font-size:15px;max-width:62ch}
 </head>
 <body>
 <header class="panel">
-<div class="top"><a class="logo" href="https://www.instagram.com/espana.bxl/" aria-label="@espana.bxl en Instagram"><svg viewBox="0 0 1648 932" role="img" aria-label="bxl con tilde" ><path fill="#0F2341" d="M380 932Q325 932 276 911Q228 890 195 842H187L171 920H0V0H211V445H218Q238 422 265 408Q291 394 322 387Q352 380 380 380Q454 380 511 410Q567 440 599 501Q631 562 631 655Q631 749 599 811Q567 872 511 902Q454 932 380 932ZM314 781Q352 781 375 767Q398 753 408 729Q419 705 419 674V638Q419 608 408 584Q398 560 375 546Q352 531 314 531Q286 531 266 541Q246 550 234 566Q221 581 215 602Q209 623 209 646V666Q209 697 220 724Q230 750 254 765Q277 781 314 781ZM653 920L884 640L675 392H933L1031 528H1036L1134 392H1376L1164 645L1390 920H1134L1018 758H1013L897 920ZM1437 920V0H1648V920Z"/><path fill="#8E1B2C" d="M273.0 91.6C372.2 36.4 471.4 6.0 581.6 6.0C757.9 6.0 890.1 144.0 1066.4 144.0C1176.6 144.0 1275.8 113.6 1375.0 58.4V224.4C1275.8 279.6 1176.6 310.0 1066.4 310.0C890.1 310.0 757.9 172.0 581.6 172.0C471.4 172.0 372.2 202.4 273.0 257.6Z"/></svg></a><select id="lang" aria-label="Idioma"></select></div>
+<a class="logo" href="https://www.instagram.com/espana.bxl/" aria-label="@espana.bxl en Instagram"><svg viewBox="0 0 1648 932" role="img" aria-label="bxl con tilde" ><path fill="#0F2341" d="M380 932Q325 932 276 911Q228 890 195 842H187L171 920H0V0H211V445H218Q238 422 265 408Q291 394 322 387Q352 380 380 380Q454 380 511 410Q567 440 599 501Q631 562 631 655Q631 749 599 811Q567 872 511 902Q454 932 380 932ZM314 781Q352 781 375 767Q398 753 408 729Q419 705 419 674V638Q419 608 408 584Q398 560 375 546Q352 531 314 531Q286 531 266 541Q246 550 234 566Q221 581 215 602Q209 623 209 646V666Q209 697 220 724Q230 750 254 765Q277 781 314 781ZM653 920L884 640L675 392H933L1031 528H1036L1134 392H1376L1164 645L1390 920H1134L1018 758H1013L897 920ZM1437 920V0H1648V920Z"/><path fill="#8E1B2C" d="M273.0 91.6C372.2 36.4 471.4 6.0 581.6 6.0C757.9 6.0 890.1 144.0 1066.4 144.0C1176.6 144.0 1275.8 113.6 1375.0 58.4V224.4C1275.8 279.6 1176.6 310.0 1066.4 310.0C890.1 310.0 757.9 172.0 581.6 172.0C471.4 172.0 372.2 202.4 273.0 257.6Z"/></svg></a>
+<div class="langs" role="group" aria-label="Idioma"></div>
 <svg viewBox="0 0 640 176" aria-hidden="true" class="til" preserveAspectRatio="none"><path fill="#8E1B2C" d="M0.0 50.8C57.6 18.0 115.2 0.0 179.2 0.0C281.6 0.0 358.4 82.0 460.8 82.0C524.8 82.0 582.4 64.0 640.0 31.2V125.2C582.4 158.0 524.8 176.0 460.8 176.0C358.4 176.0 281.6 94.0 179.2 94.0C115.2 94.0 57.6 112.0 0.0 144.8Z"/></svg>
 <h1 data-t="t">Avisos para españolxs en Bruselas</h1>
 <p class="no" data-t="no">Cuenta no oficial</p>
 <a class="ig" href="https://www.instagram.com/espana.bxl/" data-t="ig">Seguir en Instagram</a>
-<div class="langs" role="group" aria-label="Idioma"></div>
 </header>
 <div>
 <svg class="ola" viewBox="0 0 640 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H640V10C582 21 525 27 461 27C358 27 282 6 179 6C115 6 58 11 0 22Z"/></svg>
@@ -203,7 +205,16 @@ const fecha = (iso, id) => {
   return id === 'eu' ? `${mes} ${d}` : `${d} ${mes}`;
 };
 
-const sel = document.getElementById('lang'), grupo = document.querySelector('.langs');
+// Banderas dibujadas aquí porque Windows no muestra las de emoji. Van sin escudos.
+const BANDERAS = {
+  es: '<path fill="#C60B1E" d="M0 0H60V40H0"/><path fill="#FFC400" d="M0 10H60V30H0"/>',
+  oc: '<path fill="#C8102E" d="M0 0H60V40H0"/><g transform="translate(30 20)"><g fill="none" stroke="#FCDD09" stroke-width="2.2"><g transform="rotate(0)"><path d="M-1.6 -1.6Q-2 -7 -6.2 -10.2L0 -15.6L6.2 -10.2Q2 -7 1.6 -1.6"/></g><g transform="rotate(90)"><path d="M-1.6 -1.6Q-2 -7 -6.2 -10.2L0 -15.6L6.2 -10.2Q2 -7 1.6 -1.6"/></g><g transform="rotate(180)"><path d="M-1.6 -1.6Q-2 -7 -6.2 -10.2L0 -15.6L6.2 -10.2Q2 -7 1.6 -1.6"/></g><g transform="rotate(270)"><path d="M-1.6 -1.6Q-2 -7 -6.2 -10.2L0 -15.6L6.2 -10.2Q2 -7 1.6 -1.6"/></g></g><g fill="#FCDD09"><g transform="rotate(0)"><circle cx="-6.4" cy="-10.4" r="1.7"/><circle cy="-16" r="1.7"/><circle cx="6.4" cy="-10.4" r="1.7"/></g><g transform="rotate(90)"><circle cx="-6.4" cy="-10.4" r="1.7"/><circle cy="-16" r="1.7"/><circle cx="6.4" cy="-10.4" r="1.7"/></g><g transform="rotate(180)"><circle cx="-6.4" cy="-10.4" r="1.7"/><circle cy="-16" r="1.7"/><circle cx="6.4" cy="-10.4" r="1.7"/></g><g transform="rotate(270)"><circle cx="-6.4" cy="-10.4" r="1.7"/><circle cy="-16" r="1.7"/><circle cx="6.4" cy="-10.4" r="1.7"/></g></g></g>',
+  ca: '<path fill="#FCDD09" d="M0 0H60V40H0"/><path d="M0 6.7H60M0 15.6H60M0 24.4H60M0 33.3H60" stroke="#DA121A" stroke-width="4.45"/>',
+  eu: '<path fill="#D52B1E" d="M0 0H60V40H0"/><path d="M0 0L60 40M60 0L0 40" stroke="#009B48" stroke-width="5"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="5"/>',
+  gl: '<path fill="#fff" d="M0 0H60V40H0"/><path fill="#09C" d="M0 0H9L60 34V40H51L0 6"/>',
+  va: '<path fill="#FCDD09" d="M0 0H60V40H0"/><path d="M0 6.7H60M0 15.6H60M0 24.4H60M0 33.3H60" stroke="#DA121A" stroke-width="4.45"/><path fill="#0072CE" d="M0 0H13V40H0"/><path fill="#FCDD09" d="M13 0H17V40H13L9 37.5L13 35L9 30L13 25L9 20L13 15L9 10L13 5L9 2.5"/><path fill="#DA121A" d="M14 0H15.8V40H14"/>',
+};
+const grupo = document.querySelector('.langs');
 let actual = 'es';
 function poner(id) {
   actual = id;
@@ -211,8 +222,7 @@ function poner(id) {
   document.documentElement.lang = L.lang;
   for (const e of textos) e.textContent = L[e.dataset.t] ?? '';
   document.getElementById('nota').hidden = id === 'es';
-  sel.value = id;
-  sel.setAttribute('aria-label', L.idioma); grupo.setAttribute('aria-label', L.idioma);
+  grupo.setAttribute('aria-label', L.idioma);
   for (const b of grupo.children) b.setAttribute('aria-pressed', b.value === id);
   for (const t of document.querySelectorAll('time')) t.textContent = fecha(t.dateTime, id);
 }
@@ -222,12 +232,12 @@ function elegir(id) {
   history.replaceState(null, '', '#' + id);
 }
 for (const [id, L] of Object.entries(LENGUAS)) {
-  sel.add(new Option(L.nombre, id));
-  const b = Object.assign(document.createElement('button'), {type: 'button', value: id, textContent: L.nombre, lang: L.lang});
+  const b = Object.assign(document.createElement('button'), {type: 'button', value: id, title: L.nombre, lang: L.lang});
+  b.setAttribute('aria-label', L.nombre);
+  b.innerHTML = `<svg viewBox="0 0 60 40" aria-hidden="true">${BANDERAS[id]}</svg>`;
   b.onclick = () => elegir(id);
   grupo.append(b);
 }
-sel.onchange = () => elegir(sel.value);
 
 // Orden: la del enlace (#ca, #gl...), la elegida otra vez, la del navegador
 const delEnlace = () => { const h = location.hash.slice(1); return Object.hasOwn(LENGUAS, h) ? h : ''; };
