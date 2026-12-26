@@ -51,6 +51,7 @@
     "type": "page",
     "url": "https://crisiscenter.be/fr",
     "translate_from": "fr",
+    "skip_drills": true,
     "night_keywords": ["incident", "alerte", "évacu", "incendie", "explosion", "attentat", "attaque", "inondation", "tempête", "ouragan", "accident", "fuite", "pollution de l'air", "panne", "coupure", "phase fédérale", "abritez-vous", "restez à l'intérieur", "fermez", "températures élevées", "canicule", "verglas", "niveau de la menace", "niveau 4"]
   },
   {
@@ -60,6 +61,7 @@
     "type": "page",
     "url": "https://centredecrise.be/fr/newsroom",
     "translate_from": "fr",
+    "skip_drills": true,
     "night_keywords": ["incident", "alerte", "évacu", "incendie", "explosion", "attentat", "attaque", "inondation", "tempête", "ouragan", "accident", "fuite", "pollution de l'air", "panne", "coupure", "phase fédérale", "abritez-vous", "restez à l'intérieur", "fermez", "températures élevées", "canicule", "verglas", "niveau de la menace", "niveau 4"]
   },
   {
