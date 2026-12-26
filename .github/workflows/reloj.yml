@@ -1,0 +1,33 @@
+name: Reloj
+
+# Marca el ritmo del bot. El entorno "espera" tiene un temporizador (Settings > Environments):
+# GitHub retiene el trabajo esos minutos sin gastar máquina y después se lanza el bot,
+# que al terminar pone en marcha otro reloj.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: reloj
+  cancel-in-progress: false
+
+jobs:
+  lanzar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: espera
+    steps:
+      - name: Lanzar el bot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          inicio=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          espera=$(( $(date +%s) - $(date -d "$inicio" +%s) ))
+          if [ "$espera" -lt 300 ]; then   # sin temporizador, el bot arrancaría sin parar
+            echo "::error::El entorno 'espera' no tiene temporizador. Ponlo en Settings > Environments."
+            exit 1
+          fi
+          gh workflow run bot.yml --ref main
