@@ -1,0 +1,46 @@
+name: Prueba de Weir
+
+# Temporal. Lee las cuentas vigiladas y enseña el gasto. No publica ni propone nada.
+on:
+  push:
+    branches: ["claude/project-thread-xt72ei"]
+    paths: [".github/workflows/prueba-weir.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q -r requirements.txt pillow
+      - shell: python
+        env:
+          WEIR_KEY: ${{ secrets.WEIR_KEY }}
+          PYTHONPATH: .
+        run: |
+          import os, sys
+          sys.path.insert(0, ".")
+          for k in ("TG_TOKEN", "TG_CHAT_ID", "IG_TOKEN", "IG_USER_ID"): os.environ[k] = "x"
+          import bot, requests
+          print("clave:", bool(os.environ["WEIR_KEY"].strip()))
+          def uso():
+              r = requests.get("https://api.weirapp.io/v1/usage", timeout=30, headers={"Authorization": "Bearer " + os.environ["WEIR_KEY"].strip()})
+              print("uso", r.status_code, r.text[:700])
+          uso()
+          src = [s for s in bot.SOURCES if s["type"] == "x"][0]
+          items = bot.fetch_x(src)
+          print(len(items), "tweets")
+          for i in items: print(bot.tweet_date(i["link"].rsplit("/", 1)[-1]).strftime("%Y-%m-%d %H:%M"), i["link"], i["title"][:70].replace("\n", " "))
+          st = {}
+          bot.x_mark_read(st, items)
+          print("nuevos desde el último:", len(bot.fetch_x(src, st.get("x_since"))))
+          for u in src["users"]:
+              one = [i for i in items if f"/{u}/" in i["link"]] or bot.fetch_x({"users": [u]})
+              if one:
+                  t = one[0]["link"].rsplit("/", 1)[-1]
+                  o = bot.tweet_oembed(t); print("X confirma", u, o["author_url"], t)
+              else: print("sin tweets de", u)
+          uso()
