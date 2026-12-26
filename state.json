@@ -287,7 +287,8 @@
    "https://www.exteriores.gob.es/Embajadas/Bruselas/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx#888799a6",
    "https://www.exteriores.gob.es/Embajadas/Bruselas/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx#bd830a99",
    "https://www.exteriores.gob.es/Embajadas/Bruselas/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx#64527e2c",
-   "https://www.exteriores.gob.es/Embajadas/Bruselas/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx#3f84d0fd"
+   "https://www.exteriores.gob.es/Embajadas/Bruselas/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx#3f84d0fd",
+   "https://www.exteriores.gob.es/Embajadas/Bruselas/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx#555edf4c"
   ],
   "consejeria-educacion": [
    "https://www.educacionfpydeportes.gob.es/belgica/oficinasycentros.html",
@@ -503,7 +504,8 @@
    "https://www.stib.brussels#0f096d0081",
    "https://www.stib.brussels#17ff73fbc1",
    "https://www.stib.brussels#c66d5c60c7",
-   "https://www.stib.brussels#db3a754958"
+   "https://www.stib.brussels#db3a754958",
+   "https://www.stib.brussels#fed998f94c"
   ],
   "consejeria-trabajo": [
    "https://www.mites.gob.es/belgica/consejeria",
@@ -553,7 +555,8 @@
    "https://www.mites.gob.es/belgica/novedades/2026/julio/30-07-2026",
    "https://www.mites.gob.es/belgica/novedades/2024/abril/25-04-2024",
    "https://ciudadaniaexterior.inclusion.gob.es/consejo-general-de-la-ciudadania-espanola-en-el-exterior",
-   "https://www.mites.gob.es/belgica/aviso-legal-y-privacidad"
+   "https://www.mites.gob.es/belgica/aviso-legal-y-privacidad",
+   "https://www.mites.gob.es/belgica/novedades/2026/diciembre/23-12-2026"
   ]
  },
  "pending": {
@@ -1228,6 +1231,30 @@
   },
   "df35b2fcde96": {
    "caption": "Actualizadas las recomendaciones de viaje para Bélgica: Recomendaciones vigentes a 17 de diciembre de 2026\n\nMás información: https://www.exteriores.gob.es/Embajadas/Bruselas/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx\nFuente: Ministerio de Asuntos Exteriores\n\nℹ️ Cuenta no oficial. Contenido compartido de fuentes oficiales; no nos responsabilizamos de cambios o información desactualizada. Confirma siempre en los canales oficiales."
+  },
+  "6fca22140121": {
+   "caption": "Actualizadas las recomendaciones de viaje para Bélgica: Recomendaciones vigentes a 26 de diciembre de 2026\n\nEnlace en la bio. También puedes copiarlo de aquí: https://www.exteriores.gob.es/Embajadas/Bruselas/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx\nFuente: Ministerio de Asuntos Exteriores\n\nℹ️ Cuenta no oficial. Contenido compartido de fuentes oficiales; no nos responsabilizamos de cambios o información desactualizada. Confirma siempre en los canales oficiales.",
+   "link": [
+    "Actualizadas las recomendaciones de viaje para Bélgica: Recomendaciones vigentes a 26 de diciembre de 2026",
+    "https://www.exteriores.gob.es/Embajadas/Bruselas/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx",
+    "Ministerio de Asuntos Exteriores"
+   ]
+  },
+  "52c192c22336": {
+   "caption": "Acreditación de vivencia para pensionistas de la seguridad social española y residentes en el exterior en el año 2027\n\nEnlace en la bio. También puedes copiarlo de aquí: https://www.mites.gob.es/belgica/novedades/2026/diciembre/23-12-2026\nFuente: Consejería de Trabajo, Migraciones y Seguridad Social en Bélgica\n\nℹ️ Cuenta no oficial. Contenido compartido de fuentes oficiales; no nos responsabilizamos de cambios o información desactualizada. Confirma siempre en los canales oficiales.",
+   "link": [
+    "Acreditación de vivencia para pensionistas de la seguridad social española y residentes en el exterior en el año 2027",
+    "https://www.mites.gob.es/belgica/novedades/2026/diciembre/23-12-2026",
+    "Consejería de Trabajo, Migraciones y Seguridad Social en Bélgica"
+   ]
+  },
+  "07bc394f90da": {
+   "caption": "Nochevieja. El 31/12, el metro, el tranvía, Noctis y las líneas B45, 49, 54, 59, 65 y 87 circularán hasta más tarde. Información: stib.brussels o app.\n\n🇪🇸 Traducción automática. Texto original: Réveillon Nouvel An. 31/12, métro,tram,Noctis et B45 49 54 59 65 87 roulent plus tard. Info: stib.brussels ou app.\n\nEnlace en la bio. También puedes copiarlo de aquí: https://www.stib.brussels\nFuente: STIB · Transporte de Bruselas\n\nℹ️ Cuenta no oficial. Contenido compartido de fuentes oficiales; no nos responsabilizamos de cambios o información desactualizada. Confirma siempre en los canales oficiales.",
+   "link": [
+    "Nochevieja. El 31/12, el metro, el tranvía, Noctis y las líneas B45, 49, 54, 59, 65 y 87 circularán hasta más tarde. Información: stib.brussels o app.",
+    "https://www.stib.brussels",
+    "STIB · Transporte de Bruselas"
+   ]
   }
  }
 }
