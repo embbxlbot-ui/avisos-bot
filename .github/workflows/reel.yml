@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: reel
-  cancel-in-progress: false
+  cancel-in-progress: true   # el anterior solo esperaba su hora
 
 jobs:
   publicar:
