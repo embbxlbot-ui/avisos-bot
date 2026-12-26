@@ -812,6 +812,42 @@ def article_summary(url, max_chars=900):
         return ""
 
 
+# Simulacros y pruebas, en francés, neerlandés, alemán, inglés y español. Palabras completas.
+DRILL_RE = re.compile(
+    r"\b(?:exercices?|simulations?|simulacres?|essais?|test(?:s|e|er|és?|ées?|en)?|"
+    r"test(?:alarm|alert|bericht|dag|message|nachricht|sms|tag|warnung|melding)\w*|"
+    r"\w*oefening(?:en)?|simulaties?|proef\w*|"
+    r"\w*übung(?:en)?|probe(?:alarm|warnung)\w*|"
+    r"exercises?|drills?|simulated|simulacros?|pruebas?|ensayos?|ejercicios?|simulación|simulaciones)\b", re.I)
+NOT_DRILL_RE = re.compile(
+    r"n['’]est pas un|pas d['’]un|geen (?:test|oefening)|not a (?:test|drill)|no es un|keine übung|kein test", re.I)
+
+
+def page_text(url):
+    """Todo el texto del comunicado, también las frases cortas. None si no se puede leer."""
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=30)
+        r.raise_for_status()
+        if "html" not in r.headers.get("content-type", "text/html"):
+            return None
+        soup = BeautifulSoup(r.content, "html.parser")
+        for tag in soup(["script", "style", "nav", "header", "footer", "aside", "form", "noscript"]):
+            tag.decompose()
+        root = soup.find("article") or soup.find("main") or soup.body or soup
+        return " ".join(root.get_text(" ").split()) or None
+    except Exception:
+        return None
+
+
+def drill_check(title, url):
+    """"si": el titular anuncia un simulacro o una prueba. "duda": lo menciona el texto, lo niega
+    el titular o no se ha podido leer. "no": ni el titular ni el texto lo mencionan."""
+    if DRILL_RE.search(title):
+        return "duda" if NOT_DRILL_RE.search(title) else "si"
+    text = page_text(url)
+    return "duda" if text is None or DRILL_RE.search(text) else "no"
+
+
 def fetch_stib(src):
     """Avisos de la STIB (API pública de datos abiertos, sin clave). Solo devuelve los importantes."""
     r = requests.get(src["url"], headers=HEADERS, timeout=30)
@@ -844,6 +880,10 @@ def propose(src, item, state):
         return
     if pid in state["pending"] or pid in state["published"]:   # mismo enlace aparecido en otra fuente
         return
+    drill = drill_check(item["title"], item["link"].split("#")[0]) if src.get("skip_drills") else "no"
+    if drill == "si":
+        print(f"[{src['id']}] simulacro o prueba, no se propone: {item['title']}")
+        return
     jpg = IMG_DIR / f"{pid}.jpg"
     title, original = item["title"], ""
     if src.get("translate_from"):
@@ -875,6 +915,10 @@ def propose(src, item, state):
            "src": src["id"], "key": item["link"]}
     if is_urgent(src, item["title"]):
         new["urgent"] = True
+    if src.get("skip_drills"):
+        new["original"] = item["title"]   # para volver a mirarlo justo antes de publicar
+    if drill == "duda":
+        new["manual"] = True
     send_proposal(state, pid, new)
     state["pending"][pid] = new
     state["titles"][title_key] = date.today().isoformat()
@@ -912,13 +956,19 @@ def auto_time(state, when, urgent=False):
     return slot
 
 
+DRILL_ASK = ("Puede ser un simulacro o una prueba, o no se ha podido leer el comunicado. "
+             "No se publicará sola. ¿Es real? Si lo es, pulsa Publicar.")
+
+
 def send_proposal(state, pid, item):
-    """Envía la propuesta a Telegram. El plazo para publicarse sola cuenta desde este mensaje."""
+    """Envía la propuesta a Telegram. El plazo para publicarse sola cuenta desde este mensaje.
+    Las que llevan "manual" no tienen plazo: solo salen con el botón."""
     auto_at = auto_time(state, datetime.now(timezone.utc) + timedelta(hours=AUTO_HOURS),
                         item.get("urgent", False))
     local = auto_at.astimezone(TIMEZONE)
-    text = (f"Se publicará sola el {local.day}/{local.month} a partir de las {local:%H:%M} "
-            f"si no la descartas.\n\n{item['caption']}")
+    when = (f"Se publicará sola el {local.day}/{local.month} a partir de las {local:%H:%M} "
+            "si no la descartas.")
+    text = f"{DRILL_ASK if item.get('manual') else when}\n\n{item['caption']}"
     keyboard = {"inline_keyboard": [[
         {"text": "✅ Publicar ya", "callback_data": f"ok:{pid}"},
         {"text": "❌ Descartar", "callback_data": f"no:{pid}"},
@@ -929,7 +979,8 @@ def send_proposal(state, pid, item):
     if item.get("message_id"):
         remove_buttons(item["message_id"])
     item["message_id"] = sent["result"]["message_id"]
-    item["auto_at"] = auto_at.isoformat(timespec="seconds")
+    if not item.get("manual"):
+        item["auto_at"] = auto_at.isoformat(timespec="seconds")
 
 
 def check_sources(state):
@@ -992,7 +1043,7 @@ def announce_pending(state):
     """Vuelve a enviar lo pendiente que aún no tiene plazo o lo tiene muy pasado (el bot estuvo parado)."""
     late = datetime.now(timezone.utc) - timedelta(hours=AUTO_LATE_HOURS)
     for pid, item in list(state["pending"].items()):
-        if in_queue(state, item):
+        if in_queue(state, item) or item.get("manual"):
             continue
         waiting = item.get("fails") or item.get("quota_wait")   # ya avisadas: siguen su curso
         if waiting or ("auto_at" in item and datetime.fromisoformat(item["auto_at"]) > late):
@@ -1070,6 +1121,13 @@ def auto_publish(state, live, limit):
         if not valid:
             drop_pending(state, pid)
             save_and_push(state, "propuesta caducada")
+            continue
+        if "original" in item and not already_out(item) and \
+                drill_check(item["original"], item["key"].split("#")[0]) != "no":
+            item["manual"] = True   # el comunicado ha cambiado desde que se propuso, o no se puede leer
+            del item["auto_at"]
+            save_and_push(state, "aviso retenido por si es un simulacro")
+            say(DRILL_ASK, reply_to_message_id=item["message_id"])
             continue
         if quota_full():
             if not item.get("quota_wait"):
