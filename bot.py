@@ -21,6 +21,8 @@ from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
 
+import resumen
+
 # ---------------------------------------------------------------- configuración
 TG_TOKEN = os.environ["TG_TOKEN"]
 ALLOWED_CHAT = str(os.environ["TG_CHAT_ID"])    # solo acepta mensajes tuyos
@@ -200,6 +202,15 @@ def add_link(title, url, source=""):
     links.insert(0, {"title": title, "url": url, "source": source,
                      "date": datetime.now().strftime("%Y-%m-%d")})
     save_links(links)
+
+
+def set_digest_links(news):
+    """Pone en la bio las noticias del resumen y quita las del anterior, para que no tapen los avisos."""
+    save_links([x for x in load_links() if not x.get("digest")])
+    for title, url, source in reversed(news):
+        add_link(title, url, source)
+    urls = [url for _, url, _ in news]
+    save_links([{**x, "digest": True} if x["url"] in urls else x for x in load_links()])
 
 
 def link_from_caption(caption):
@@ -682,7 +693,10 @@ def publish_item(state, pid):
     result = f"✅ Publicado en Instagram (id {post_id})"
     try:   # si esto falla, la publicación ya está hecha y no hay que repetirla
         link = item.get("link") or link_from_caption(item["caption"])
-        if link:
+        if "digest" in item:
+            set_digest_links(item["digest"])
+            result += "\n🔗 Noticias añadidas a la bio"
+        elif link:
             add_link(*link)
             result += "\n🔗 Enlace añadido a la bio"
     except Exception as e:
@@ -912,10 +926,10 @@ def auto_time(state, when, urgent=False):
     return slot
 
 
-def send_proposal(state, pid, item):
-    """Envía la propuesta a Telegram. El plazo para publicarse sola cuenta desde este mensaje."""
-    auto_at = auto_time(state, datetime.now(timezone.utc) + timedelta(hours=AUTO_HOURS),
-                        item.get("urgent", False))
+def send_proposal(state, pid, item, auto_at=None):
+    """Envía la propuesta a Telegram. Sin auto_at, el plazo para publicarse sola cuenta desde este mensaje."""
+    auto_at = auto_at or auto_time(state, datetime.now(timezone.utc) + timedelta(hours=AUTO_HOURS),
+                                   item.get("urgent", False))
     local = auto_at.astimezone(TIMEZONE)
     text = (f"Se publicará sola el {local.day}/{local.month} a partir de las {local:%H:%M} "
             f"si no la descartas.\n\n{item['caption']}")
@@ -1112,9 +1126,9 @@ def load_queue(state):
 
 
 def in_queue(state, item):
-    """True si la propuesta es de la cola, o su enlace saldrá por la cola: no se publica por su cuenta."""
+    """True si es el resumen de noticias o de la cola, o su enlace saldrá por la cola: tiene su propia hora."""
     link = (item.get("link") or ["", ""])[1]
-    return "queue" in item or bool(link) and link in [x.get("enlace") for x in load_queue(state)[0]]
+    return "queue" in item or "digest" in item or bool(link) and link in [x.get("enlace") for x in load_queue(state)[0]]
 
 
 def publish_queue(state):
@@ -1166,6 +1180,74 @@ def publish_queue(state):
     say(result)
 
 
+# ---------------------------------------------------------------- resumen de noticias
+def digest(state):
+    """Prepara el resumen del día, lo enseña en Telegram y lo publica a su hora si no se descarta."""
+    cfg = resumen.config()
+    if not cfg.get("activo"):
+        return
+    now = datetime.now(TIMEZONE)
+    today, clock = now.date().isoformat(), f"{now:%H:%M}"
+    pid = f"resumen-{today}"
+    for old in [k for k, v in state["pending"].items() if "digest" in v and (k != pid or clock >= cfg["tope"])]:
+        if already_out(state["pending"][old]):
+            publish_item(state, old)   # salió y solo faltaba anotarlo
+        else:
+            drop_pending(state, old)   # las noticias de ayer ya no salen
+        save_and_push(state, "resumen cerrado")
+
+    if cfg["preparar"] <= clock < cfg["tope"] and state.get("digest_last") != today:
+        try:
+            prepare_digest(state, cfg, now, pid)
+        except Exception as e:   # se reintenta en el siguiente arranque
+            print(f"[resumen] no se pudo preparar: {type(e).__name__}")
+            return
+
+    if pid not in state["pending"] or pid in FAILED_NOW or not is_due(state["pending"][pid]):
+        return
+    read_all_updates(state)   # un Descartar pulsado a tiempo cuenta aunque se lea ahora
+    item = state["pending"].get(pid)
+    if item is None or quota_full():
+        return
+    try:
+        result = publish_item(state, pid)
+        remove_buttons(item["message_id"])
+    except Exception as e:
+        FAILED_NOW.add(pid)
+        item["fails"] = item.get("fails", 0) + 1
+        result = f"❌ No se pudo publicar el resumen.\n{e}"
+    save_and_push(state, "resumen de noticias")
+    say(result, reply_to_message_id=item["message_id"])
+
+
+def prepare_digest(state, cfg, now, pid):
+    """Elige las noticias, hace la tarjeta y la manda a Telegram con la hora a la que saldrá."""
+    today = now.date().isoformat()
+    news = resumen.choose(cfg, now.date())
+    if len(news) < 2:
+        if f"{now:%H:%M}" >= cfg["publicar"]:   # antes de esa hora se vuelve a mirar en el siguiente arranque
+            state["digest_last"] = today
+            save_and_push(state, "sin resumen")
+            say("Hoy no hay resumen de noticias: no se han encontrado o traducido suficientes.")
+        return
+    resumen.render(news, now.date(), IMG_DIR / f"{pid}.jpg")
+    hour, minute = map(int, cfg["publicar"].split(":"))
+    auto_at = max(now.replace(hour=hour, minute=minute, second=0, microsecond=0), now + timedelta(minutes=30))
+    item = {"caption": resumen.caption(news, now.date()), "date": today,
+            "digest": [[n["es"], n["link"], n["source"]] for n in news]}
+    send_proposal(state, pid, item, auto_at)
+    state["pending"][pid] = item
+    state["digest_last"] = today
+    save_and_push(state, "resumen preparado")
+
+
+def digest_time(state):
+    """Momento en que toca publicar el resumen preparado, o 0. Sirve para seguir escuchando hasta esa hora."""
+    times = [datetime.fromisoformat(v["auto_at"]).timestamp() for v in state["pending"].values()
+             if "digest" in v and "auto_at" in v]
+    return max(times, default=0)
+
+
 # ---------------------------------------------------------------- principal
 def save_and_push(state, message):
     STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1))
@@ -1185,7 +1267,10 @@ def main():
     save_and_push(state, "fuentes revisadas")
     if not auto_publish(state, live, limit):   # si acaba de salir un aviso, la cola espera al próximo arranque
         publish_queue(state)
+    digest(state)
     end = time.time() + LISTEN_MINUTES * 60
+    if end < digest_time(state) < limit:   # el resumen sale a su hora, sin esperar al siguiente arranque
+        end = digest_time(state) + 1
     while time.time() < min(end, limit):
         wait = int(max(1, min(45, end - time.time())))
         if handle_updates(state, wait):
@@ -1193,6 +1278,7 @@ def main():
             end = max(end, time.time() + ACTIVE_MINUTES * 60)
         share_stories(state)
     auto_publish(state, live, limit)   # lo que haya cumplido el plazo mientras escuchaba
+    digest(state)
     while time.time() < limit and share_stories(state):   # si quedan stories, salen en el siguiente arranque
         pass
     save_and_push(state, "stories al día")

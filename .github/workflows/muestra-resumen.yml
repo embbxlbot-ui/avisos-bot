@@ -1,0 +1,24 @@
+name: Muestra del resumen
+
+# Enseña en el registro el resumen de noticias que saldría ahora. No publica nada ni usa claves.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["resumen.py", "resumen.json", ".github/workflows/muestra-resumen.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  muestra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt && python -m playwright install --with-deps chromium
+      - run: python resumen.py
