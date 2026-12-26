@@ -1,6 +1,6 @@
 name: Muestra del resumen
 
-# Enseña en el registro el resumen de noticias que saldría ahora. No publica nada ni usa claves.
+# Enseña en el registro el resumen de noticias que saldría ahora. No publica nada. Solo usa la clave del traductor.
 on:
   workflow_dispatch:
   push:
@@ -21,5 +21,6 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt && python -m playwright install --with-deps chromium
-      - run: pip install -r requirements-resumen.txt
       - run: python resumen.py
+        env:
+          DEEPL_KEY: ${{ secrets.DEEPL_KEY }}

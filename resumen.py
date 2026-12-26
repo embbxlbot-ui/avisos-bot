@@ -105,36 +105,27 @@ def same_story(a, b):
     return bool(x and y) and len(x & y) / min(len(x), len(y)) >= 0.5
 
 
-MODELS = {}
-
-
-def local_translate(text, lang):
-    """Traductor de código abierto (Helsinki-NLP) que corre en la propia máquina, sin clave ni cupo.
-    Necesita los paquetes de requirements-resumen.txt, que bot.yml instala solo a la hora del resumen."""
-    from transformers import MarianMTModel, MarianTokenizer
-    if lang not in MODELS:
-        name = f"Helsinki-NLP/opus-mt-{lang}-es"
-        MODELS[lang] = MarianTokenizer.from_pretrained(name), MarianMTModel.from_pretrained(name)
-    tokenizer, model = MODELS[lang]
-    out = model.generate(**tokenizer([text], return_tensors="pt"), num_beams=6, max_length=200)
-    return tokenizer.decode(out[0], skip_special_tokens=True)
-
-
 def translate(text, lang):
-    """Al español: con DeepL si está la clave DEEPL_KEY, si no con el traductor local. None si falla."""
-    key = os.environ.get("DEEPL_KEY")
-    try:
-        if not key:
-            return local_translate(text, lang) or None
-        host = "api-free.deepl.com" if key.endswith(":fx") else "api.deepl.com"
-        r = requests.post(f"https://{host}/v2/translate", timeout=30,
-                          headers={"Authorization": f"DeepL-Auth-Key {key}"},
-                          json={"text": [text], "source_lang": lang.upper(), "target_lang": "ES"})
-        r.raise_for_status()
-        return r.json()["translations"][0]["text"]
-    except Exception as e:
-        print(f"[resumen] no se pudo traducir: {type(e).__name__} {str(e)[:200] if not key else ''}")
+    """Al español con DeepL. Necesita la clave DEEPL_KEY; None si falta o falla."""
+    key = os.environ.get("DEEPL_KEY", "").strip()
+    if not key:
+        print("[resumen] falta la clave DEEPL_KEY")
         return None
+    # las claves del plan gratuito y las de pago usan direcciones distintas: si una la rechaza, se prueba la otra
+    for host in sorted(("api-free.deepl.com", "api.deepl.com"), reverse=not key.endswith(":fx")):
+        try:
+            r = requests.post(f"https://{host}/v2/translate", timeout=30,
+                              headers={"Authorization": f"DeepL-Auth-Key {key}"},
+                              json={"text": [text], "source_lang": lang.upper(), "target_lang": "ES"})
+            if r.status_code == 403:
+                continue
+            r.raise_for_status()
+            return r.json()["translations"][0]["text"]
+        except Exception as e:
+            print(f"[resumen] no se pudo traducir: {type(e).__name__}")
+            return None
+    print("[resumen] DeepL no acepta la clave")
+    return None
 
 
 def choose(cfg, today):
