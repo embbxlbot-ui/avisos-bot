@@ -23,7 +23,7 @@ MESES = ("enero febrero marzo abril mayo junio julio agosto septiembre octubre n
 FORMATOS = {"POST": "publicaciones", "FEED": "publicaciones", "CAROUSEL_CONTAINER": "publicaciones",
             "STORY": "stories", "REEL": "reels", "REELS": "reels", "AD": "anuncios"}
 CUENTA = [("views", "Visualizaciones"), ("reach", "Cuentas alcanzadas"),
-          ("total_interactions", "Interacciones"), ("profile_links_taps", "Toques en los botones de contacto")]
+          ("profile_views", "Visitas al perfil"), ("total_interactions", "Interacciones"), ("profile_links_taps", "Toques en los botones de contacto")]
 POR_PUBLICACION = ["views", "reach", "likes", "comments", "saved", "shares", "profile_visits"]
 
 
@@ -147,11 +147,15 @@ def resumen(ahora, guardado=""):
         lineas.append(f"Han empezado a seguirla: {numero(altas.get('FOLLOWER', 0))}. "
                       f"La han dejado: {numero(altas.get('NON_FOLLOWER', 0))}")
 
-    hay = False
+    hay, visitas_perfil = False, None
     for metrica, nombre in CUENTA:
         valor = dato_opcional(metrica, desde, hasta)[0]
         if valor is None:
             continue
+        if metrica == "profile_views":   # Meta ya no la documenta: un 0 puede ser que no la cuente
+            if not valor:
+                continue
+            visitas_perfil = valor
         hay = True
         lineas.append(f"{nombre}: {numero(valor)}{comparado(valor, dato_opcional(metrica, previa, desde)[0])}")
         if metrica == "views" and valor:
@@ -166,7 +170,7 @@ def resumen(ahora, guardado=""):
     subidas = publicaciones(desde, hasta)
     con_datos = [(m, datos_publicacion(m)) for m in subidas]
     visitas = [d["profile_visits"] for _, d in con_datos if d.get("profile_visits") is not None]
-    if visitas:
+    if visitas and visitas_perfil is None:
         lineas.append(f"Visitas al perfil desde las publicaciones de la semana: {numero(sum(visitas))}")
     if not hay:
         lineas.append("Instagram no ha dado los datos generales de esta semana.")
@@ -227,7 +231,6 @@ def comprobar(ahora):
     bien = [prueba(m, lambda: dato_cuenta(m, desde, hasta)) for m, _ in CUENTA]
     prueba("views por formato", lambda: dato_cuenta("views", desde, hasta, "media_product_type"))
     prueba("follows_and_unfollows", lambda: dato_cuenta("follows_and_unfollows", desde, hasta, "follow_type"))
-    prueba("profile_views", lambda: dato_cuenta("profile_views", desde, hasta))
     ultimas = instagram(f"{USER}/media", fields="id", limit=1).get("data") or []
     for m in POR_PUBLICACION if ultimas else []:
         prueba(f"publicación, {m}", lambda: instagram(f"{ultimas[0]['id']}/insights", metric=m))
