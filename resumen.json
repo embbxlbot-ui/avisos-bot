@@ -1,5 +1,5 @@
 {
- "activo": false,
+ "activo": true,
  "preparar": "20:00",
  "publicar": "21:00",
  "tope": "23:30",
