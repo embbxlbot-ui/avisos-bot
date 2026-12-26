@@ -58,6 +58,22 @@ time{white-space:nowrap}
 #nota{margin:-6px 0 14px}
 #more{font:700 16px Archivo,sans-serif;color:var(--marino);background:none;border:2px solid var(--marino);border-radius:99px;min-height:46px;padding:0 20px;margin-top:12px;cursor:pointer}
 
+/* Noticias del día: cerrado al abrir la página, para que se vean los enlaces */
+#noticias{margin-bottom:28px;background:var(--oro);border-radius:var(--r)}
+#noticias summary{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;min-height:60px;padding:12px 18px;list-style:none;cursor:pointer;border-radius:var(--r);position:relative;padding-right:52px}
+#noticias summary::-webkit-details-marker{display:none}
+#noticias summary::after{content:"";position:absolute;right:20px;top:50%;width:11px;height:11px;border:solid;border-width:0 3px 3px 0;transform:translateY(-70%) rotate(45deg)}
+#noticias[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+#noticias h2{margin:0;font-size:24px}
+#noticias ul{margin:0 6px;background:#fff;border-radius:9px}
+#noticias li+li{border-top:1px solid rgba(15,35,65,.16)}
+#noticias li a{display:block;padding:14px;text-decoration:none;border-radius:9px}
+#noticias b{display:block;font-weight:800;font-stretch:80%;font-size:21px;line-height:1.12}
+#noticias a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+#noticias li p{margin-top:6px;line-height:1.4;max-width:66ch}
+#noticias small{display:block;margin-top:6px;font-size:15px;font-weight:700;color:var(--marino)}
+#noticias .aut{padding:12px 18px 16px;font-size:15px}
+
 .sos{background:var(--oro);border-radius:var(--r);padding:20px 18px}
 .sos h2{margin:0;font-size:24px}
 .num{display:block;width:max-content;font-weight:800;font-stretch:78%;font-size:clamp(48px,14.5vw,76px);line-height:1.1;letter-spacing:-.02em;text-decoration:none}
@@ -108,6 +124,7 @@ footer{font-size:15px;max-width:62ch}
 <div>
 <svg class="ola" viewBox="0 0 640 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H640V10C582 21 525 27 461 27C358 27 282 6 179 6C115 6 58 11 0 22Z"/></svg>
 <main>
+<details id="noticias" hidden><summary><h2 data-t="dia">Noticias del día</h2><time></time></summary><ul></ul><p class="aut" data-t="aut">Titulares y frases traducidos automáticamente. El texto que vale es el del medio.</p></details>
 <section id="posts" hidden><h2 data-t="posts">Enlaces de las publicaciones</h2><p id="nota" data-t="nota" hidden></p><div class="avisos"></div><button id="more" type="button" data-t="more" hidden>Ver anteriores</button></section>
 <section><h2 data-t="cons">Consulado</h2>
 <ul class="grid es">
@@ -141,8 +158,9 @@ footer{font-size:15px;max-width:62ch}
 // El castellano está en el HTML. Aquí van las otras lenguas, con las mismas claves (data-t).
 // Los nombres de organismos y los títulos de los avisos se quedan como los publica la fuente.
 const LENGUAS = {
-  es: {nombre: 'Castellano', lang: 'es', idioma: 'Idioma'},
+  es: {nombre: 'Castellano', lang: 'es', idioma: 'Idioma', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en inglés', de: 'en alemán'}},
   ca: {nombre: 'Català', lang: 'ca', idioma: 'Llengua',
+    dia: 'Notícies del dia', aut: 'Titulars i frases en castellà, traduïts automàticament. El text que val és el del mitjà.', de: {fr: 'en francès', nl: 'en neerlandès', en: 'en anglès', de: 'en alemany'},
     t: 'Avisos per a espanyolxs a Brussel·les', no: 'Compte no oficial', ig: 'Segueix a Instagram',
     posts: 'Enllaços de les publicacions', nota: 'Els títols dels avisos són en castellà.', more: 'Veure els anteriors',
     cons: 'Consolat', c1: 'Passaport, DNI, registre civil i altres tràmits', c2: 'Horari, telèfons i dies de tancament', c3: 'Avisos del Consolat', c4: 'Ofertes de feina del Consolat',
@@ -152,6 +170,7 @@ const LENGUAS = {
     belgas: 'Webs belgues, en francès', b1: 'STIB: metro, tramvia i autobús', b2: 'Centre de Crisi belga', b3: "BE-Alert, avisos d'emergència al mòbil",
     pie: "No pertanyem a l'Ambaixada, al Consolat ni a cap de les institucions que enllacem. Es recomana consultar canals oficials."},
   eu: {nombre: 'Euskara', lang: 'eu', idioma: 'Hizkuntza',
+    dia: 'Eguneko albisteak', aut: 'Titularrak eta esaldiak gaztelaniaz daude, automatikoki itzulita. Balio duena hedabidearen jatorrizko testua da.', de: {fr: 'frantsesez', nl: 'nederlanderaz', en: 'ingelesez', de: 'alemanez'},
     t: 'Bruselako espainiarrentzako abisuak', no: 'Kontu ez-ofiziala', ig: 'Jarraitu Instagramen',
     posts: 'Argitalpenen estekak', nota: 'Abisuen izenburuak gaztelaniaz daude.', more: 'Ikusi aurrekoak',
     cons: 'Kontsulatua', c1: 'Pasaportea, NANa, erregistro zibila eta beste izapide batzuk', c2: 'Ordutegia, telefonoak eta itxiera-egunak', c3: 'Kontsulatuaren abisuak', c4: 'Kontsulatuko lan-eskaintzak',
@@ -161,6 +180,7 @@ const LENGUAS = {
     belgas: 'Belgikako webguneak, frantsesez', b1: 'STIB: metroa, tranbia eta autobusa', b2: 'Belgikako Krisi Zentroa', b3: 'BE-Alert, larrialdi-abisuak mugikorrean',
     pie: 'Ez gara Enbaxadakoak, Kontsulatukoak, ezta estekatzen ditugun erakundeetakoak ere. Kanal ofizialak kontsultatzea gomendatzen da.'},
   gl: {nombre: 'Galego', lang: 'gl', idioma: 'Lingua',
+    dia: 'Noticias do día', aut: 'Titulares e frases en castelán, traducidos automaticamente. O texto que vale é o do medio.', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en inglés', de: 'en alemán'},
     t: 'Avisos para españolxs en Bruxelas', no: 'Conta non oficial', ig: 'Seguir en Instagram',
     posts: 'Ligazóns das publicacións', nota: 'Os títulos dos avisos están en castelán.', more: 'Ver anteriores',
     cons: 'Consulado', c1: 'Pasaporte, DNI, rexistro civil e outros trámites', c2: 'Horario, teléfonos e días de peche', c3: 'Avisos do Consulado', c4: 'Ofertas de emprego do Consulado',
@@ -170,6 +190,7 @@ const LENGUAS = {
     belgas: 'Webs belgas, en francés', b1: 'STIB: metro, tranvía e autobús', b2: 'Centro de Crise belga', b3: 'BE-Alert, avisos de emerxencia no móbil',
     pie: 'Non pertencemos á Embaixada, ao Consulado nin a ningunha das institucións que ligamos. Recoméndase consultar canles oficiais.'},
   va: {nombre: 'Valencià', lang: 'ca-valencia', idioma: 'Llengua',
+    dia: 'Notícies del dia', aut: 'Titulars i frases en castellà, traduïts automàticament. El text que val és el del mitjà.', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en anglés', de: 'en alemany'},
     t: 'Avisos per a espanyolxs a Brussel·les', no: 'Compte no oficial', ig: 'Seguix en Instagram',
     posts: 'Enllaços de les publicacions', nota: 'Els títols dels avisos estan en castellà.', more: 'Vore els anteriors',
     cons: 'Consolat', c1: 'Passaport, DNI, registre civil i altres tràmits', c2: 'Horari, telèfons i dies de tancament', c3: 'Avisos del Consolat', c4: "Ofertes d'ocupació del Consolat",
@@ -179,6 +200,7 @@ const LENGUAS = {
     belgas: 'Webs belgues, en francés', b1: 'STIB: metro, tramvia i autobús', b2: 'Centre de Crisi belga', b3: "BE-Alert, avisos d'emergència en el mòbil",
     pie: "No pertanyem a l'Ambaixada, al Consolat ni a cap de les institucions que enllacem. Es recomana consultar canals oficials."},
   oc: {nombre: 'Aranés', lang: 'oc-aranes', idioma: 'Lengua',
+    dia: 'Notícies deth dia', aut: 'Titolars e frases en castelhan, traduits automaticament. Eth tèxte que vau ei eth deth mejan.', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en anglés', de: 'en aleman'},
     t: "Avisi entara gent d'Espanha en Brussèles", no: 'Compde non oficiau', ig: 'Seguir en Instagram',
     posts: 'Ligams des publicacions', nota: 'Es títols des avisi son en castelhan.', more: 'Veir es anteriors',
     cons: 'Consolat', c1: 'Passapòrt, DNI, registre civiu e auti tramits', c2: 'Orari, telefons e dies de barrament', c3: 'Avisi deth Consolat', c4: 'Aufèrtes de trebalh deth Consolat',
@@ -224,7 +246,8 @@ function poner(id) {
   document.getElementById('nota').hidden = id === 'es';
   grupo.setAttribute('aria-label', L.idioma);
   for (const b of grupo.children) b.setAttribute('aria-pressed', b.value === id);
-  for (const t of document.querySelectorAll('time')) t.textContent = fecha(t.dateTime, id);
+  for (const t of document.querySelectorAll('time[datetime]')) t.textContent = fecha(t.dateTime, id);
+  for (const e of document.querySelectorAll('[data-de]')) e.textContent = L.de[e.dataset.de];
 }
 function elegir(id) {
   poner(id);
@@ -254,10 +277,35 @@ try { guardada = localStorage.getItem('lengua') || ''; } catch {}
 poner(delEnlace() || (Object.hasOwn(LENGUAS, guardada) ? guardada : delNavegador()));
 addEventListener('hashchange', () => delEnlace() && poner(delEnlace()));
 
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+const leer = archivo => fetch(archivo + '?t=' + Date.now()).then(r => r.ok ? r.json() : null);
+
+// El bot escribe noticias.json al publicar el resumen diario:
+// {date, news: [{title, text, source, lang, url}]}. Se ve ese día y el siguiente, hora de Bruselas.
+leer('noticias.json').then(dato => {
+  const hoy = new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit'}).format();
+  const dias = (Date.parse(hoy) - Date.parse(dato?.date)) / 864e5;
+  if (!(dias >= 0 && dias <= 1)) return;
+  const box = document.getElementById('noticias'), ul = box.querySelector('ul'), dia = box.querySelector('time');
+  for (const x of dato.news.filter(x => x.title && /^https?:[/][/]/.test(x.url))) {
+    const li = el('li', {}), a = el('a', {href: x.url}), medio = el('small', {textContent: x.source});
+    a.append(el('b', {textContent: x.title, lang: 'es'}));
+    if (x.text) a.append(el('p', {textContent: x.text, lang: 'es'}));
+    if (Object.hasOwn(LENGUAS.es.de, x.lang)) {
+      const de = el('span', {textContent: LENGUAS[actual].de[x.lang]});
+      de.dataset.de = x.lang;
+      medio.append(', ', de);
+    }
+    a.append(medio); li.append(a); ul.append(li);
+  }
+  dia.dateTime = dato.date;
+  dia.textContent = fecha(dato.date, actual);
+  box.hidden = !ul.children.length;
+}).catch(() => {});
+
 // El bot escribe enlaces.json al publicar. Si no existe o falla, la sección no aparece.
-fetch('enlaces.json?t=' + Date.now()).then(r => r.ok ? r.json() : []).then(list => {
+leer('enlaces.json').then(list => {
   const box = document.getElementById('posts'), caja = box.querySelector('.avisos');
-  const el = (tag, props) => Object.assign(document.createElement(tag), props);
   for (const x of list.filter(x => /^https?:[/][/]/.test(x.url)).slice(0, 24)) {
     const a = el('a', {href: x.url, textContent: x.title, lang: 'es'}), h = el('h3', {}), p = el('p', {});
     // Mismo color que la tarjeta: granate si la fuente es española, marino si es belga
