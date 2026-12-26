@@ -1,0 +1,25 @@
+name: Publicar reel
+
+# Solo arranca al cambiar reel/lanzar en esta rama. Corregir el texto o cancelar no lo arranca otra vez.
+on:
+  push:
+    branches: ["claude/project-thread-6v7cdo"]
+    paths: ["reel/lanzar"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reel
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests && python reel/publicar.py
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
