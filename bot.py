@@ -79,7 +79,9 @@ def git_push(message):
 def image_url(name):
     """URL pública de la imagen, servida por GitHub Pages."""
     owner, repo = REPO.split("/")
-    return f"https://{owner.lower()}.github.io/{repo}/images/{name}.jpg"
+    host = f"{owner.lower()}.github.io"
+    base = host if repo.lower() == host else f"{host}/{repo}"   # el repositorio usuario.github.io va en la raíz
+    return f"https://{base}/images/{name}.jpg"
 
 
 def wait_until_online(url, timeout=300):
