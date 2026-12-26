@@ -39,6 +39,7 @@ ACTIVE_MINUTES = 10           # si le escribes o pulsas un botón, sigue escucha
 MAX_MINUTES = 25              # tope de cada ejecución
 MAX_PROPOSALS_PER_RUN = 5       # como mucho 5 propuestas nuevas por ejecución
 AUTO_HOURS = 2                  # lo que no se descarte en este tiempo se publica solo
+QUEUE_HOURS = 4                 # tiempo entre dos publicaciones de la cola
 AUTO_LATE_HOURS = 24            # si el bot ha estado parado tanto tiempo, vuelve a avisar antes de publicar
 AUTO_TRIES = 3                  # intentos de publicación automática de cada propuesta
 REPEAT_DAYS = 14                # no repite un titular igual en estos días, aunque venga de otra fuente
@@ -50,6 +51,7 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; avisos-bot/1.0)"}
 STATE = pathlib.Path("state.json")
 SOURCES = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8"))
 LINKS = pathlib.Path("enlaces.json")   # enlaces de las publicaciones, los lee index.html (página de la bio)
+QUEUE = pathlib.Path("cola.json")      # publicaciones preparadas que salen de una en una. El bot solo lo lee
 MAX_LINKS = 50
 BIO_RE = re.compile(r"\b(?:enlace|link)\s+en\s+(?:la\s+)?bio\b", re.I)
 URL_RE = re.compile(r"https?://[^\s<>\"]+")
@@ -116,6 +118,7 @@ def load_state():
     state.setdefault("pending", {})
     state.setdefault("titles", {})    # titulares propuestos hace poco, para no repetirlos
     state.setdefault("published", []) # propuestas ya publicadas
+    state.setdefault("queue_done", [])  # publicaciones de cola.json ya hechas o abandonadas
     state.setdefault("last", {})      # última propuesta de cada fuente con min_days
     return state
 
@@ -162,8 +165,10 @@ def drop_pending(state, pid):
 
 def purge_pending(state, today=None):
     today = today or date.today()
-    old = []
+    old = [pid for pid in read_queue_file().get("descartadas", []) if pid in state["pending"]]
     for pid, item in state["pending"].items():
+        if pid in old:
+            continue
         if "date" not in item and "link" in item:
             item["date"] = today.isoformat()   # propuestas del 26 dic 2026, antes de guardar la fecha
         if "date" not in item or expired(item, today):   # sin fecha ni enlace: anteriores al 26 dic 2026
@@ -793,6 +798,8 @@ def fetch_stib(src):
 
 def propose(src, item, state):
     pid = hashlib.sha1(item["link"].encode()).hexdigest()[:12]
+    if pid in read_queue_file().get("descartadas", []):
+        return
     if pid in state["pending"] or pid in state["published"]:   # mismo enlace aparecido en otra fuente
         return
     jpg = IMG_DIR / f"{pid}.jpg"
@@ -905,6 +912,8 @@ def announce_pending(state):
     """Vuelve a enviar lo pendiente que aún no tiene plazo o lo tiene muy pasado (el bot estuvo parado)."""
     late = datetime.now(timezone.utc) - timedelta(hours=AUTO_LATE_HOURS)
     for pid, item in list(state["pending"].items()):
+        if in_queue(state, item):
+            continue
         waiting = item.get("fails") or item.get("quota_wait")   # ya avisadas: siguen su curso
         if waiting or ("auto_at" in item and datetime.fromisoformat(item["auto_at"]) > late):
             continue
@@ -948,7 +957,8 @@ def read_all_updates(state):
 
 def auto_publish(state, live, limit):
     """Publica lo que ha cumplido el plazo sin que lo descartes."""
-    for pid in [k for k, v in state["pending"].items() if is_due(v) and k not in FAILED_NOW]:
+    for pid in [k for k, v in state["pending"].items()
+                if is_due(v) and k not in FAILED_NOW and not in_queue(state, v)]:
         if time.time() > limit:
             return
         read_all_updates(state)   # un Descartar pulsado a tiempo cuenta aunque se lea ahora
@@ -986,6 +996,75 @@ def auto_publish(state, live, limit):
             say(result, reply_to_message_id=item["message_id"])
 
 
+# ---------------------------------------------------------------- cola de publicaciones
+# cola.json: {"activa": true, "publicaciones": [{"id", "titulo", "texto", "enlace", "fuente"}, ...]}
+# La imagen de cada una es images/<id>.jpg. "enlace" y "fuente" son opcionales.
+# "descartadas" lleva los identificadores de propuestas que no deben salir por su cuenta.
+def read_queue_file():
+    return json.loads(QUEUE.read_text(encoding="utf-8")) if QUEUE.exists() else {}
+
+
+def load_queue(state):
+    """Publicaciones que faltan, en orden, y si la cola está en marcha."""
+    q = read_queue_file()
+    return [x for x in q.get("publicaciones", []) if x["id"] not in state["queue_done"]], q.get("activa", False)
+
+
+def in_queue(state, item):
+    """True si la propuesta es de la cola, o su enlace saldrá por la cola: no se publica por su cuenta."""
+    link = (item.get("link") or ["", ""])[1]
+    return "queue" in item or bool(link) and link in [x.get("enlace") for x in load_queue(state)[0]]
+
+
+def publish_queue(state):
+    """Publica la siguiente de la cola si han pasado QUEUE_HOURS desde la anterior."""
+    left, active = load_queue(state)
+    last = state.get("queue_last")
+    if not active or not left or left[0]["id"] in FAILED_NOW:
+        return
+    if "stories" not in state:   # sin el repaso inicial de share_stories, esta se quedaría sin story
+        return
+    if last and datetime.now(timezone.utc) < datetime.fromisoformat(last) + timedelta(hours=QUEUE_HOURS):
+        return
+    entry = left[0]
+    pid = entry["id"]
+    if quota_full():
+        return
+    if pid not in state["pending"]:
+        new = {"caption": entry["texto"], "date": date.today().isoformat(), "queue": True}
+        if entry.get("enlace"):
+            new["link"] = [entry["titulo"], entry["enlace"], entry.get("fuente", "")]
+        state["pending"][pid] = new
+    item = state["pending"][pid]
+    try:
+        result = publish_item(state, pid)
+    except Exception as e:
+        FAILED_NOW.add(pid)
+        item["fails"] = item.get("fails", 0) + 1
+        result = f"❌ Cola: no se pudo publicar «{entry['titulo']}». "
+        if item["fails"] >= AUTO_TRIES:
+            state["queue_done"].append(pid)
+            del state["pending"][pid]
+            result += f"Se deja fuera tras {AUTO_TRIES} intentos y se pasa a la siguiente.\n{e}"
+        else:
+            result += f"Se volverá a intentar en el próximo arranque.\n{e}"
+    else:
+        now = datetime.now(timezone.utc)
+        state["queue_done"].append(pid)
+        state["queue_last"] = now.isoformat(timespec="seconds")
+        for old in [k for k, v in state["pending"].items()
+                    if entry.get("enlace") and v.get("link", ["", ""])[1] == entry["enlace"]]:
+            drop_pending(state, old)   # la propuesta que esperaba en Telegram ya no hace falta
+        result = f"Cola: «{entry['titulo']}». {result}"
+        if len(left) > 1:
+            following = (now + timedelta(hours=QUEUE_HOURS)).astimezone(TIMEZONE)
+            result += f"\nQuedan {len(left) - 1}. La siguiente es «{left[1]['titulo']}», a partir de las {following:%H:%M}."
+        else:
+            result += "\nEra la última de la cola."
+    save_and_push(state, "cola de publicaciones")
+    say(result)
+
+
 # ---------------------------------------------------------------- principal
 def save_and_push(state, message):
     STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1))
@@ -1004,6 +1083,7 @@ def main():
     announce_pending(state)
     save_and_push(state, "fuentes revisadas")
     auto_publish(state, live, limit)
+    publish_queue(state)
     end = time.time() + LISTEN_MINUTES * 60
     while time.time() < min(end, limit):
         wait = int(max(1, min(45, end - time.time())))
