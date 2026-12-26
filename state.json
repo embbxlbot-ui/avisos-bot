@@ -558,30 +558,70 @@
    "https://ciudadaniaexterior.inclusion.gob.es/consejo-general-de-la-ciudadania-espanola-en-el-exterior",
    "https://www.mites.gob.es/belgica/aviso-legal-y-privacidad",
    "https://www.mites.gob.es/belgica/novedades/2026/diciembre/23-12-2026"
+  ],
+  "centro-crisis-noticias": [
+   "https://centredecrise.be/fr/risques-en-belgique",
+   "https://centredecrise.be/fr/que-font-les-autorites",
+   "https://centredecrise.be/fr/que-pouvez-vous-faire",
+   "https://centredecrise.be/fr/que-fait-le-centre-de-crise-national",
+   "https://centredecrise.be/fr/contact",
+   "https://centredecrise.be/fr/newsroom/10-ans-de-legislation-pnr-un-voyage-travers-lhistoire-de-lunite-belge-dinformations-des",
+   "https://centredecrise.be/fr/newsroom/le-reseau-des-directeurs-generaux-des-centres-de-crise-europeens-tirer-les-lecons-des",
+   "https://centredecrise.be/fr/newsroom/prets-ensemble-comment-se-mettre-labri-pendant-une-situation-durgence",
+   "https://centredecrise.be/fr/newsroom/information-aux-passagers-concernant-un-incident-de-securite",
+   "https://centredecrise.be/fr/newsroom/ce-1er-octobre-plus-de-1619150-messages-ont-ete-recus-par-les-citoyens-les-differents",
+   "https://centredecrise.be/fr/newsroom/prets-ensemble-le-centre-de-crise-national-publie-une-brochure-pour-aider-le-citoyen-se",
+   "https://centredecrise.be/fr/newsroom/lutter-contre-les-feux-de-foret-la-belgique-les-pays-bas-et-lallemagne-unissent-leurs",
+   "https://centredecrise.be/fr/newsroom/le-centre-de-crise-national-deja-ouvert-54-nouveaux-dossiers-de-personnes-menacees-en-2026",
+   "https://centredecrise.be/fr/newsroom/temperatures-elevees-prenez-soin-de-vous-et-des-autres",
+   "https://centredecrise.be/fr/newsroom/premiere-historique-le-premier-plan-national-de-defense-appele-shield-rassemble-tous-les",
+   "https://centredecrise.be/fr/newsroom?page=0",
+   "https://centredecrise.be/fr/newsroom?page=1",
+   "https://centredecrise.be/fr/conditions-generales-dutilisation",
+   "https://centredecrise.be/fr/declaration-daccessibilite",
+   "https://centredecrise.be/fr/declaration-de-confidentialite",
+   "https://centredecrise.be/fr/politique-en-matiere-de-cookies",
+   "https://www.be-alert.be/",
+   "http://www.enable-javascript.com/"
   ]
  },
- "pending": {
-  "52c192c22336": {
-   "caption": "Acreditación de vivencia para pensionistas de la seguridad social española y residentes en el exterior en el año 2027\n\nEnlace en la bio. También puedes copiarlo de aquí: https://www.mites.gob.es/belgica/novedades/2026/diciembre/23-12-2026\nFuente: Consejería de Trabajo, Migraciones y Seguridad Social en Bélgica\n\nℹ️ Cuenta no oficial. Contenido compartido de fuentes oficiales; no nos responsabilizamos de cambios o información desactualizada. Confirma siempre en los canales oficiales.",
-   "link": [
-    "Acreditación de vivencia para pensionistas de la seguridad social española y residentes en el exterior en el año 2027",
-    "https://www.mites.gob.es/belgica/novedades/2026/diciembre/23-12-2026",
-    "Consejería de Trabajo, Migraciones y Seguridad Social en Bélgica"
-   ],
-   "date": "2026-12-26"
-  },
-  "197826290bfd": {
-   "caption": "Recomendaciones de viaje para Bélgica: Última actualización el 23 de diciembre de 2026\n\nEnlace en la bio. También puedes copiarlo de aquí: https://www.exteriores.gob.es/Embajadas/Bruselas/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx\nFuente: Ministerio de Asuntos Exteriores\n\nℹ️ Cuenta no oficial. Contenido compartido de fuentes oficiales; no nos responsabilizamos de cambios o información desactualizada. Confirma siempre en los canales oficiales.",
-   "link": [
-    "Recomendaciones de viaje para Bélgica: Última actualización el 23 de diciembre de 2026",
-    "https://www.exteriores.gob.es/Embajadas/Bruselas/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx",
-    "Ministerio de Asuntos Exteriores"
-   ],
-   "date": "2026-12-26",
-   "message_id": 364
-  }
- },
+ "pending": {},
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
+ },
+ "titles": {},
+ "published": [],
+ "queue_done": [],
+ "stories": [
+  "18668385100025791",
+  "18114171740114595",
+  "18039116069839280",
+  "18118879394473661",
+  "18115679261327754",
+  "18140783404615115",
+  "17951203767297103",
+  "18115753552995872",
+  "18354883546175249",
+  "17870471046647577",
+  "17963626908207748"
+ ],
+ "x_read": {
+  "x-consulado": 1798305950,
+  "x-cervantes": 1798305950,
+  "x-embajada": 1798305950
+ },
+ "x_down": {
+  "x-consulado": {
+   "since": 1798305950,
+   "told": false
+  },
+  "x-cervantes": {
+   "since": 1798305950,
+   "told": false
+  },
+  "x-embajada": {
+   "since": 1798305950,
+   "told": false
+  }
  }
 }
