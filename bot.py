@@ -5,10 +5,11 @@ tweet2insta v2
 2) Fuentes web (RSS o páginas vigiladas, en sources.json): el bot detecta novedades,
    genera una tarjeta y te la propone por Telegram con botones Publicar / Descartar.
 
-Pensado para ejecutarse en GitHub Actions cada 10 minutos.
+Se ejecuta en GitHub Actions. Cada vez revisa las fuentes, atiende Telegram unos minutos
+y termina. El siguiente arranque lo programa .github/workflows/reloj.yml.
 """
 import os, re, json, time, html, hashlib, pathlib, subprocess
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from urllib.parse import urljoin, urlparse
 
 import requests
@@ -31,9 +32,12 @@ DISCLAIMER = (
     "Confirma siempre en los canales oficiales."
 )
 WATERMARK = "Compartido por @espana.bxl · Se recomienda consultar canales oficiales"
-RUN_MINUTES = 25              # cuánto tiempo escucha Telegram cada ejecución
-SOURCES_EVERY = 10            # cada cuántos minutos revisa las fuentes web
+LISTEN_MINUTES = 4            # cuánto tiempo escucha Telegram cada ejecución
+ACTIVE_MINUTES = 10           # si le escribes o pulsas un botón, sigue escuchando este tiempo más
+MAX_MINUTES = 25              # tope de cada ejecución
 MAX_PROPOSALS_PER_RUN = 5       # como mucho 5 propuestas nuevas por ejecución
+PENDING_DAYS = 30               # una propuesta sin contestar caduca a los 30 días
+PENDING_DAYS_STIB = 2           # los avisos de transporte sin fecha caducan antes
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; avisos-bot/1.0)"}
 
 STATE = pathlib.Path("state.json")
@@ -103,7 +107,62 @@ def load_state():
     state.setdefault("offset", 0)
     state.setdefault("seen", {})
     state.setdefault("pending", {})
+    state.setdefault("last", {})      # última propuesta de cada fuente con min_days
     return state
+
+
+# ---------------------------------------------------------------- caducidad de las propuestas
+def last_date_in(text, created):
+    """Última fecha día/mes que cita un aviso de la STIB ("22/11", "10-11/10"), o None."""
+    dates = []
+    for d, m in re.findall(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])", text):
+        options = []
+        for year in (created.year - 1, created.year, created.year + 1):
+            try:
+                options.append(date(year, int(m), int(d)))
+            except ValueError:
+                pass
+        if options:   # el aviso no dice el año: el más cercano al día en que se propuso
+            dates.append(min(options, key=lambda x: abs(x - created)))
+    return max(dates, default=None)
+
+
+def expired(item, today):
+    created = date.fromisoformat(item["date"])
+    if "Fuente: STIB" in item["caption"]:
+        last = last_date_in(item["caption"].split("\n")[0], created)
+        return today > (last or created + timedelta(days=PENDING_DAYS_STIB))
+    return today > created + timedelta(days=PENDING_DAYS)
+
+
+def remove_buttons(message_id):
+    try:
+        tg("editMessageReplyMarkup", chat_id=ALLOWED_CHAT, message_id=message_id,
+           reply_markup={"inline_keyboard": []})
+    except Exception:
+        pass
+
+
+def drop_pending(state, pid):
+    """Retira una propuesta. Su enlace sigue en "seen", así que no se vuelve a proponer."""
+    item = state["pending"].pop(pid)
+    (IMG_DIR / f"{pid}.jpg").unlink(missing_ok=True)
+    if item.get("message_id"):
+        remove_buttons(item["message_id"])
+
+
+def purge_pending(state, today=None):
+    today = today or date.today()
+    old = []
+    for pid, item in state["pending"].items():
+        if "date" not in item and "link" in item:
+            item["date"] = today.isoformat()   # propuestas del 26 dic 2026, antes de guardar la fecha
+        if "date" not in item or expired(item, today):   # sin fecha ni enlace: anteriores al 26 dic 2026
+            old.append(pid)
+    for pid in old:
+        drop_pending(state, pid)
+    if old:
+        print(f"{len(old)} propuestas caducadas")
 
 
 # ---------------------------------------------------------------- enlaces de la bio
@@ -399,7 +458,7 @@ def handle_callback(cq, state):
     item = state["pending"].pop(pid, None)
 
     if item is None:
-        result = "Ya estaba procesado"
+        result = "Esta propuesta ya está procesada o ha caducado"
     elif action == "ok":
         try:
             url_img = image_url(pid)
@@ -422,11 +481,7 @@ def handle_callback(cq, state):
         result = "🗑️ Descartado"
 
     if pid not in state["pending"]:   # quita los botones salvo si hay que reintentar
-        try:
-            tg("editMessageReplyMarkup", chat_id=ALLOWED_CHAT, message_id=msg["message_id"],
-               reply_markup={"inline_keyboard": []})
-        except Exception:
-            pass
+        remove_buttons(msg["message_id"])
     say(result, reply_to_message_id=msg.get("message_id"))
 
 
@@ -471,6 +526,7 @@ def fetch_page(src):
         text = " ".join(soup.get_text(" ").split())
         m = re.search(src["pattern"], text)
         if not m:
+            print(f"[{src['id']}] no aparece el texto vigilado: revisa 'pattern' en sources.json")
             return []
         found = m.group(0)
         tag = hashlib.sha1(found.encode()).hexdigest()[:8]
@@ -564,17 +620,22 @@ def propose(src, item, state):
     summary = item.get("summary", "")
     if not summary and src["type"] == "page" and not src.get("pattern"):
         summary = article_summary(link)
+    if src.get("pattern"):   # la página es la misma: la propuesta nueva sustituye a la anterior
+        for old in [k for k, v in state["pending"].items() if v.get("link", ["", ""])[1] == link]:
+            drop_pending(state, old)
     render_card(src["name"], title, jpg, src.get("tag", "Aviso"), summary, link)
     body = f"\n\n{summary}" if summary else ""
     caption = f"{title}{body}{original}\n\nEnlace en la bio. También puedes copiarlo de aquí: {link}\nFuente: {src['name']}" + DISCLAIMER
-    state["pending"][pid] = {"caption": caption, "link": [title, link, src["name"]]}
+    state["pending"][pid] = {"caption": caption, "link": [title, link, src["name"]],
+                             "date": date.today().isoformat()}
     keyboard = {"inline_keyboard": [[
         {"text": "✅ Publicar", "callback_data": f"ok:{pid}"},
         {"text": "❌ Descartar", "callback_data": f"no:{pid}"},
     ]]}
     with open(jpg, "rb") as f:
-        tg("sendPhoto", files={"photo": f}, chat_id=ALLOWED_CHAT,
-           caption=caption[:1000], reply_markup=json.dumps(keyboard))
+        sent = tg("sendPhoto", files={"photo": f}, chat_id=ALLOWED_CHAT,
+                  caption=caption[:1000], reply_markup=json.dumps(keyboard))
+    state["pending"][pid]["message_id"] = sent["result"]["message_id"]
 
 
 def check_sources(state):
@@ -603,6 +664,10 @@ def check_sources(state):
             print(f"[{src['id']}] inicializada con {len(items)} elementos")
             continue
 
+        last = state["last"].get(src["id"])
+        if last and date.today() < date.fromisoformat(last) + timedelta(days=src.get("min_days", 0)):
+            continue   # ya se propuso hace poco: lo nuevo espera, sin marcarse como visto
+
         seen_set = set(seen)
         for item in items:
             if item["link"] in seen_set:
@@ -612,6 +677,8 @@ def check_sources(state):
             try:
                 propose(src, item, state)
                 proposals += 1
+                if src.get("min_days"):
+                    state["last"][src["id"]] = date.today().isoformat()
             except Exception as e:
                 print(f"[{src['id']}] error al proponer {item['link']}: {e}")
                 continue   # no se marca como visto: se reintenta en la siguiente ejecución
@@ -627,20 +694,19 @@ def save_and_push(state, message):
 
 
 def main():
-    """Se queda escuchando Telegram unos minutos para que los botones respondan al momento.
-    Las fuentes web se revisan al empezar y cada SOURCES_EVERY minutos."""
+    """Revisa las fuentes una vez y luego escucha Telegram unos minutos.
+    Si hay actividad, alarga la escucha para que los botones respondan al momento."""
+    limit = time.time() + MAX_MINUTES * 60
     state = load_state()
-    end = time.time() + RUN_MINUTES * 60
-    next_sources = 0
-    while time.time() < end:
-        if time.time() >= next_sources:
-            check_sources(state)
-            save_and_push(state, "fuentes revisadas")
-            next_sources = time.time() + SOURCES_EVERY * 60
+    purge_pending(state)
+    check_sources(state)
+    save_and_push(state, "fuentes revisadas")
+    end = time.time() + LISTEN_MINUTES * 60
+    while time.time() < min(end, limit):
         wait = int(max(1, min(45, end - time.time())))
         if handle_updates(state, wait):
             save_and_push(state, "mensajes de Telegram procesados")
-    save_and_push(state, "actualización del bot")
+            end = max(end, time.time() + ACTIVE_MINUTES * 60)
 
 
 if __name__ == "__main__":

@@ -2,11 +2,12 @@ name: tweet2insta
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # cada 10 minutos (GitHub puede retrasarlo un poco)
-  workflow_dispatch:          # botón para lanzarlo a mano
+    - cron: "7,37 * * * *"   # de reserva: GitHub se salta la mayoría. El ritmo lo marca reloj.yml
+  workflow_dispatch:          # lo usan reloj.yml y el botón para lanzarlo a mano
 
 permissions:
   contents: write
+  actions: write              # para poner en marcha reloj.yml
 
 concurrency:
   group: tweet2insta
@@ -37,3 +38,16 @@ jobs:
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      - name: Programar el siguiente arranque
+        if: always()          # aunque el bot falle, el siguiente arranque queda programado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          activos=$(gh run list --workflow reloj.yml --limit 20 --json status \
+            --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$activos" = "0" ]; then
+            gh workflow run reloj.yml --ref main
+          else
+            echo "Ya hay un reloj en marcha."
+          fi
