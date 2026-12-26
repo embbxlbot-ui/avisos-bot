@@ -147,6 +147,8 @@ def load_state():
     state.setdefault("titles", {})    # titulares propuestos hace poco, para no repetirlos
     state.setdefault("published", []) # propuestas ya publicadas
     state.setdefault("queue_done", [])  # publicaciones de cola.json ya hechas o abandonadas
+    for old in ("x_read", "x_down"):  # del 26 dic 2026, cuando se leía cada cuenta por separado
+        state.pop(old, None)
     state.setdefault("last", {})      # última propuesta de cada fuente con min_days
     return state
 
@@ -756,9 +758,9 @@ SPANISH_X = re.compile(r"Esp|gob|[Ss]pain|MAEC|SEPE|DGT")
 BELGIAN_X = re.compile(r"stib|mivb|sncb|nmbs|infrabel|belg|brux|bruss|bxl|be$", re.I)
 CAPTION_MAX = 2200      # límite de Instagram
 TRANSLATE_TRIES = 6     # arranques en los que se vuelve a probar un tweet sin traducir
-X_MINUTES = 60          # cada cuánto se mira una cuenta de X
+X_MINUTES = 60          # cada cuánto se miran las cuentas de X
 X_MAX_DAYS = 2          # no propone tweets más antiguos
-X_DOWN_HOURS = 24       # tiempo sin poder leer una cuenta antes de avisar
+X_DOWN_HOURS = 24       # tiempo sin poder leerlas antes de avisar
 
 
 class TweetGone(Exception):
@@ -857,11 +859,10 @@ def parse_oembed(d, tid):
     for br in p.find_all("br"):
         br.replace_with("\n")
     text = p.get_text()
-    when = ((int(tid) >> 22) + 1288834974657) / 1000   # el número del tweet lleva dentro la fecha y la hora
     return parse_tweet({"id_str": tid, "text": text, "lang": p.get("lang"), "mediaDetails": media,
                         "user": {"screen_name": d["author_url"].rstrip("/").rsplit("/", 1)[-1],
                                  "name": d["author_name"]},
-                        "created_at": datetime.fromtimestamp(when, timezone.utc).isoformat(),
+                        "created_at": tweet_date(tid).isoformat(),
                         "entities": {"urls": urls}, "note_tweet": text.rstrip().endswith("…")})
 
 
@@ -950,7 +951,7 @@ def propose_tweet(state, tweet, extra="", keep_language=False):
     if tid in state["published"]:
         state["published"].remove(tid)
     for src in SOURCES:   # si la cuenta está vigilada, no se propone otra vez
-        if src["type"] == "x" and src["user"].lower() == tweet["user"].lower() and src["id"] in state["seen"]:
+        if src["type"] == "x" and is_watched(src, tweet["user"]) and src["id"] in state["seen"]:
             state["seen"][src["id"]].append(url)
 
 
@@ -996,44 +997,67 @@ def retry_tweets(state):
 
 
 # ---------------------------------------------------------------- cuentas de X vigiladas
+def is_watched(src, user):
+    return user.lower() in [u.lower() for u in src["users"]]
+
+
+def tweet_date(tid):
+    """El número del tweet lleva dentro la fecha y la hora."""
+    return datetime.fromtimestamp(((int(tid) >> 22) + 1288834974657) / 1000, timezone.utc)
+
+
 def x_turn(state, src):
-    """Cada cuenta se mira como mucho una vez por hora, para no cargar la web de la que se lee."""
-    last = state.setdefault("x_read", {}).get(src["id"], 0)
-    if time.time() - last < X_MINUTES * 60:
+    """Como mucho una consulta por hora, para no gastar el cupo gratuito. Sin clave no se consulta."""
+    if not os.environ.get("WEIR_KEY", "").strip():
+        print(f"[{src['id']}] falta la clave WEIR_KEY")
         return False
-    state["x_read"][src["id"]] = int(time.time())
+    if time.time() - state.get("x_last", 0) < X_MINUTES * 60:
+        return False
+    state["x_last"] = int(time.time())
     return True
 
 
-def fetch_x(src):
-    """Tweets nuevos de una cuenta, leídos en una copia no oficial de X. De aquí solo sale el número del tweet:
-    el texto y el autor los da después X. Sin retuits ni respuestas."""
-    r = requests.get(src["url"], headers=HEADERS, timeout=30)
-    if r.status_code != 200 or "xml" not in r.headers.get("content-type", ""):
-        raise RuntimeError(f"respuesta {r.status_code}, sin lista de tweets")
+def fetch_x(src, since=None):
+    """Tweets nuevos de las cuentas vigiladas, leídos con Weir (weirapp.io), un servicio no oficial.
+    De aquí solo sale el número del tweet: el texto y el autor los da después X. Sin retuits ni respuestas.
+    Cada consulta cuesta 1 crédito más 1 por tweet, y el plan gratuito da 2.000 al mes."""
+    body = {"fromUsers": src["users"], "onlyOriginal": True, "sort": "latest", "limit": 25}
+    if since:
+        body["sinceId"] = since
+    r = requests.post("https://api.weirapp.io/v1/x/search", json=body, timeout=30,
+                      headers={"Authorization": f"Bearer {os.environ['WEIR_KEY'].strip()}"})
+    if r.status_code != 200:
+        reason = {401: "no acepta la clave o ha caducado", 402: "se han gastado los créditos del mes",
+                  403: "la clave no tiene permiso para leer X"}.get(r.status_code, "inténtalo más tarde")
+        raise RuntimeError(f"Weir responde {r.status_code}: {reason}")
     items = []
-    for e in feedparser.parse(r.content).entries:
-        m = re.search(r"/status/(\d+)", e.get("link", ""))
-        own = e.get("author", "").lstrip("@").lower() == src["user"].lower()
-        if m and own and not re.match(r"(?:RT by|R to) @", e.get("title", "")):
-            items.append({"title": e.get("title", ""), "link": f"https://x.com/{src['user']}/status/{m.group(1)}"})
+    for post in r.json()["data"]:
+        user = post["author"]["username"]
+        if is_watched(src, user) and not post.get("inReplyToId") and not post.get("retweetedPost"):
+            items.append({"title": post["text"], "link": f"https://x.com/{user}/status/{post['id']}"})
     return items
 
 
+def x_mark_read(state, items):
+    """La siguiente consulta pide solo lo posterior a esto. No se llama si algo ha quedado sin proponer."""
+    if items:
+        state["x_since"] = str(max(int(i["link"].rsplit("/", 1)[-1]) for i in items))
+
+
 def x_health(state, src, error=None):
-    """Avisa una vez si una cuenta lleva un día sin poder leerse, y otra cuando vuelve."""
-    down = state.setdefault("x_down", {})
-    entry = down.get(src["id"])
+    """Avisa una vez si las cuentas llevan un día sin poder leerse, o ya si falla la clave, y cuando vuelven."""
+    down = state.get("x_error") or {"since": int(time.time()), "told": False}
     if error is None:
-        if entry and entry["told"]:
-            say(f"Ya vuelvo a leer los tweets de @{src['user']}.")
-        down.pop(src["id"], None)
+        if down["told"]:
+            say("Ya vuelvo a leer los tweets de las cuentas vigiladas.")
+        state["x_error"] = None
         return
-    entry = down.setdefault(src["id"], {"since": int(time.time()), "told": False})
-    if not entry["told"] and time.time() - entry["since"] > X_DOWN_HOURS * 3600:
-        say(f"⚠️ Llevo un día sin poder leer los tweets de @{src['user']} en {urlparse(src['url']).netloc}. "
+    state["x_error"] = down
+    bad_key = re.search(r"\b40[13]\b", str(error))
+    if not down["told"] and (bad_key or time.time() - down["since"] > X_DOWN_HOURS * 3600):
+        say(f"⚠️ No puedo leer los tweets de {', '.join('@' + u for u in src['users'])}. "
             f"Mientras tanto, mándame tú los enlaces.\n{error}")
-        entry["told"] = True
+        down["told"] = True
 
 
 def words(text):
@@ -1058,13 +1082,13 @@ def propose_from_x(src, item, state):
     tid = item["link"].rsplit("/", 1)[-1]
     if tid in state["pending"] or tid in state["published"]:
         return False
+    if datetime.now(timezone.utc) - tweet_date(tid) > timedelta(days=X_MAX_DAYS):   # tras un parón, no saca lo atrasado
+        return False
     try:
         tweet = fetch_tweet(tid)
     except TweetGone:   # X no lo confirma: no se propone
         return False
-    if tweet["user"].lower() != src["user"].lower():
-        return False
-    if datetime.now(TIMEZONE) - tweet["date"] > timedelta(days=X_MAX_DAYS):   # tras un parón, no saca lo atrasado
+    if not is_watched(src, tweet["user"]):
         return False
     if already_notified(tweet, state):
         print(f"[{src['id']}] ya salió como aviso: {item['link']}")
@@ -1406,12 +1430,15 @@ def check_sources(state):
         if src["type"] == "x" and not x_turn(state, src):
             continue
         try:
-            fetch = {"rss": fetch_rss, "stib": fetch_stib, "x": fetch_x}.get(src["type"], fetch_page)
-            items = fetch(src)
+            if src["type"] == "x":
+                items = fetch_x(src, state.get("x_since"))
+            else:
+                items = {"rss": fetch_rss, "stib": fetch_stib}.get(src["type"], fetch_page)(src)
         except Exception as e:
             print(f"[{src['id']}] no se pudo leer: {e}")
             if src["type"] == "x":
                 x_health(state, src, e)
+                state["x_last"] = 0   # los fallos no gastan créditos: se prueba otra vez en el próximo arranque
             continue
         if src["type"] == "x":
             x_health(state, src)
@@ -1429,6 +1456,8 @@ def check_sources(state):
             # para no recibir de golpe todo el contenido antiguo.
             state["seen"][src["id"]] = [i["link"] for i in items][-500:]
             print(f"[{src['id']}] inicializada con {len(items)} elementos")
+            if src["type"] == "x":
+                x_mark_read(state, items)
             continue
 
         last = state["last"].get(src["id"])
@@ -1455,6 +1484,8 @@ def check_sources(state):
             seen.append(item["link"])
             seen_set.add(item["link"])
         state["seen"][src["id"]] = seen[-500:]
+        if src["type"] == "x" and all(i["link"] in seen_set for i in items):
+            x_mark_read(state, items)
     return live
 
 

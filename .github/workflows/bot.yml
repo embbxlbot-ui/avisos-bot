@@ -39,6 +39,7 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           DEEPL_KEY: ${{ secrets.DEEPL_KEY }}
+          WEIR_KEY: ${{ secrets.WEIR_KEY }}
       - name: Programar el siguiente arranque
         if: always()          # aunque el bot falle, el siguiente arranque queda programado
         env:
