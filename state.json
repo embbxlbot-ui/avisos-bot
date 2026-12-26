@@ -583,6 +583,28 @@
    "https://centredecrise.be/fr/politique-en-matiere-de-cookies",
    "https://www.be-alert.be/",
    "http://www.enable-javascript.com/"
+  ],
+  "x-cuentas": [
+   "https://x.com/IC_Bruselas/status/2135359713961243082",
+   "https://x.com/IC_Bruselas/status/2132460615734002175",
+   "https://x.com/EmbEspBelgica/status/2130970646888718798",
+   "https://x.com/IC_Bruselas/status/2130609515330523211",
+   "https://x.com/IC_Bruselas/status/2129923898930040931",
+   "https://x.com/IC_Bruselas/status/2125557870083359095",
+   "https://x.com/IC_Bruselas/status/2124849656991760683",
+   "https://x.com/EmbEspBelgica/status/2124829176926543996",
+   "https://x.com/IC_Bruselas/status/2123074930644586937",
+   "https://x.com/IC_Bruselas/status/2121196387241234661",
+   "https://x.com/CGEspBruselas/status/2120448889664798987",
+   "https://x.com/CGEspBruselas/status/2120448270677791117",
+   "https://x.com/CGEspBruselas/status/2120447112982811061",
+   "https://x.com/IC_Bruselas/status/2118659666653946209",
+   "https://x.com/IC_Bruselas/status/2117933533058814050",
+   "https://x.com/IC_Bruselas/status/2116160700041122262",
+   "https://x.com/IC_Bruselas/status/2115790763158028771",
+   "https://x.com/IC_Bruselas/status/2115428378404614144",
+   "https://x.com/CGEspBruselas/status/2115360728194396634",
+   "https://x.com/IC_Bruselas/status/2115065988290949581"
   ]
  },
  "pending": {},
@@ -611,25 +633,9 @@
   "17903879724398990",
   "18135381224489516"
  ],
- "x_read": {
-  "x-consulado": 1798305950,
-  "x-cervantes": 1798305950,
-  "x-embajada": 1798305950
- },
- "x_down": {
-  "x-consulado": {
-   "since": 1798305950,
-   "told": false
-  },
-  "x-cervantes": {
-   "since": 1798305950,
-   "told": false
-  },
-  "x-embajada": {
-   "since": 1798305950,
-   "told": false
-  }
- },
  "queue_last": "2026-12-26T17:26:01+00:00",
- "story_jobs": {}
+ "story_jobs": {},
+ "x_last": 1798307240,
+ "x_error": null,
+ "x_since": "2135359713961243082"
 }
