@@ -200,8 +200,8 @@ def add_link(title, url, source=""):
 
 
 def link_from_caption(caption):
-    """Título, enlace y fuente de las propuestas antiguas, que solo guardaban el pie de foto."""
-    m = re.search(r"Más información: (\S+)\nFuente: (.+)", caption)
+    """Título, enlace y fuente de un aviso del bot, sacados del pie de foto. None si no es un aviso."""
+    m = re.search(r"(?:Más información|También puedes copiarlo de aquí): (\S+)\nFuente: (.+)", caption)
     return (caption.split("\n")[0], m.group(1), m.group(2)) if m else None
 
 
@@ -335,16 +335,22 @@ FIT_TITLE = """() => {
 }"""
 
 
+def origin(link):
+    """Dominio de la fuente y color que le toca."""
+    domain = urlparse(link).netloc.removeprefix("www.") or "la fuente oficial"
+    belgian = domain.endswith(".be") or "stib" in domain
+    return domain, CARD_NAVY if belgian else CARD_RED
+
+
 def render_card(source_name, title, out_jpg, tag="Aviso", summary="", link=""):
     paras = [x for x in summary.split("\n\n") if x]
     short = " ".join(paras[:2])
     if len(short) > 360:
         short = short[:360].rsplit(" ", 1)[0] + "…"
-    domain = urlparse(link).netloc.removeprefix("www.") or "la fuente oficial"
-    belgian = domain.endswith(".be") or "stib" in domain
+    domain, color = origin(link)
     today = datetime.now()
     page_html = (CARD_TEMPLATE
-                 .replace("__BG__", CARD_NAVY if belgian else CARD_RED)
+                 .replace("__BG__", color)
                  .replace("__WATERMARK__", html.escape(WATERMARK))
                  .replace("__SRC__", html.escape(source_name))
                  .replace("__TITLE__", html.escape(title))
@@ -424,7 +430,28 @@ def quota_full():
 STORY_HOURS = 24       # no se llevan a stories publicaciones más antiguas
 STORY_TRIES = 3        # intentos de cada story antes de avisar
 
-# Zonas que tapa la interfaz de Instagram: unos 250 px arriba y 340 px abajo
+# Las dos plantillas dejan libre lo que tapa la interfaz de Instagram: unos 250 px arriba y 340 px abajo.
+# Esta es la de los avisos del bot.
+STORY_NOTICE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>body, p, h1 { margin: 0; } .a { position: absolute; left: 80px; right: 80px; }
+.t, .b { font-weight: 800; font-stretch: 78%; letter-spacing: -0.012em; line-height: 1; }</style></head><body>
+<div style="position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #FFFFFF; color: #0F2341; font-family: Archivo, 'DejaVu Sans', sans-serif">
+<svg viewBox="0 0 640 176" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; top: 130px; width: 1080px; height: 410px"><path fill="__COLOR__" d="M0.0 50.8C57.6 18.0 115.2 0.0 179.2 0.0C281.6 0.0 358.4 82.0 460.8 82.0C524.8 82.0 582.4 64.0 640.0 31.2V125.2C582.4 158.0 524.8 176.0 460.8 176.0C358.4 176.0 281.6 94.0 179.2 94.0C115.2 94.0 57.6 112.0 0.0 144.8Z"/></svg>
+<div class="a f" style="top: 610px; height: 545px; overflow: hidden"><h1 class="t" style="text-wrap: balance">__TITLE__</h1></div>
+<div class="a" style="bottom: 340px; display: flex; flex-direction: column; gap: 34px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
+<div><p style="font-size: 38px; font-weight: 800; font-stretch: 80%; line-height: 1.14">__SRC__</p>
+<p style="font-size: 30px; font-weight: 500; margin-top: 8px">__DOMAIN__</p></div>
+<svg viewBox="0 0 1648 932" role="img" aria-label="bxl con tilde" width="176" height="100" style="flex: none; display: block"><path fill="#0F2341" d="M380 932Q325 932 276 911Q228 890 195 842H187L171 920H0V0H211V445H218Q238 422 265 408Q291 394 322 387Q352 380 380 380Q454 380 511 410Q567 440 599 501Q631 562 631 655Q631 749 599 811Q567 872 511 902Q454 932 380 932ZM314 781Q352 781 375 767Q398 753 408 729Q419 705 419 674V638Q419 608 408 584Q398 560 375 546Q352 531 314 531Q286 531 266 541Q246 550 234 566Q221 581 215 602Q209 623 209 646V666Q209 697 220 724Q230 750 254 765Q277 781 314 781ZM653 920L884 640L675 392H933L1031 528H1036L1134 392H1376L1164 645L1390 920H1134L1018 758H1013L897 920ZM1437 920V0H1648V920Z"/><path fill="#8E1B2C" d="M273.0 91.6C372.2 36.4 471.4 6.0 581.6 6.0C757.9 6.0 890.1 144.0 1066.4 144.0C1176.6 144.0 1275.8 113.6 1375.0 58.4V224.4C1275.8 279.6 1176.6 310.0 1066.4 310.0C890.1 310.0 757.9 172.0 581.6 172.0C471.4 172.0 372.2 202.4 273.0 257.6Z"/></svg>
+</div>
+<p class="b" style="background: __COLOR__; color: #FFFFFF; font-size: 76px; padding: 26px 34px 30px">Enlace en la bio</p>
+<p style="font-size: 26px; font-weight: 500; color: #4A5669">Cuenta no oficial. Se recomienda consultar canales oficiales</p>
+</div>
+</div>
+</body></html>"""
+
+# Para tweets y publicaciones hechas a mano, que solo tienen la imagen
 STORY_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>body { margin: 0; }</style></head><body>
@@ -435,17 +462,29 @@ STORY_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 </body></html>"""
 
 
-def render_story(image, out_jpg, bio):
-    """Story vertical (9:16) con la imagen de la publicación. image son los bytes del JPEG."""
-    data = "data:image/jpeg;base64," + base64.b64encode(image).decode()
-    page_html = (STORY_TEMPLATE
-                 .replace("__TEXT__", "Enlace en la bio" if bio else "Nueva publicación")
-                 .replace("__IMG__", data))
+def render_story(post, out_jpg):
+    """Story vertical (9:16) de una publicación del feed."""
+    caption = post.get("caption") or ""
+    notice = link_from_caption(caption)
+    if notice:
+        title, link, source = notice
+        domain, color = origin(link)
+        page_html = (STORY_NOTICE
+                     .replace("__COLOR__", color)
+                     .replace("__DOMAIN__", html.escape(domain))
+                     .replace("__SRC__", html.escape(source))
+                     .replace("__TITLE__", html.escape(title)))
+    else:
+        page_html = (STORY_TEMPLATE
+                     .replace("__TEXT__", "Enlace en la bio" if BIO_RE.search(caption) else "Nueva publicación")
+                     .replace("__IMG__", "data:image/jpeg;base64," + base64.b64encode(post_image(post)).decode()))
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1080, "height": 1920})
         page.set_content(page_html, wait_until="networkidle")   # espera a la tipografía
         page.wait_for_timeout(500)
+        if notice:
+            page.evaluate(FIT_TITLE)
         page.screenshot(path=str(out_jpg), type="jpeg", quality=92)
         browser.close()
 
@@ -475,7 +514,7 @@ def make_story(state, post, job):
         name = f"story-{post['id']}"
         jpg = IMG_DIR / f"{name}.jpg"
         try:
-            render_story(post_image(post), jpg, bool(BIO_RE.search(post.get("caption") or "")))
+            render_story(post, jpg)
             save_and_push(state, "imagen para stories")
             url_img = image_url(name)
             wait_until_online(url_img)
