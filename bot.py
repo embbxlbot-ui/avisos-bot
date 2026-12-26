@@ -8,8 +8,8 @@ tweet2insta v2
 Se ejecuta en GitHub Actions. Cada vez revisa las fuentes, atiende Telegram unos minutos
 y termina. El siguiente arranque lo programa .github/workflows/reloj.yml.
 """
-import os, re, json, time, html, hashlib, pathlib, subprocess
-from datetime import date, datetime, timedelta
+import os, re, json, time, html, base64, hashlib, pathlib, subprocess
+from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urljoin, urlparse
 
 import requests
@@ -309,6 +309,7 @@ MONTHS = ("enero febrero marzo abril mayo junio julio agosto septiembre octubre 
 # Pone el titular al tamaño más grande que cabe en la tarjeta
 FIT_TITLE = """() => {
   const box = document.querySelector('.f'), t = document.querySelector('.t');
+  t.style.overflowWrap = 'normal';   // al medir, para que no parta una palabra por agrandar la letra
   let a = 40, b = 172;
   while (b - a > 1) {
     const m = (a + b) >> 1;
@@ -316,6 +317,7 @@ FIT_TITLE = """() => {
     (box.scrollHeight <= box.clientHeight && t.scrollWidth <= t.clientWidth) ? a = m : b = m;
   }
   t.style.fontSize = a + 'px';
+  t.style.overflowWrap = 'break-word';
 }"""
 
 
@@ -346,9 +348,10 @@ def render_card(source_name, title, out_jpg, tag="Aviso", summary="", link=""):
 
 
 # ---------------------------------------------------------------- Instagram
-def publish(image_url, caption):
+def publish(image_url, caption="", **extra):
+    """Publica en el feed, o en las stories con media_type="STORIES" (las stories no llevan texto)."""
     c = requests.post(f"{IG_API}/{IG_USER}/media",
-                      data={"image_url": image_url, "caption": caption, "access_token": IG_TOKEN},
+                      data={"image_url": image_url, "caption": caption, **extra, "access_token": IG_TOKEN},
                       timeout=60).json()
     if "id" not in c:
         raise RuntimeError(c)
@@ -365,7 +368,101 @@ def publish(image_url, caption):
     if "id" not in r:
         raise RuntimeError(r)
     return r["id"]
-   # ---------------------------------------------------------------- Telegram: mensajes y botones
+
+
+# ---------------------------------------------------------------- stories
+STORY_HOURS = 24       # no se llevan a stories publicaciones más antiguas
+
+# Zonas que tapa la interfaz de Instagram: unos 250 px arriba y 340 px abajo
+STORY_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>body { margin: 0; }</style></head><body>
+<div style="width: 1080px; height: 1920px; box-sizing: border-box; padding: 250px 80px 340px; background: #E3B23C; color: #0F2341; font-family: Archivo, 'DejaVu Sans', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: space-between">
+<img src="__IMG__" alt="" style="display: block; max-width: 920px; max-height: 1150px">
+<p style="margin: 0; align-self: flex-start; font-size: 112px; font-weight: 800; font-stretch: 78%; letter-spacing: -0.012em; line-height: 1">__TEXT__</p>
+</div>
+</body></html>"""
+
+
+def render_story(image, out_jpg, bio):
+    """Story vertical (9:16) con la imagen de la publicación. image son los bytes del JPEG."""
+    data = "data:image/jpeg;base64," + base64.b64encode(image).decode()
+    page_html = (STORY_TEMPLATE
+                 .replace("__TEXT__", "Enlace en la bio" if bio else "Nueva publicación")
+                 .replace("__IMG__", data))
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1080, "height": 1920})
+        page.set_content(page_html, wait_until="networkidle")   # espera a la tipografía
+        page.wait_for_timeout(500)
+        page.screenshot(path=str(out_jpg), type="jpeg", quality=92)
+        browser.close()
+
+
+def recent_posts():
+    r = requests.get(f"{IG_API}/{IG_USER}/media",
+                     params={"fields": "id,caption,timestamp,media_type,media_url,thumbnail_url,"
+                                       "children{media_type,media_url,thumbnail_url}",
+                             "limit": 20, "access_token": IG_TOKEN}, timeout=30).json()
+    if "data" not in r:
+        raise RuntimeError(r)
+    return r["data"]
+
+
+def post_image(post):
+    """Imagen de una publicación: la primera si es un carrusel, la portada si es un vídeo."""
+    first = ((post.get("children") or {}).get("data") or [post])[0]
+    url = first.get("thumbnail_url") if first.get("media_type") == "VIDEO" else first.get("media_url")
+    if not url:
+        raise RuntimeError("Instagram no da la imagen de la publicación")
+    r = requests.get(url, timeout=60)
+    r.raise_for_status()
+    return r.content
+
+
+def share_stories(state):
+    """Lleva a stories lo que haya nuevo en el feed, lo publique el bot o se suba desde el móvil.
+    Hace una story por llamada, para no alargar la ejecución. Nunca lanza errores: un fallo aquí
+    no afecta a la publicación del feed."""
+    try:
+        posts = recent_posts()
+    except Exception as e:   # se vuelve a mirar en la siguiente vuelta
+        print(f"[stories] no se pudo leer el feed: {type(e).__name__}")   # el error puede llevar el token
+        return
+    if "stories" not in state:   # primera vez: lo que ya estaba publicado no se comparte
+        state["stories"] = [p["id"] for p in posts]
+        return
+    oldest = datetime.now(timezone.utc) - timedelta(hours=STORY_HOURS)
+    for post in reversed(posts):   # de la más antigua a la más nueva
+        if post["id"] in state["stories"]:
+            continue
+        # se apunta antes de publicar: si algo falla a medias, la story no sale dos veces
+        state["stories"] = (state["stories"] + [post["id"]])[-200:]
+        if datetime.strptime(post["timestamp"], "%Y-%m-%dT%H:%M:%S%z") < oldest:
+            continue
+        name = f"story-{post['id']}"
+        jpg = IMG_DIR / f"{name}.jpg"
+        try:
+            render_story(post_image(post), jpg, bool(BIO_RE.search(post.get("caption") or "")))
+            save_and_push(state, f"story {post['id']}")
+            url_img = image_url(name)
+            wait_until_online(url_img)
+            story_id = publish(url_img, media_type="STORIES")
+            state["stories"].append(story_id)   # por si Instagram la devolviera como publicación
+            say("✅ Compartido también en las stories")
+        except Exception as e:
+            print(f"[stories] error con {post['id']}: {type(e).__name__}")
+            try:
+                reason = str(e).replace(IG_TOKEN, "***")
+                say(f"⚠️ La publicación está en el feed, pero la story ha fallado. Súbela a mano si la quieres.\n{reason}")
+            except Exception:
+                pass
+        finally:
+            jpg.unlink(missing_ok=True)   # Instagram ya tiene su copia
+        return
+
+
+# ---------------------------------------------------------------- Telegram: mensajes y botones
 def tweet_info(url):
     """Texto e idioma del tweet, sacados del embed oficial de X."""
     try:
@@ -698,6 +795,7 @@ def main():
     Si hay actividad, alarga la escucha para que los botones respondan al momento."""
     limit = time.time() + MAX_MINUTES * 60
     state = load_state()
+    share_stories(state)
     purge_pending(state)
     check_sources(state)
     save_and_push(state, "fuentes revisadas")
@@ -707,6 +805,8 @@ def main():
         if handle_updates(state, wait):
             save_and_push(state, "mensajes de Telegram procesados")
             end = max(end, time.time() + ACTIVE_MINUTES * 60)
+        share_stories(state)
+    save_and_push(state, "stories compartidas")
 
 
 if __name__ == "__main__":
