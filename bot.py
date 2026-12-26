@@ -4,6 +4,7 @@ tweet2insta v2
 1) Tweets: le mandas el enlace a tu bot de Telegram -> captura -> se publica en Instagram.
 2) Fuentes web (RSS o páginas vigiladas, en sources.json): el bot detecta novedades,
    genera una tarjeta y te la propone por Telegram con botones Publicar / Descartar.
+   Si no la descartas en 2 horas, se publica sola.
 
 Se ejecuta en GitHub Actions. Cada vez revisa las fuentes, atiende Telegram unos minutos
 y termina. El siguiente arranque lo programa .github/workflows/reloj.yml.
@@ -11,6 +12,7 @@ y termina. El siguiente arranque lo programa .github/workflows/reloj.yml.
 import os, re, json, time, html, base64, hashlib, pathlib, subprocess
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urljoin, urlparse
+from zoneinfo import ZoneInfo
 
 import requests
 import feedparser
@@ -36,6 +38,11 @@ LISTEN_MINUTES = 4            # cuánto tiempo escucha Telegram cada ejecución
 ACTIVE_MINUTES = 10           # si le escribes o pulsas un botón, sigue escuchando este tiempo más
 MAX_MINUTES = 25              # tope de cada ejecución
 MAX_PROPOSALS_PER_RUN = 5       # como mucho 5 propuestas nuevas por ejecución
+AUTO_HOURS = 2                  # lo que no se descarte en este tiempo se publica solo
+AUTO_LATE_HOURS = 24            # si el bot ha estado parado tanto tiempo, vuelve a avisar antes de publicar
+AUTO_TRIES = 3                  # intentos de publicación automática de cada propuesta
+REPEAT_DAYS = 14                # no repite un titular igual en estos días, aunque venga de otra fuente
+TIMEZONE = ZoneInfo("Europe/Brussels")
 PENDING_DAYS = 30               # una propuesta sin contestar caduca a los 30 días
 PENDING_DAYS_STIB = 2           # los avisos de transporte sin fecha caducan antes
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; avisos-bot/1.0)"}
@@ -107,6 +114,8 @@ def load_state():
     state.setdefault("offset", 0)
     state.setdefault("seen", {})
     state.setdefault("pending", {})
+    state.setdefault("titles", {})    # titulares propuestos hace poco, para no repetirlos
+    state.setdefault("published", []) # propuestas ya publicadas
     state.setdefault("last", {})      # última propuesta de cada fuente con min_days
     return state
 
@@ -348,30 +357,67 @@ def render_card(source_name, title, out_jpg, tag="Aviso", summary="", link=""):
 
 
 # ---------------------------------------------------------------- Instagram
-def publish(image_url, caption="", **extra):
-    """Publica en el feed, o en las stories con media_type="STORIES" (las stories no llevan texto)."""
+def ig_get(path, fields):
+    return requests.get(f"{IG_API}/{path}", params={"fields": fields, "access_token": IG_TOKEN}, timeout=30).json()
+
+
+def create_container(image_url, caption="", **extra):
+    """Prepara la publicación en Instagram sin publicarla todavía.
+    Con media_type="STORIES" prepara una story, que no lleva texto."""
     c = requests.post(f"{IG_API}/{IG_USER}/media",
                       data={"image_url": image_url, "caption": caption, **extra, "access_token": IG_TOKEN},
                       timeout=60).json()
     if "id" not in c:
         raise RuntimeError(c)
+    return c["id"]
+
+
+def publish_container(cid):
+    """Publica lo preparado. Se puede repetir con el mismo cid sin riesgo de publicar dos veces."""
     for _ in range(12):
-        st = requests.get(f"{IG_API}/{c['id']}",
-                          params={"fields": "status_code", "access_token": IG_TOKEN}, timeout=30).json()
-        if st.get("status_code") == "FINISHED":
+        st = ig_get(cid, "status_code")
+        status = st.get("status_code")
+        if status == "PUBLISHED":
+            return cid
+        if status in ("ERROR", "EXPIRED"):
+            raise ContainerLost(st)
+        if status == "FINISHED":
             break
-        if st.get("status_code") == "ERROR":
-            raise RuntimeError(st)
         time.sleep(5)
-    r = requests.post(f"{IG_API}/{IG_USER}/media_publish",
-                      data={"creation_id": c["id"], "access_token": IG_TOKEN}, timeout=60).json()
-    if "id" not in r:
-        raise RuntimeError(r)
-    return r["id"]
+    else:
+        raise RuntimeError(f"Instagram no ha terminado de preparar la imagen: {st}")
+    try:
+        r = requests.post(f"{IG_API}/{IG_USER}/media_publish",
+                          data={"creation_id": cid, "access_token": IG_TOKEN}, timeout=60).json()
+    except (requests.RequestException, ValueError) as e:
+        r = {"error": type(e).__name__}
+    if "id" in r:
+        return r["id"]
+    if ig_get(cid, "status_code").get("status_code") == "PUBLISHED":   # salió aunque la respuesta fallara
+        return cid
+    raise RuntimeError(r)
+
+
+class ContainerLost(RuntimeError):
+    """Instagram ha descartado lo preparado sin publicarlo: hay que prepararlo otra vez."""
+
+
+def publish(image_url, caption):
+    return publish_container(create_container(image_url, caption))
+
+
+def quota_full():
+    """True si se ha alcanzado el límite diario de publicaciones de Instagram."""
+    try:
+        d = ig_get(f"{IG_USER}/content_publishing_limit", "quota_usage,config")["data"][0]
+        return d["quota_usage"] >= d["config"]["quota_total"]
+    except Exception:
+        return False   # si no se puede saber, se intenta: Instagram rechaza lo que se pase
 
 
 # ---------------------------------------------------------------- stories
 STORY_HOURS = 24       # no se llevan a stories publicaciones más antiguas
+STORY_TRIES = 3        # intentos de cada story antes de avisar
 
 # Zonas que tapa la interfaz de Instagram: unos 250 px arriba y 340 px abajo
 STORY_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
@@ -400,10 +446,8 @@ def render_story(image, out_jpg, bio):
 
 
 def recent_posts():
-    r = requests.get(f"{IG_API}/{IG_USER}/media",
-                     params={"fields": "id,caption,timestamp,media_type,media_url,thumbnail_url,"
-                                       "children{media_type,media_url,thumbnail_url}",
-                             "limit": 20, "access_token": IG_TOKEN}, timeout=30).json()
+    r = ig_get(f"{IG_USER}/media", "id,caption,timestamp,media_type,media_url,thumbnail_url,"
+                                   "children{media_type,media_url,thumbnail_url}")
     if "data" not in r:
         raise RuntimeError(r)
     return r["data"]
@@ -420,46 +464,76 @@ def post_image(post):
     return r.content
 
 
+def make_story(state, post, job):
+    """Prepara y publica la story de una publicación. Se puede repetir sin que salga dos veces."""
+    if "creation_id" not in job:
+        name = f"story-{post['id']}"
+        jpg = IMG_DIR / f"{name}.jpg"
+        try:
+            render_story(post_image(post), jpg, bool(BIO_RE.search(post.get("caption") or "")))
+            save_and_push(state, "imagen para stories")
+            url_img = image_url(name)
+            wait_until_online(url_img)
+            job["creation_id"] = create_container(url_img, media_type="STORIES")
+            save_and_push(state, "story preparada")   # si el bot se corta, el siguiente sabe si llegó a salir
+        finally:
+            jpg.unlink(missing_ok=True)   # se borra del repositorio en el siguiente guardado
+    try:
+        return publish_container(job["creation_id"])
+    except ContainerLost:
+        del job["creation_id"]
+        raise
+
+
 def share_stories(state):
     """Lleva a stories lo que haya nuevo en el feed, lo publique el bot o se suba desde el móvil.
-    Hace una story por llamada, para no alargar la ejecución. Nunca lanza errores: un fallo aquí
+    Hace una story por llamada y devuelve True si ha salido. Nunca lanza errores: un fallo aquí
     no afecta a la publicación del feed."""
     try:
         posts = recent_posts()
     except Exception as e:   # se vuelve a mirar en la siguiente vuelta
         print(f"[stories] no se pudo leer el feed: {type(e).__name__}")   # el error puede llevar el token
-        return
+        return False
     if "stories" not in state:   # primera vez: lo que ya estaba publicado no se comparte
         state["stories"] = [p["id"] for p in posts]
-        return
+        return False
+    jobs = state.setdefault("story_jobs", {})   # stories a medias
     oldest = datetime.now(timezone.utc) - timedelta(hours=STORY_HOURS)
+
+    def done(*ids):
+        state["stories"] = (state["stories"] + list(ids))[-200:]
+        jobs.pop(ids[0], None)
+
     for post in reversed(posts):   # de la más antigua a la más nueva
-        if post["id"] in state["stories"]:
+        pid = post["id"]
+        if pid in state["stories"]:
             continue
-        # se apunta antes de publicar: si algo falla a medias, la story no sale dos veces
-        state["stories"] = (state["stories"] + [post["id"]])[-200:]
         if datetime.strptime(post["timestamp"], "%Y-%m-%dT%H:%M:%S%z") < oldest:
+            done(pid)
             continue
-        name = f"story-{post['id']}"
-        jpg = IMG_DIR / f"{name}.jpg"
+        if quota_full():   # las stories también cuentan para el límite diario
+            return False
+        job = jobs.setdefault(pid, {"tries": 0})
+        job["tries"] += 1
         try:
-            render_story(post_image(post), jpg, bool(BIO_RE.search(post.get("caption") or "")))
-            save_and_push(state, f"story {post['id']}")
-            url_img = image_url(name)
-            wait_until_online(url_img)
-            story_id = publish(url_img, media_type="STORIES")
-            state["stories"].append(story_id)   # por si Instagram la devolviera como publicación
-            say("✅ Compartido también en las stories")
+            story_id = make_story(state, post, job)
+            done(pid, story_id)   # también el de la story, por si Instagram la devolviera en el feed
+            ok, text = True, "✅ Compartido también en las stories"
         except Exception as e:
-            print(f"[stories] error con {post['id']}: {type(e).__name__}")
-            try:
-                reason = str(e).replace(IG_TOKEN, "***")
-                say(f"⚠️ La publicación está en el feed, pero la story ha fallado. Súbela a mano si la quieres.\n{reason}")
-            except Exception:
-                pass
-        finally:
-            jpg.unlink(missing_ok=True)   # Instagram ya tiene su copia
-        return
+            print(f"[stories] error con {pid}: {type(e).__name__}")
+            if job["tries"] < STORY_TRIES:
+                return False   # se reintenta en la siguiente vuelta
+            done(pid)
+            reason = str(e).replace(IG_TOKEN, "***")
+            ok = False
+            text = f"⚠️ La publicación está en el feed, pero la story ha fallado. Súbela a mano si la quieres.\n{reason}"
+        try:
+            save_and_push(state, "stories al día")
+            say(text)
+        except Exception as e:
+            print(f"[stories] {type(e).__name__}")
+        return ok
+    return False
 
 
 # ---------------------------------------------------------------- Telegram: mensajes y botones
@@ -542,6 +616,33 @@ def handle_tweet(text):
         say(f"❌ Error con {url}:\n{e}")
 
 
+def publish_item(state, pid):
+    """Publica una propuesta, por botón o sola. Devuelve el texto del resultado o lanza el error."""
+    item = state["pending"][pid]
+    if "creation_id" not in item:
+        url_img = image_url(pid)
+        wait_until_online(url_img)
+        item["creation_id"] = create_container(url_img, item["caption"])
+        # se guarda antes de publicar: si el bot se corta, el siguiente sabe si llegó a salir
+        save_and_push(state, "publicación preparada")
+    try:
+        post_id = publish_container(item["creation_id"])
+    except ContainerLost:
+        del item["creation_id"]
+        raise
+    del state["pending"][pid]
+    state["published"] = (state["published"] + [pid])[-300:]
+    result = f"✅ Publicado en Instagram (id {post_id})"
+    try:   # si esto falla, la publicación ya está hecha y no hay que repetirla
+        link = item.get("link") or link_from_caption(item["caption"])
+        if link:
+            add_link(*link)
+            result += "\n🔗 Enlace añadido a la bio"
+    except Exception as e:
+        result += f"\n⚠️ No se pudo añadir el enlace a la bio: {e}"
+    return result
+
+
 def handle_callback(cq, state):
     msg = cq.get("message") or {}
     if str(msg.get("chat", {}).get("id")) != ALLOWED_CHAT:
@@ -552,28 +653,17 @@ def handle_callback(cq, state):
            text="⏳ Publicando… tarda 1-2 minutos" if action == "ok" else "Descartando…")
     except Exception:
         pass
-    item = state["pending"].pop(pid, None)
-
-    if item is None:
+    if pid in state["published"]:
+        result = "Ya estaba publicada. Para quitarla, bórrala desde Instagram."
+    elif pid not in state["pending"]:
         result = "Esta propuesta ya está procesada o ha caducado"
     elif action == "ok":
         try:
-            url_img = image_url(pid)
-            wait_until_online(url_img)
-            post_id = publish(url_img, item["caption"])
-            result = f"✅ Publicado en Instagram (id {post_id})"
-        except Exception as e:
-            state["pending"][pid] = item   # se queda pendiente para reintentar
+            result = publish_item(state, pid)
+        except Exception as e:   # se queda pendiente para reintentar
             result = f"❌ Error al publicar: {e}"
-        else:
-            try:   # si esto falla, la publicación ya está hecha y no hay que repetirla
-                link = item.get("link") or link_from_caption(item["caption"])
-                if link:
-                    add_link(*link)
-                    result += "\n🔗 Enlace añadido a la bio"
-            except Exception as e:
-                result += f"\n⚠️ No se pudo añadir el enlace a la bio: {e}"
     else:
+        del state["pending"][pid]
         (IMG_DIR / f"{pid}.jpg").unlink(missing_ok=True)
         result = "🗑️ Descartado"
 
@@ -703,7 +793,7 @@ def fetch_stib(src):
 
 def propose(src, item, state):
     pid = hashlib.sha1(item["link"].encode()).hexdigest()[:12]
-    if pid in state["pending"]:   # mismo enlace aparecido en otra fuente
+    if pid in state["pending"] or pid in state["published"]:   # mismo enlace aparecido en otra fuente
         return
     jpg = IMG_DIR / f"{pid}.jpg"
     title, original = item["title"], ""
@@ -713,6 +803,12 @@ def propose(src, item, state):
             raise RuntimeError("no se pudo traducir al español, se reintentará")
         title = tr
         original = f"\n\n🇪🇸 Traducción automática. Texto original: {item['title']}"
+    title_key = " ".join(title.lower().split())
+    state["titles"] = {k: v for k, v in state["titles"].items()
+                       if date.today() <= date.fromisoformat(v) + timedelta(days=REPEAT_DAYS)}
+    if title_key in state["titles"]:
+        print(f"titular repetido: {title}")
+        return
     link = item["link"].split("#")[0]
     summary = item.get("summary", "")
     if not summary and src["type"] == "page" and not src.get("pattern"):
@@ -723,20 +819,35 @@ def propose(src, item, state):
     render_card(src["name"], title, jpg, src.get("tag", "Aviso"), summary, link)
     body = f"\n\n{summary}" if summary else ""
     caption = f"{title}{body}{original}\n\nEnlace en la bio. También puedes copiarlo de aquí: {link}\nFuente: {src['name']}" + DISCLAIMER
-    state["pending"][pid] = {"caption": caption, "link": [title, link, src["name"]],
-                             "date": date.today().isoformat()}
+    new = {"caption": caption, "link": [title, link, src["name"]], "date": date.today().isoformat(),
+           "src": src["id"], "key": item["link"]}
+    send_proposal(pid, new)
+    state["pending"][pid] = new
+    state["titles"][title_key] = date.today().isoformat()
+
+
+def send_proposal(pid, item):
+    """Envía la propuesta a Telegram. El plazo para publicarse sola cuenta desde este mensaje."""
+    auto_at = datetime.now(timezone.utc) + timedelta(hours=AUTO_HOURS)
+    local = auto_at.astimezone(TIMEZONE)
+    text = (f"Se publicará sola el {local.day}/{local.month} a partir de las {local:%H:%M} "
+            f"si no la descartas.\n\n{item['caption']}")
     keyboard = {"inline_keyboard": [[
-        {"text": "✅ Publicar", "callback_data": f"ok:{pid}"},
+        {"text": "✅ Publicar ya", "callback_data": f"ok:{pid}"},
         {"text": "❌ Descartar", "callback_data": f"no:{pid}"},
     ]]}
-    with open(jpg, "rb") as f:
+    with open(IMG_DIR / f"{pid}.jpg", "rb") as f:
         sent = tg("sendPhoto", files={"photo": f}, chat_id=ALLOWED_CHAT,
-                  caption=caption[:1000], reply_markup=json.dumps(keyboard))
-    state["pending"][pid]["message_id"] = sent["result"]["message_id"]
+                  caption=text[:1000], reply_markup=json.dumps(keyboard))
+    if item.get("message_id"):
+        remove_buttons(item["message_id"])
+    item["message_id"] = sent["result"]["message_id"]
+    item["auto_at"] = auto_at.isoformat(timespec="seconds")
 
 
 def check_sources(state):
-    proposals = 0
+    """Propone las novedades. Devuelve los avisos que cada fuente muestra ahora: {fuente: enlaces}."""
+    proposals, live = 0, {}
     for src in SOURCES:
         if not src.get("enabled", True):
             continue
@@ -746,6 +857,7 @@ def check_sources(state):
         except Exception as e:
             print(f"[{src['id']}] no se pudo leer: {e}")
             continue
+        live[src["id"]] = {i["link"] for i in items}
 
         keywords = [k.lower() for k in src.get("keywords", [])]
         if keywords and src["type"] != "stib":   # la STIB ya filtra dentro de fetch_stib
@@ -782,6 +894,96 @@ def check_sources(state):
             seen.append(item["link"])
             seen_set.add(item["link"])
         state["seen"][src["id"]] = seen[-500:]
+    return live
+
+
+# ---------------------------------------------------------------- publicación automática
+FAILED_NOW = set()   # un solo intento por ejecución
+
+
+def announce_pending(state):
+    """Vuelve a enviar lo pendiente que aún no tiene plazo o lo tiene muy pasado (el bot estuvo parado)."""
+    late = datetime.now(timezone.utc) - timedelta(hours=AUTO_LATE_HOURS)
+    for pid, item in list(state["pending"].items()):
+        waiting = item.get("fails") or item.get("quota_wait")   # ya avisadas: siguen su curso
+        if waiting or ("auto_at" in item and datetime.fromisoformat(item["auto_at"]) > late):
+            continue
+        try:
+            send_proposal(pid, item)
+        except Exception as e:
+            print(f"no se pudo reenviar {pid}: {type(e).__name__}")
+
+
+def already_out(item):
+    """True si el bot se cortó después de publicarla y solo falta anotarlo."""
+    try:
+        return ("creation_id" in item
+                and ig_get(item["creation_id"], "status_code").get("status_code") == "PUBLISHED")
+    except Exception:
+        return False
+
+
+def is_due(item):
+    return ("auto_at" in item and item.get("fails", 0) < AUTO_TRIES
+            and datetime.fromisoformat(item["auto_at"]) <= datetime.now(timezone.utc))
+
+
+def still_valid(item, live):
+    """False si el aviso ya no vale. None si no se puede saber ahora."""
+    if expired(item, datetime.now(TIMEZONE).date()):
+        return False
+    undated_stib = ("Fuente: STIB" in item["caption"]
+                    and not last_date_in(item["caption"].split("\n")[0], date.fromisoformat(item["date"])))
+    if undated_stib:   # incidencias del momento: solo mientras la STIB las siga mostrando
+        if item.get("src") not in live:
+            return None
+        return item["key"] in live[item["src"]]
+    return True
+
+
+def read_all_updates(state):
+    while handle_updates(state):
+        save_and_push(state, "mensajes de Telegram procesados")
+
+
+def auto_publish(state, live, limit):
+    """Publica lo que ha cumplido el plazo sin que lo descartes."""
+    for pid in [k for k, v in state["pending"].items() if is_due(v) and k not in FAILED_NOW]:
+        if time.time() > limit:
+            return
+        read_all_updates(state)   # un Descartar pulsado a tiempo cuenta aunque se lea ahora
+        item = state["pending"].get(pid)
+        if item is None or not is_due(item):
+            continue
+        valid = True if already_out(item) else still_valid(item, live)
+        if valid is None:
+            continue
+        if not valid:
+            drop_pending(state, pid)
+            save_and_push(state, "propuesta caducada")
+            continue
+        if quota_full():
+            if not item.get("quota_wait"):
+                item["quota_wait"] = True
+                say("Instagram no admite más publicaciones por ahora. Esta saldrá cuando vuelva a dejar.",
+                    reply_to_message_id=item["message_id"])
+            save_and_push(state, "a la espera de Instagram")
+            return
+        try:
+            result = publish_item(state, pid)
+        except Exception as e:
+            item["fails"] = item.get("fails", 0) + 1
+            if item["fails"] >= AUTO_TRIES:
+                result = f"❌ No se pudo publicar tras {AUTO_TRIES} intentos. Pulsa Publicar para probar otra vez.\n{e}"
+            else:
+                result = f"❌ No se pudo publicar. Se volverá a intentar en el próximo arranque.\n{e}"
+            save_and_push(state, "publicación fallida")
+            say(result, reply_to_message_id=item["message_id"])
+            FAILED_NOW.add(pid)
+        else:
+            save_and_push(state, "publicación automática")
+            remove_buttons(item["message_id"])
+            say(result, reply_to_message_id=item["message_id"])
 
 
 # ---------------------------------------------------------------- principal
@@ -791,14 +993,17 @@ def save_and_push(state, message):
 
 
 def main():
-    """Revisa las fuentes una vez y luego escucha Telegram unos minutos.
-    Si hay actividad, alarga la escucha para que los botones respondan al momento."""
+    """Atiende Telegram, revisa las fuentes, publica lo que ha cumplido el plazo y sigue escuchando
+    unos minutos. Si hay actividad, alarga la escucha para que los botones respondan al momento."""
     limit = time.time() + MAX_MINUTES * 60
     state = load_state()
     share_stories(state)
+    read_all_updates(state)
     purge_pending(state)
-    check_sources(state)
+    live = check_sources(state)
+    announce_pending(state)
     save_and_push(state, "fuentes revisadas")
+    auto_publish(state, live, limit)
     end = time.time() + LISTEN_MINUTES * 60
     while time.time() < min(end, limit):
         wait = int(max(1, min(45, end - time.time())))
@@ -806,7 +1011,10 @@ def main():
             save_and_push(state, "mensajes de Telegram procesados")
             end = max(end, time.time() + ACTIVE_MINUTES * 60)
         share_stories(state)
-    save_and_push(state, "stories compartidas")
+    auto_publish(state, live, limit)   # lo que haya cumplido el plazo mientras escuchaba
+    while time.time() < limit and share_stories(state):   # si quedan stories, salen en el siguiente arranque
+        pass
+    save_and_push(state, "stories al día")
 
 
 if __name__ == "__main__":
