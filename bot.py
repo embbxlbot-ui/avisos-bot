@@ -5,7 +5,8 @@ tweet2insta v2
 2) Fuentes web (RSS, páginas vigiladas o cuentas de X, en sources.json): el bot detecta novedades,
    genera una tarjeta y te la propone por Telegram con botones Publicar / Descartar.
 
-Lo que no descartes en 2 horas se publica solo.
+Lo que no descartes en 2 horas se publica solo. De 21:00 a 8:00 espera a la mañana,
+salvo las emergencias del Centro de Crisis.
 
 Se ejecuta en GitHub Actions. Cada vez revisa las fuentes, atiende Telegram unos minutos
 y termina. El siguiente arranque lo programa .github/workflows/reloj.yml.
@@ -39,6 +40,9 @@ ACTIVE_MINUTES = 10           # si le escribes o pulsas un botón, sigue escucha
 MAX_MINUTES = 25              # tope de cada ejecución
 MAX_PROPOSALS_PER_RUN = 5       # como mucho 5 propuestas nuevas por ejecución
 AUTO_HOURS = 2                  # lo que no se descarte en este tiempo se publica solo
+QUIET_FROM, QUIET_TO = 21, 8    # de noche no sale nada solo (hora de Bruselas). El botón Publicar sí funciona
+MORNING_GAP = 30                # minutos entre los avisos que esperan a la mañana
+QUEUE_HOURS = 4                 # tiempo entre dos publicaciones de la cola
 AUTO_LATE_HOURS = 24            # si el bot ha estado parado tanto tiempo, vuelve a avisar antes de publicar
 AUTO_TRIES = 3                  # intentos de publicación automática de cada propuesta
 REPEAT_DAYS = 14                # no repite un titular igual en estos días, aunque venga de otra fuente
@@ -50,6 +54,7 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; avisos-bot/1.0)"}
 STATE = pathlib.Path("state.json")
 SOURCES = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8"))
 LINKS = pathlib.Path("enlaces.json")   # enlaces de las publicaciones, los lee index.html (página de la bio)
+QUEUE = pathlib.Path("cola.json")      # publicaciones preparadas que salen de una en una. El bot solo lo lee
 MAX_LINKS = 50
 BIO_RE = re.compile(r"\b(?:enlace|link)\s+en\s+(?:la\s+)?bio\b", re.I)
 URL_RE = re.compile(r"https?://[^\s<>\"]+")
@@ -116,6 +121,7 @@ def load_state():
     state.setdefault("pending", {})
     state.setdefault("titles", {})    # titulares propuestos hace poco, para no repetirlos
     state.setdefault("published", []) # propuestas ya publicadas
+    state.setdefault("queue_done", [])  # publicaciones de cola.json ya hechas o abandonadas
     state.setdefault("last", {})      # última propuesta de cada fuente con min_days
     return state
 
@@ -162,8 +168,10 @@ def drop_pending(state, pid):
 
 def purge_pending(state, today=None):
     today = today or date.today()
-    old = []
+    old = [pid for pid in read_queue_file().get("descartadas", []) if pid in state["pending"]]
     for pid, item in state["pending"].items():
+        if pid in old:
+            continue
         if "date" not in item and "link" in item:
             item["date"] = today.isoformat()   # propuestas del 26 dic 2026, antes de guardar la fecha
         if "date" not in item or expired(item, today):   # sin fecha ni enlace: anteriores al 26 dic 2026
@@ -874,7 +882,7 @@ def propose_tweet(state, tweet, extra="", keep_language=False):
     item = {"caption": tweet_caption(tweet, translated, extra), "tweet": tid,
             "link": [title, link, f"@{tweet['user']} en X", where], "date": date.today().isoformat()}
     old = state["pending"].get(tid)
-    send_proposal(tid, item)
+    send_proposal(state, tid, item)
     if old:   # lo has mandado otra vez, quizá con otro texto: vale la última
         remove_buttons(old["message_id"])
     state["pending"][tid] = item
@@ -1154,6 +1162,42 @@ def article_summary(url, max_chars=900):
         return ""
 
 
+# Simulacros y pruebas, en francés, neerlandés, alemán, inglés y español. Palabras completas.
+DRILL_RE = re.compile(
+    r"\b(?:exercices?|simulations?|simulacres?|essais?|test(?:s|e|er|és?|ées?|en)?|"
+    r"test(?:alarm|alert|bericht|dag|message|nachricht|sms|tag|warnung|melding)\w*|"
+    r"\w*oefening(?:en)?|simulaties?|proef\w*|"
+    r"\w*übung(?:en)?|probe(?:alarm|warnung)\w*|"
+    r"exercises?|drills?|simulated|simulacros?|pruebas?|ensayos?|ejercicios?|simulación|simulaciones)\b", re.I)
+NOT_DRILL_RE = re.compile(
+    r"n['’]est pas un|pas d['’]un|geen (?:test|oefening)|not a (?:test|drill)|no es un|keine übung|kein test", re.I)
+
+
+def page_text(url):
+    """Todo el texto del comunicado, también las frases cortas. None si no se puede leer."""
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=30)
+        r.raise_for_status()
+        if "html" not in r.headers.get("content-type", "text/html"):
+            return None
+        soup = BeautifulSoup(r.content, "html.parser")
+        for tag in soup(["script", "style", "nav", "header", "footer", "aside", "form", "noscript"]):
+            tag.decompose()
+        root = soup.find("article") or soup.find("main") or soup.body or soup
+        return " ".join(root.get_text(" ").split()) or None
+    except Exception:
+        return None
+
+
+def drill_check(title, url):
+    """"si": el titular anuncia un simulacro o una prueba. "duda": lo menciona el texto, lo niega
+    el titular o no se ha podido leer. "no": ni el titular ni el texto lo mencionan."""
+    if DRILL_RE.search(title):
+        return "duda" if NOT_DRILL_RE.search(title) else "si"
+    text = page_text(url)
+    return "duda" if text is None or DRILL_RE.search(text) else "no"
+
+
 def fetch_stib(src):
     """Avisos de la STIB (API pública de datos abiertos, sin clave). Solo devuelve los importantes."""
     r = requests.get(src["url"], headers=HEADERS, timeout=30)
@@ -1182,7 +1226,13 @@ def fetch_stib(src):
 
 def propose(src, item, state):
     pid = hashlib.sha1(item["link"].encode()).hexdigest()[:12]
+    if pid in read_queue_file().get("descartadas", []):
+        return
     if pid in state["pending"] or pid in state["published"]:   # mismo enlace aparecido en otra fuente
+        return
+    drill = drill_check(item["title"], item["link"].split("#")[0]) if src.get("skip_drills") else "no"
+    if drill == "si":
+        print(f"[{src['id']}] simulacro o prueba, no se propone: {item['title']}")
         return
     jpg = IMG_DIR / f"{pid}.jpg"
     title, original = item["title"], ""
@@ -1202,6 +1252,9 @@ def propose(src, item, state):
     summary = item.get("summary", "")
     if not summary and src["type"] == "page" and not src.get("pattern"):
         summary = article_summary(link)
+        if summary and src.get("translate_from"):   # si no se puede traducir, va solo el titular
+            parts = [translate(x, src["translate_from"]) for x in summary.split("\n\n")]
+            summary = "\n\n".join(parts) if all(parts) else ""
     if src.get("pattern"):   # la página es la misma: la propuesta nueva sustituye a la anterior
         for old in [k for k, v in state["pending"].items() if v.get("link", ["", ""])[1] == link]:
             drop_pending(state, old)
@@ -1210,17 +1263,62 @@ def propose(src, item, state):
     caption = f"{title}{body}{original}\n\nEnlace en la bio. También puedes copiarlo de aquí: {link}\nFuente: {src['name']}" + DISCLAIMER
     new = {"caption": caption, "link": [title, link, src["name"]], "date": date.today().isoformat(),
            "src": src["id"], "key": item["link"]}
-    send_proposal(pid, new)
+    if is_urgent(src, item["title"]):
+        new["urgent"] = True
+    if src.get("skip_drills"):
+        new["original"] = item["title"]   # para volver a mirarlo justo antes de publicar
+    if drill == "duda":
+        new["manual"] = True
+    send_proposal(state, pid, new)
     state["pending"][pid] = new
     state["titles"][title_key] = date.today().isoformat()
 
 
-def send_proposal(pid, item):
-    """Envía la propuesta a Telegram. El plazo para publicarse sola cuenta desde este mensaje."""
-    auto_at = datetime.now(timezone.utc) + timedelta(hours=AUTO_HOURS)
+def is_quiet(when=None):
+    """True durante la pausa nocturna."""
+    hour = (when or datetime.now(timezone.utc)).astimezone(TIMEZONE).hour
+    return hour >= QUIET_FROM or hour < QUIET_TO
+
+
+def after_quiet(when):
+    """La misma hora o, si cae en la pausa, el final de la pausa."""
+    if not is_quiet(when):
+        return when
+    local = when.astimezone(TIMEZONE)
+    day = local.date() + timedelta(days=local.hour >= QUIET_FROM)
+    return datetime(day.year, day.month, day.day, QUIET_TO, tzinfo=TIMEZONE).astimezone(timezone.utc)
+
+
+def is_urgent(src, title):
+    """True si parece una emergencia: también sale de noche. Solo en fuentes con night_keywords."""
+    low = title.lower().replace("’", "'")
+    return any(k in low for k in src.get("night_keywords", []))
+
+
+def auto_time(state, when, urgent=False):
+    """Hora de salida de un aviso. Lo que se retrasa por la noche sale repartido por la mañana."""
+    if urgent or not is_quiet(when) and not is_quiet():
+        return when
+    slot, gap = after_quiet(when), timedelta(minutes=MORNING_GAP)
+    taken = [datetime.fromisoformat(v["auto_at"]) for v in state["pending"].values() if "auto_at" in v]
+    while any(abs(slot - t) < gap for t in taken):
+        slot = after_quiet(slot + gap)
+    return slot
+
+
+DRILL_ASK = ("Puede ser un simulacro o una prueba, o no se ha podido leer el comunicado. "
+             "No se publicará sola. ¿Es real? Si lo es, pulsa Publicar.")
+
+
+def send_proposal(state, pid, item):
+    """Envía la propuesta a Telegram. El plazo para publicarse sola cuenta desde este mensaje.
+    Las que llevan "manual" no tienen plazo: solo salen con el botón."""
+    auto_at = auto_time(state, datetime.now(timezone.utc) + timedelta(hours=AUTO_HOURS),
+                        item.get("urgent", False))
     local = auto_at.astimezone(TIMEZONE)
-    text = (f"Se publicará sola el {local.day}/{local.month} a partir de las {local:%H:%M} "
-            f"si no la descartas.\n\n{item['caption']}")
+    when = (f"Se publicará sola el {local.day}/{local.month} a partir de las {local:%H:%M} "
+            "si no la descartas.")
+    text = f"{DRILL_ASK if item.get('manual') else when}\n\n{item['caption']}"
     keyboard = {"inline_keyboard": [[
         {"text": "✅ Publicar ya", "callback_data": f"ok:{pid}"},
         {"text": "❌ Descartar", "callback_data": f"no:{pid}"},
@@ -1231,7 +1329,8 @@ def send_proposal(pid, item):
     if item.get("message_id"):
         remove_buttons(item["message_id"])
     item["message_id"] = sent["result"]["message_id"]
-    item["auto_at"] = auto_at.isoformat(timespec="seconds")
+    if not item.get("manual"):
+        item["auto_at"] = auto_at.isoformat(timespec="seconds")
 
 
 def check_sources(state):
@@ -1303,11 +1402,14 @@ def announce_pending(state):
     """Vuelve a enviar lo pendiente que aún no tiene plazo o lo tiene muy pasado (el bot estuvo parado)."""
     late = datetime.now(timezone.utc) - timedelta(hours=AUTO_LATE_HOURS)
     for pid, item in list(state["pending"].items()):
+        if in_queue(state, item) or item.get("manual"):
+            continue
         waiting = item.get("fails") or item.get("quota_wait")   # ya avisadas: siguen su curso
         if waiting or ("auto_at" in item and datetime.fromisoformat(item["auto_at"]) > late):
             continue
+        item.pop("auto_at", None)   # la hora antigua no debe ocupar un hueco
         try:
-            send_proposal(pid, item)
+            send_proposal(state, pid, item)
         except Exception as e:
             print(f"no se pudo reenviar {pid}: {type(e).__name__}")
 
@@ -1351,14 +1453,33 @@ def read_all_updates(state):
         save_and_push(state, "mensajes de Telegram procesados")
 
 
+def defer_to_morning(state):
+    """De noche, lo que ya ha cumplido el plazo pasa a la mañana y se avisa de la hora nueva."""
+    for pid, item in list(state["pending"].items()):
+        if not is_due(item) or in_queue(state, item) or item.get("urgent"):
+            continue
+        del item["auto_at"]
+        slot = auto_time(state, datetime.now(timezone.utc))
+        item["auto_at"] = slot.isoformat(timespec="seconds")
+        local = slot.astimezone(TIMEZONE)
+        save_and_push(state, "aviso aplazado a la mañana")
+        say(f"De noche no se publica. Este aviso saldrá el {local.day}/{local.month} a partir de las "
+            f"{local:%H:%M} si no lo descartas.", reply_to_message_id=item["message_id"])
+
+
 def auto_publish(state, live, limit):
-    """Publica lo que ha cumplido el plazo sin que lo descartes."""
-    for pid in [k for k, v in state["pending"].items() if is_due(v) and k not in FAILED_NOW]:
+    """Publica lo que ha cumplido el plazo sin que lo descartes. Devuelve cuántos avisos han salido."""
+    if is_quiet():
+        read_all_updates(state)
+        defer_to_morning(state)
+    count = 0
+    for pid in [k for k, v in state["pending"].items()
+                if is_due(v) and k not in FAILED_NOW and not in_queue(state, v)]:
         if time.time() > limit:
-            return
+            return count
         read_all_updates(state)   # un Descartar pulsado a tiempo cuenta aunque se lea ahora
         item = state["pending"].get(pid)
-        if item is None or not is_due(item):
+        if item is None or not is_due(item) or is_quiet() and not item.get("urgent"):
             continue
         valid = True if already_out(item) else still_valid(item, live)
         if valid is None:
@@ -1369,13 +1490,20 @@ def auto_publish(state, live, limit):
             if "tweet" in item:
                 say("No se publica: el tweet ya no está en X.", reply_to_message_id=item["message_id"])
             continue
+        if "original" in item and not already_out(item) and \
+                drill_check(item["original"], item["key"].split("#")[0]) != "no":
+            item["manual"] = True   # el comunicado ha cambiado desde que se propuso, o no se puede leer
+            del item["auto_at"]
+            save_and_push(state, "aviso retenido por si es un simulacro")
+            say(DRILL_ASK, reply_to_message_id=item["message_id"])
+            continue
         if quota_full():
             if not item.get("quota_wait"):
                 item["quota_wait"] = True
                 say("Instagram no admite más publicaciones por ahora. Esta saldrá cuando vuelva a dejar.",
                     reply_to_message_id=item["message_id"])
             save_and_push(state, "a la espera de Instagram")
-            return
+            return count
         try:
             result = publish_item(state, pid)
         except Exception as e:
@@ -1388,9 +1516,80 @@ def auto_publish(state, live, limit):
             say(result, reply_to_message_id=item["message_id"])
             FAILED_NOW.add(pid)
         else:
+            count += 1
             save_and_push(state, "publicación automática")
             remove_buttons(item["message_id"])
             say(result, reply_to_message_id=item["message_id"])
+    return count
+
+
+# ---------------------------------------------------------------- cola de publicaciones
+# cola.json: {"activa": true, "publicaciones": [{"id", "titulo", "texto", "enlace", "fuente"}, ...]}
+# La imagen de cada una es images/<id>.jpg. "enlace" y "fuente" son opcionales.
+# "descartadas" lleva los identificadores de propuestas que no deben salir por su cuenta.
+def read_queue_file():
+    return json.loads(QUEUE.read_text(encoding="utf-8")) if QUEUE.exists() else {}
+
+
+def load_queue(state):
+    """Publicaciones que faltan, en orden, y si la cola está en marcha."""
+    q = read_queue_file()
+    return [x for x in q.get("publicaciones", []) if x["id"] not in state["queue_done"]], q.get("activa", False)
+
+
+def in_queue(state, item):
+    """True si la propuesta es de la cola, o su enlace saldrá por la cola: no se publica por su cuenta."""
+    link = (item.get("link") or ["", ""])[1]
+    return "queue" in item or bool(link) and link in [x.get("enlace") for x in load_queue(state)[0]]
+
+
+def publish_queue(state):
+    """Publica la siguiente de la cola si han pasado QUEUE_HOURS desde la anterior."""
+    left, active = load_queue(state)
+    last = state.get("queue_last")
+    if not active or not left or left[0]["id"] in FAILED_NOW or is_quiet():
+        return
+    if "stories" not in state:   # sin el repaso inicial de share_stories, esta se quedaría sin story
+        return
+    if last and datetime.now(timezone.utc) < datetime.fromisoformat(last) + timedelta(hours=QUEUE_HOURS):
+        return
+    entry = left[0]
+    pid = entry["id"]
+    if quota_full():
+        return
+    if pid not in state["pending"]:
+        new = {"caption": entry["texto"], "date": date.today().isoformat(), "queue": True}
+        if entry.get("enlace"):
+            new["link"] = [entry["titulo"], entry["enlace"], entry.get("fuente", "")]
+        state["pending"][pid] = new
+    item = state["pending"][pid]
+    try:
+        result = publish_item(state, pid)
+    except Exception as e:
+        FAILED_NOW.add(pid)
+        item["fails"] = item.get("fails", 0) + 1
+        result = f"❌ Cola: no se pudo publicar «{entry['titulo']}». "
+        if item["fails"] >= AUTO_TRIES:
+            state["queue_done"].append(pid)
+            del state["pending"][pid]
+            result += f"Se deja fuera tras {AUTO_TRIES} intentos y se pasa a la siguiente.\n{e}"
+        else:
+            result += f"Se volverá a intentar en el próximo arranque.\n{e}"
+    else:
+        now = datetime.now(timezone.utc)
+        state["queue_done"].append(pid)
+        state["queue_last"] = now.isoformat(timespec="seconds")
+        for old in [k for k, v in state["pending"].items()
+                    if entry.get("enlace") and v.get("link", ["", ""])[1] == entry["enlace"]]:
+            drop_pending(state, old)   # la propuesta que esperaba en Telegram ya no hace falta
+        result = f"Cola: «{entry['titulo']}». {result}"
+        if len(left) > 1:
+            following = after_quiet(now + timedelta(hours=QUEUE_HOURS)).astimezone(TIMEZONE)
+            result += f"\nQuedan {len(left) - 1}. La siguiente es «{left[1]['titulo']}», el {following.day}/{following.month} a partir de las {following:%H:%M}."
+        else:
+            result += "\nEra la última de la cola."
+    save_and_push(state, "cola de publicaciones")
+    say(result)
 
 
 # ---------------------------------------------------------------- principal
@@ -1411,7 +1610,8 @@ def main():
     live = check_sources(state)
     announce_pending(state)
     save_and_push(state, "fuentes revisadas")
-    auto_publish(state, live, limit)
+    if not auto_publish(state, live, limit):   # si acaba de salir un aviso, la cola espera al próximo arranque
+        publish_queue(state)
     end = time.time() + LISTEN_MINUTES * 60
     while time.time() < min(end, limit):
         wait = int(max(1, min(45, end - time.time())))
