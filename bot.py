@@ -199,7 +199,9 @@ def add_link(title, url, source="", origin=""):
     origin ("es" o "be") fija el color cuando la dirección no dice de qué país es la fuente."""
     title = " ".join(title.split())
     if len(title) > 120:
-        title = title[:120].rsplit(" ", 1)[0] + "…"
+        title = title[:120].rsplit(" ", 1)[0].rstrip(" ,;:…")
+        if not title.endswith((".", "!", "?")):   # si el corte cae al final de una frase, no lleva puntos suspensivos
+            title += "…"
     links = [x for x in load_links() if x["url"] != url]
     entry = {"title": title, "url": url, "source": source, "date": datetime.now().strftime("%Y-%m-%d")}
     if origin:
