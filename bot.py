@@ -630,8 +630,33 @@ def split_kept(text, src_lang):
     return parts + [(text[pos:], True)]
 
 
+def ask_deepl(text, src_lang, dest):
+    """Una consulta a DeepL con la clave DEEPL_KEY. None si falta, no admite el idioma o falla."""
+    key = os.environ.get("DEEPL_KEY", "").strip()
+    if not key:
+        return None
+    # las claves del plan gratuito y las de pago usan direcciones distintas: si una la rechaza, se prueba la otra
+    for host in sorted(("api-free.deepl.com", "api.deepl.com"), reverse=not key.endswith(":fx")):
+        try:
+            r = requests.post(f"https://{host}/v2/translate", timeout=30,
+                              headers={"Authorization": f"DeepL-Auth-Key {key}"},
+                              json={"text": [text], "source_lang": src_lang.upper(), "target_lang": dest.upper()})
+            if r.status_code == 403:
+                continue
+            r.raise_for_status()
+            return r.json()["translations"][0]["text"]
+        except Exception as e:
+            print(f"DeepL no ha traducido: {type(e).__name__}")
+            return None
+    print("DeepL no acepta la clave")
+    return None
+
+
 def ask_translator(text, src_lang, dest):
-    """Una consulta a MyMemory (gratis, sin clave). None si falla."""
+    """Una consulta a DeepL y, si no puede, a MyMemory (gratis, sin clave). None si fallan los dos."""
+    out = ask_deepl(text, src_lang, dest)
+    if out:
+        return out
     try:
         r = requests.get("https://api.mymemory.translated.net/get",
                          params={"q": text, "langpair": f"{src_lang}|{dest}"}, timeout=30).json()
