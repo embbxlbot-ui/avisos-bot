@@ -56,6 +56,7 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; avisos-bot/1.0)"}
 STATE = pathlib.Path("state.json")
 SOURCES = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8"))
 LINKS = pathlib.Path("enlaces.json")   # enlaces de las publicaciones, los lee index.html (página de la bio)
+NEWS = pathlib.Path("noticias.json")    # noticias del último resumen publicado, las lee index.html
 QUEUE = pathlib.Path("cola.json")      # publicaciones preparadas que salen de una en una. El bot solo lo lee
 MAX_LINKS = 50
 BIO_RE = re.compile(r"\b(?:enlace|link)\s+en\s+(?:la\s+)?bio\b", re.I)
@@ -207,13 +208,10 @@ def add_link(title, url, source="", origin=""):
     save_links(links)
 
 
-def set_digest_links(news):
-    """Pone en la bio las noticias del resumen y quita las del anterior, para que no tapen los avisos."""
-    save_links([x for x in load_links() if not x.get("digest")])
-    for title, url, source in reversed(news):
-        add_link(title, url, source)
-    urls = [url for _, url, _ in news]
-    save_links([{**x, "digest": True} if x["url"] in urls else x for x in load_links()])
+def save_news(item):
+    """Guarda las noticias del resumen publicado. Las lee index.html para "Noticias del día"."""
+    NEWS.write_text(json.dumps({"fecha": item["date"], "noticias": item["digest"]},
+                               ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def link_from_caption(caption):
@@ -1069,8 +1067,8 @@ def publish_item(state, pid):
     try:   # si esto falla, la publicación ya está hecha y no hay que repetirla
         link = item.get("link") or link_from_caption(item["caption"])
         if "digest" in item:
-            set_digest_links(item["digest"])
-            result += "\n🔗 Noticias añadidas a la bio"
+            save_news(item)
+            result += "\n🔗 Noticias añadidas a la página de la bio"
         elif link:
             add_link(*link)
             result += "\n🔗 Enlace añadido a la bio"
@@ -1685,7 +1683,8 @@ def prepare_digest(state, cfg, now, pid):
     hour, minute = map(int, cfg["publicar"].split(":"))
     auto_at = max(now.replace(hour=hour, minute=minute, second=0, microsecond=0), now + timedelta(minutes=30))
     item = {"caption": resumen.caption(news, now.date()), "date": today,
-            "digest": [[n["es"], n["link"], n["source"]] for n in news]}
+            "digest": [{"titulo": n["es"], "frase": n["phrase_es"] or "", "medio": n["source"],
+                        "idioma": n["lang"], "enlace": n["link"]} for n in news]}
     send_proposal(state, pid, item, auto_at)
     state["pending"][pid] = item
     state["digest_last"] = today
