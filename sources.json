@@ -84,24 +84,9 @@
     "keywords": ["Bélgica", "Bruselas"]
   },
   {
-    "id": "x-consulado",
-    "name": "Consulado General de España en Bruselas",
+    "id": "x-cuentas",
+    "name": "Cuentas de X",
     "type": "x",
-    "user": "CGEspBruselas",
-    "url": "https://nitter.cf/CGEspBruselas/rss"
-  },
-  {
-    "id": "x-cervantes",
-    "name": "Instituto Cervantes de Bruselas",
-    "type": "x",
-    "user": "IC_Bruselas",
-    "url": "https://nitter.cf/IC_Bruselas/rss"
-  },
-  {
-    "id": "x-embajada",
-    "name": "Embajada de España en Bélgica",
-    "type": "x",
-    "user": "EmbEspBelgica",
-    "url": "https://nitter.cf/EmbEspBelgica/rss"
+    "users": ["CGEspBruselas", "IC_Bruselas", "EmbEspBelgica"]
   }
 ]
