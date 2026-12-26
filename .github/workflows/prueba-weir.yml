@@ -31,16 +31,14 @@ jobs:
               print("uso", r.status_code, r.text[:700])
           uso()
           src = [s for s in bot.SOURCES if s["type"] == "x"][0]
-          items = bot.fetch_x(src)
-          print(len(items), "tweets")
-          for i in items: print(bot.tweet_date(i["link"].rsplit("/", 1)[-1]).strftime("%Y-%m-%d %H:%M"), i["link"], i["title"][:70].replace("\n", " "))
-          st = {}
-          bot.x_mark_read(st, items)
-          print("nuevos desde el último:", len(bot.fetch_x(src, st.get("x_since"))))
-          for u in src["users"]:
-              one = [i for i in items if f"/{u}/" in i["link"]] or bot.fetch_x({"users": [u]})
-              if one:
-                  t = one[0]["link"].rsplit("/", 1)[-1]
-                  o = bot.tweet_oembed(t); print("X confirma", u, o["author_url"], t)
-              else: print("sin tweets de", u)
+          import time
+          H = {"Authorization": "Bearer " + os.environ["WEIR_KEY"].strip()}
+          for nombre, since in [("ultimo", "2135359713961243082"), ("medio", "2130970646888718798")]:
+              for n in range(3):
+                  r = requests.post("https://api.weirapp.io/v1/x/search", timeout=30, headers=H, json={"fromUsers": src["users"], "onlyOriginal": True, "sort": "latest", "limit": 25, "sinceId": since})
+                  print(nombre, n, r.status_code, r.headers.get("retry-after"), len(r.json().get("data") or []), r.text[:250] if r.status_code != 200 else "")
+                  if r.status_code == 200: break
+                  time.sleep(min(20, int(r.headers.get("retry-after") or 10)))
+          for u, t in [("CGEspBruselas", "2120448889664798987"), ("EmbEspBelgica", "2130970646888718798"), ("IC_Bruselas", "2135359713961243082")]:
+              x = bot.fetch_oembed(t) if hasattr(bot, "fetch_oembed") else bot.tweet_oembed(t); print("X confirma", u, x["author_url"])
           uso()

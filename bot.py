@@ -1438,6 +1438,7 @@ def check_sources(state):
             print(f"[{src['id']}] no se pudo leer: {e}")
             if src["type"] == "x":
                 x_health(state, src, e)
+                state["x_last"] = 0   # los fallos no gastan créditos: se prueba otra vez en el próximo arranque
             continue
         if src["type"] == "x":
             x_health(state, src)
