@@ -38,6 +38,10 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; avisos-bot/1.0)"}
 
 STATE = pathlib.Path("state.json")
 SOURCES = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8"))
+LINKS = pathlib.Path("enlaces.json")   # enlaces de las publicaciones, los lee index.html (página de la bio)
+MAX_LINKS = 50
+BIO_RE = re.compile(r"\b(?:enlace|link)\s+en\s+(?:la\s+)?bio\b", re.I)
+URL_RE = re.compile(r"https?://[^\s<>\"]+")
 IMG_DIR = pathlib.Path("images")
 IMG_DIR.mkdir(exist_ok=True)
 TWEET_RE = re.compile(r"https?://(?:www\.|mobile\.)?(?:twitter|x)\.com/(\w+)/status/(\d+)\S*")
@@ -98,6 +102,55 @@ def load_state():
     state.setdefault("seen", {})
     state.setdefault("pending", {})
     return state
+
+
+# ---------------------------------------------------------------- enlaces de la bio
+def load_links():
+    return json.loads(LINKS.read_text(encoding="utf-8")) if LINKS.exists() else []
+
+
+def save_links(links):
+    LINKS.write_text(json.dumps(links[:MAX_LINKS], ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def add_link(title, url, source=""):
+    """Pone un enlace el primero en la página de la bio. Si la dirección ya estaba, la sustituye."""
+    title = " ".join(title.split())
+    if len(title) > 120:
+        title = title[:120].rsplit(" ", 1)[0] + "…"
+    links = [x for x in load_links() if x["url"] != url]
+    links.insert(0, {"title": title, "url": url, "source": source,
+                     "date": datetime.now().strftime("%Y-%m-%d")})
+    save_links(links)
+
+
+def link_from_caption(caption):
+    """Título, enlace y fuente de las propuestas antiguas, que solo guardaban el pie de foto."""
+    m = re.search(r"Más información: (\S+)\nFuente: (.+)", caption)
+    return (caption.split("\n")[0], m.group(1), m.group(2)) if m else None
+
+
+def clean_url(url):
+    return url.rstrip(".,;:!?)")
+
+
+def handle_bio(text):
+    """Para publicaciones hechas a mano: 'bio <enlace> <título>' añade y 'bio quitar <enlace>' borra."""
+    m = URL_RE.search(text)
+    if not m:
+        say("Escribe: bio <enlace> <título>\nPara borrarlo: bio quitar <enlace>")
+        return
+    url = clean_url(m.group(0))
+    rest = " ".join((text[:m.start()] + " " + text[m.end():]).split())[3:].strip()   # sin "bio"
+    if rest.lower() == "quitar":
+        links = load_links()
+        kept = [x for x in links if x["url"] != url]
+        save_links(kept)
+        say("🗑️ Enlace quitado de la bio" if len(kept) < len(links) else "Ese enlace no estaba en la bio")
+        return
+    domain = urlparse(url).netloc.removeprefix("www.")
+    add_link(rest or domain, url, domain)
+    say("🔗 Enlace añadido a la bio. Tarda 1-2 minutos en verse.")
 
 
 # ---------------------------------------------------------------- imágenes
@@ -166,86 +219,67 @@ def to_instagram(png, jpg, W=1080, H=1350, margin=70):
 
 ACCOUNT = "@espana.bxl"
 
-CARD_TEMPLATE = """<!doctype html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
-<style>
-* { box-sizing: border-box; margin: 0; }
-body { width: 1080px; height: 1350px; background: #F5F3EF; color: #0F2341;
-       font-family: 'Archivo', 'DejaVu Sans', sans-serif; display: flex; flex-direction: column; }
-.cond { font-family: 'Barlow Condensed', 'DejaVu Sans Condensed', sans-serif; }
-.top { flex-shrink: 0; background: #8E1B2C; height: 150px; padding: 0 80px; display: flex;
-       align-items: center; justify-content: space-between; }
-.handle { color: #FFFFFF; font-size: 52px; font-weight: 800; letter-spacing: 1px; }
-.region { color: #FFFFFF; font-size: 32px; font-weight: 700; letter-spacing: 6px; }
-.band { flex-shrink: 0; height: 8px; background: #C9A646; }
-.main { flex: 1; min-height: 0; padding: 70px 80px 40px; display: flex; flex-direction: column; }
-.tag { align-self: flex-start; background: #0F2341; color: #FFFFFF; font-size: 34px; font-weight: 700;
-       letter-spacing: 3px; text-transform: uppercase; padding: 12px 34px; border-radius: 999px; }
-.src { margin-top: 40px; font-size: 32px; font-weight: 700; color: #8E1B2C;
-       text-transform: uppercase; letter-spacing: 2px; line-height: 1.3; }
-.body { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 30px 0; }
-.title { font-size: __SIZE__px; line-height: 1.04; font-weight: 800; text-transform: uppercase;
-         display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
-.summary { margin-top: 34px; font-size: 34px; line-height: 1.4; font-weight: 500; color: #3B4658;
-           display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
-.summary:empty { display: none; }
-.info { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 30px;
-        background: #E9E5DC; border-radius: 22px; padding: 30px 36px; }
-.info .lbl { font-size: 26px; font-weight: 700; letter-spacing: 3px; color: #8E1B2C; }
-.info .dom { margin-top: 6px; font-size: 40px; font-weight: 800; color: #0F2341; }
-.info .hint { font-size: 26px; font-weight: 500; color: #5B6577; text-align: right; line-height: 1.35; }
-.bottom { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; margin-top: 30px; gap: 22px; }
-.date { align-self: flex-start; font-size: 28px; font-weight: 500; color: #5B6577; }
-.wm { white-space: nowrap; background: rgba(15, 35, 65, 0.78); color: #FFFFFF; font-size: 20px; font-weight: 700;
-      padding: 10px 22px; border-radius: 999px; }
-</style></head><body>
-<div class="top"><span class="handle cond">__ACCOUNT__</span><span class="region cond">BRUSELAS</span></div>
-<div class="band"></div>
-<div class="main">
-  <span class="tag cond">__TAG__</span>
-  <div class="src">__SRC__</div>
-  <div class="body">
-    <div class="title cond">__TITLE__</div>
-    <div class="summary">__SUMMARY__</div>
-  </div>
-  <div class="info">
-    <div><div class="lbl">MÁS INFORMACIÓN</div><div class="dom">__DOMAIN__</div></div>
-    <div class="hint">Enlace completo<br>en la descripción ↓</div>
-  </div>
-  <div class="bottom">
-    <div class="date">Aviso del __DATE__</div>
-    <span class="wm">__WATERMARK__</span>
-  </div>
+CARD_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>body { margin: 0; } .s:empty { display: none; }</style></head><body>
+<div style="width: 1080px; height: 1350px; box-sizing: border-box; background: __BG__; color: #FFFFFF; font-family: Archivo, 'DejaVu Sans', sans-serif; display: flex; flex-direction: column">
+<div class="f" style="flex: 1; min-height: 0; padding: 84px 80px 60px; display: flex; flex-direction: column; gap: 44px; overflow: hidden">
+<svg viewBox="0 0 640 176" aria-hidden="true" width="300" height="83" style="flex: none; display: block"><path fill="#E3B23C" d="M0.0 50.8C57.6 18.0 115.2 0.0 179.2 0.0C281.6 0.0 358.4 82.0 460.8 82.0C524.8 82.0 582.4 64.0 640.0 31.2V125.2C582.4 158.0 524.8 176.0 460.8 176.0C358.4 176.0 281.6 94.0 179.2 94.0C115.2 94.0 57.6 112.0 0.0 144.8Z"/></svg>
+<h1 class="t" style="margin: 0; font-size: 100px; font-weight: 800; font-stretch: 78%; letter-spacing: -0.012em; line-height: 1; text-wrap: balance; overflow-wrap: break-word">__TITLE__</h1>
+<p class="s" style="margin: 0; font-size: 38px; line-height: 1.38; font-weight: 500">__SUMMARY__</p>
+</div>
+<div style="flex: none; background: #FFFFFF; color: #0F2341; padding: 44px 80px 40px; display: flex; flex-direction: column; gap: 34px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 38px; line-height: 1.14; font-weight: 800; font-stretch: 80%">__SRC__</p>
+<p style="margin: 0; font-size: 29px; line-height: 1.35; font-weight: 500">Aviso del __DATE__<br>Enlace en la bio, __DOMAIN__</p>
+</div>
+<svg viewBox="0 0 1648 932" role="img" aria-label="bxl con tilde" width="176" height="100" style="flex: none; display: block"><path fill="#0F2341" d="M380 932Q325 932 276 911Q228 890 195 842H187L171 920H0V0H211V445H218Q238 422 265 408Q291 394 322 387Q352 380 380 380Q454 380 511 410Q567 440 599 501Q631 562 631 655Q631 749 599 811Q567 872 511 902Q454 932 380 932ZM314 781Q352 781 375 767Q398 753 408 729Q419 705 419 674V638Q419 608 408 584Q398 560 375 546Q352 531 314 531Q286 531 266 541Q246 550 234 566Q221 581 215 602Q209 623 209 646V666Q209 697 220 724Q230 750 254 765Q277 781 314 781ZM653 920L884 640L675 392H933L1031 528H1036L1134 392H1376L1164 645L1390 920H1134L1018 758H1013L897 920ZM1437 920V0H1648V920Z"/><path fill="#8E1B2C" d="M273.0 91.6C372.2 36.4 471.4 6.0 581.6 6.0C757.9 6.0 890.1 144.0 1066.4 144.0C1176.6 144.0 1275.8 113.6 1375.0 58.4V224.4C1275.8 279.6 1176.6 310.0 1066.4 310.0C890.1 310.0 757.9 172.0 581.6 172.0C471.4 172.0 372.2 202.4 273.0 257.6Z"/></svg>
+</div>
+<p style="margin: 0; font-size: 22px; line-height: 1.3; font-weight: 500; font-stretch: 88%; white-space: nowrap; color: #4A5669">Cuenta no oficial. __WATERMARK__</p>
+</div>
 </div>
 </body></html>"""
 
+# Color de fondo según el origen del aviso
+CARD_RED, CARD_NAVY = "#8E1B2C", "#0F2341"   # granate: España, marino: Bélgica
+MONTHS = ("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre").split()
+
+# Pone el titular al tamaño más grande que cabe en la tarjeta
+FIT_TITLE = """() => {
+  const box = document.querySelector('.f'), t = document.querySelector('.t');
+  let a = 40, b = 172;
+  while (b - a > 1) {
+    const m = (a + b) >> 1;
+    t.style.fontSize = m + 'px';
+    (box.scrollHeight <= box.clientHeight && t.scrollWidth <= t.clientWidth) ? a = m : b = m;
+  }
+  t.style.fontSize = a + 'px';
+}"""
+
 
 def render_card(source_name, title, out_jpg, tag="Aviso", summary="", link=""):
-    n = len(title)
-    if summary:   # con resumen, el titular algo más pequeño para que quepa todo
-        size = 66 if n <= 70 else 58 if n <= 130 else 50 if n <= 210 else 42
-    else:
-        size = 92 if n <= 70 else 78 if n <= 130 else 64 if n <= 210 else 54
     paras = [x for x in summary.split("\n\n") if x]
     short = " ".join(paras[:2])
     if len(short) > 360:
         short = short[:360].rsplit(" ", 1)[0] + "…"
     domain = urlparse(link).netloc.removeprefix("www.") or "la fuente oficial"
+    belgian = domain.endswith(".be") or "stib" in domain
+    today = datetime.now()
     page_html = (CARD_TEMPLATE
-                 .replace("__SIZE__", str(size))
-                 .replace("__ACCOUNT__", html.escape(ACCOUNT))
+                 .replace("__BG__", CARD_NAVY if belgian else CARD_RED)
                  .replace("__WATERMARK__", html.escape(WATERMARK))
-                 .replace("__TAG__", html.escape(tag))
                  .replace("__SRC__", html.escape(source_name))
                  .replace("__TITLE__", html.escape(title))
                  .replace("__SUMMARY__", html.escape(short))
                  .replace("__DOMAIN__", html.escape(domain))
-                 .replace("__DATE__", datetime.now().strftime("%d/%m/%Y")))
+                 .replace("__DATE__", f"{today.day} de {MONTHS[today.month - 1]} de {today.year}"))
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1080, "height": 1350})
         page.set_content(page_html, wait_until="networkidle")   # espera a la tipografía
         page.wait_for_timeout(500)
+        page.evaluate(FIT_TITLE)
         page.screenshot(path=str(out_jpg), type="jpeg", quality=92)
         browser.close()
 
@@ -341,6 +375,11 @@ def handle_tweet(text):
         wait_until_online(url_img)
         post_id = publish(url_img, caption)
         say(f"✅ Tweet publicado en Instagram (id {post_id})")
+        if BIO_RE.search(extra):   # tu texto dice "enlace en la bio": va el que escribas o, si no, el tweet
+            m = URL_RE.search(extra)
+            link = clean_url(m.group(0)) if m else url
+            title = " ".join(BIO_RE.sub("", URL_RE.sub("", extra)).split()).strip(" .,:;")
+            add_link(title or original or f"Tweet de @{user}", link, f"@{user} en X")
     except Exception as e:
         say(f"❌ Error con {url}:\n{e}")
 
@@ -368,6 +407,14 @@ def handle_callback(cq, state):
         except Exception as e:
             state["pending"][pid] = item   # se queda pendiente para reintentar
             result = f"❌ Error al publicar: {e}"
+        else:
+            try:   # si esto falla, la publicación ya está hecha y no hay que repetirla
+                link = item.get("link") or link_from_caption(item["caption"])
+                if link:
+                    add_link(*link)
+                    result += "\n🔗 Enlace añadido a la bio"
+            except Exception as e:
+                result += f"\n⚠️ No se pudo añadir el enlace a la bio: {e}"
     else:
         (IMG_DIR / f"{pid}.jpg").unlink(missing_ok=True)
         result = "🗑️ Descartado"
@@ -391,7 +438,11 @@ def handle_updates(state, wait=0):
         elif "message" in u:
             msg = u["message"]
             if str(msg.get("chat", {}).get("id")) == ALLOWED_CHAT:
-                handle_tweet(msg.get("text", ""))
+                text = msg.get("text", "").strip()
+                if re.match(r"bio\b", text, re.I):
+                    handle_bio(text)
+                else:
+                    handle_tweet(text)
     return len(updates)
 
 
@@ -513,8 +564,8 @@ def propose(src, item, state):
         summary = article_summary(link)
     render_card(src["name"], title, jpg, src.get("tag", "Aviso"), summary, link)
     body = f"\n\n{summary}" if summary else ""
-    caption = f"{title}{body}{original}\n\nMás información: {link}\nFuente: {src['name']}" + DISCLAIMER
-    state["pending"][pid] = {"caption": caption}
+    caption = f"{title}{body}{original}\n\nEnlace en la bio. También puedes copiarlo de aquí: {link}\nFuente: {src['name']}" + DISCLAIMER
+    state["pending"][pid] = {"caption": caption, "link": [title, link, src["name"]]}
     keyboard = {"inline_keyboard": [[
         {"text": "✅ Publicar", "callback_data": f"ok:{pid}"},
         {"text": "❌ Descartar", "callback_data": f"no:{pid}"},
