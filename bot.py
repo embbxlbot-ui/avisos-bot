@@ -739,7 +739,8 @@ SPANISH_X = re.compile(r"Esp|gob|[Ss]pain|MAEC|SEPE|DGT")
 BELGIAN_X = re.compile(r"stib|mivb|sncb|nmbs|infrabel|belg|brux|bruss|bxl|be$", re.I)
 CAPTION_MAX = 2200      # límite de Instagram
 TRANSLATE_TRIES = 6     # arranques en los que se vuelve a probar un tweet sin traducir
-X_MINUTES = 60          # cada cuánto se miran las cuentas de X
+X_MINUTES = 20          # cada cuánto se miran las cuentas de X: en cada arranque
+X_MINUTES_NIGHT = 60    # durante la pausa nocturna, cuando no se publica nada
 X_MAX_DAYS = 2          # no propone tweets más antiguos
 X_DOWN_HOURS = 24       # tiempo sin poder leerlas antes de avisar
 
@@ -989,11 +990,11 @@ def tweet_date(tid):
 
 
 def x_turn(state, src):
-    """Como mucho una consulta por hora, para no gastar el cupo gratuito. Sin clave no se consulta."""
+    """Una consulta por arranque y menos de noche, para no pasar del cupo gratuito. Sin clave no se consulta."""
     if not os.environ.get("WEIR_KEY", "").strip():
         print(f"[{src['id']}] falta la clave WEIR_KEY")
         return False
-    if time.time() - state.get("x_last", 0) < X_MINUTES * 60:
+    if time.time() - state.get("x_last", 0) < (X_MINUTES_NIGHT if is_quiet() else X_MINUTES) * 60:
         return False
     state["x_last"] = int(time.time())
     return True
