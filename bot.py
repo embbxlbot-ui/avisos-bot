@@ -210,7 +210,7 @@ def add_link(title, url, source="", origin=""):
 
 def save_news(item):
     """Guarda las noticias del resumen publicado. Las lee index.html para "Noticias del día"."""
-    NEWS.write_text(json.dumps({"fecha": item["date"], "noticias": item["digest"]},
+    NEWS.write_text(json.dumps({"date": item["date"], "news": item["digest"]},
                                ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -1683,8 +1683,8 @@ def prepare_digest(state, cfg, now, pid):
     hour, minute = map(int, cfg["publicar"].split(":"))
     auto_at = max(now.replace(hour=hour, minute=minute, second=0, microsecond=0), now + timedelta(minutes=30))
     item = {"caption": resumen.caption(news, now.date()), "date": today,
-            "digest": [{"titulo": n["es"], "frase": n["phrase_es"] or "", "medio": n["source"],
-                        "idioma": n["lang"], "enlace": n["link"]} for n in news]}
+            "digest": [{"title": n["es"], "text": n["phrase_es"] or "", "source": n["source"],
+                        "lang": n["lang"], "url": n["link"]} for n in news]}
     send_proposal(state, pid, item, auto_at)
     state["pending"][pid] = item
     state["digest_last"] = today
