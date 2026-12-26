@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["claude/**"]
-    paths: ["resumen.py", "resumen.json", ".github/workflows/muestra-resumen.yml"]
+    paths: ["traductor.py", "resumen.py", "resumen.json", ".github/workflows/muestra-resumen.yml"]
 
 permissions:
   contents: read

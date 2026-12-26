@@ -16,6 +16,8 @@ import requests
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 from playwright.sync_api import sync_playwright
 
+from traductor import deepl
+
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 CONFIG = pathlib.Path("resumen.json")
 TIMEZONE = ZoneInfo("Europe/Brussels")
@@ -105,29 +107,6 @@ def same_story(a, b):
     return bool(x and y) and len(x & y) / min(len(x), len(y)) >= 0.5
 
 
-def translate(text, lang):
-    """Al español con DeepL. Necesita la clave DEEPL_KEY; None si falta o falla."""
-    key = os.environ.get("DEEPL_KEY", "").strip()
-    if not key:
-        print("[resumen] falta la clave DEEPL_KEY")
-        return None
-    # las claves del plan gratuito y las de pago usan direcciones distintas: si una la rechaza, se prueba la otra
-    for host in sorted(("api-free.deepl.com", "api.deepl.com"), reverse=not key.endswith(":fx")):
-        try:
-            r = requests.post(f"https://{host}/v2/translate", timeout=30,
-                              headers={"Authorization": f"DeepL-Auth-Key {key}"},
-                              json={"text": [text], "source_lang": lang.upper(), "target_lang": "ES"})
-            if r.status_code == 403:
-                continue
-            r.raise_for_status()
-            return r.json()["translations"][0]["text"]
-        except Exception as e:
-            print(f"[resumen] no se pudo traducir: {type(e).__name__}")
-            return None
-    print("[resumen] DeepL no acepta la clave")
-    return None
-
-
 def choose(cfg, today):
     """Las noticias del resumen, ya traducidas, de la más útil a la menos."""
     news = []
@@ -147,11 +126,11 @@ def choose(cfg, today):
             break
         if per_source.get(item["source"], 0) >= cfg["por_medio"]:
             continue
-        item["es"] = translate(item["title"], item["lang"])
+        item["es"] = deepl(item["title"], item["lang"])
         if not item["es"] or any(same_story(item["es"], c["es"]) for c in chosen):
             continue
         item["phrase"] = item["phrase"] or page_phrase(item["link"])
-        item["phrase_es"] = translate(item["phrase"], item["lang"]) if item["phrase"] else ""
+        item["phrase_es"] = deepl(item["phrase"], item["lang"]) if item["phrase"] else ""
         per_source[item["source"]] = per_source.get(item["source"], 0) + 1
         chosen.append(item)
     return chosen

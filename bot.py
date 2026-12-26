@@ -22,6 +22,7 @@ from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
 import resumen
+import traductor
 
 # ---------------------------------------------------------------- configuración
 TG_TOKEN = os.environ["TG_TOKEN"]
@@ -668,33 +669,8 @@ def split_kept(text, src_lang):
     return parts + [(text[pos:], True)]
 
 
-def ask_deepl(text, src_lang, dest):
-    """Una consulta a DeepL con la clave DEEPL_KEY. None si falta, no admite el idioma o falla."""
-    key = os.environ.get("DEEPL_KEY", "").strip()
-    if not key:
-        return None
-    # las claves del plan gratuito y las de pago usan direcciones distintas: si una la rechaza, se prueba la otra
-    for host in sorted(("api-free.deepl.com", "api.deepl.com"), reverse=not key.endswith(":fx")):
-        try:
-            r = requests.post(f"https://{host}/v2/translate", timeout=30,
-                              headers={"Authorization": f"DeepL-Auth-Key {key}"},
-                              json={"text": [text], "source_lang": src_lang.upper(), "target_lang": dest.upper()})
-            if r.status_code == 403:
-                continue
-            r.raise_for_status()
-            return r.json()["translations"][0]["text"]
-        except Exception as e:
-            print(f"DeepL no ha traducido: {type(e).__name__}")
-            return None
-    print("DeepL no acepta la clave")
-    return None
-
-
 def ask_translator(text, src_lang, dest):
-    """Una consulta a DeepL y, si no puede, a MyMemory (gratis, sin clave). None si fallan los dos."""
-    out = ask_deepl(text, src_lang, dest)
-    if out:
-        return out
+    """Una consulta a MyMemory (gratis, sin clave). None si falla."""
     try:
         r = requests.get("https://api.mymemory.translated.net/get",
                          params={"q": text, "langpair": f"{src_lang}|{dest}"}, timeout=30).json()
@@ -732,9 +708,14 @@ def translate_chunk(text, src_lang, dest):
 
 
 def translate(text, src_lang, dest="es"):
-    """Traduce respetando los saltos de línea. Devuelve None si falla."""
+    """Traduce respetando los saltos de línea: con DeepL (traductor.py) y, si no puede, con MyMemory.
+    Devuelve None si fallan los dos."""
     lines = []
     for line in text.split("\n"):
+        done = traductor.deepl(line.strip(), src_lang, dest) if re.search(r"[^\W\d_]", line) else None
+        if done:
+            lines.append(done)
+            continue
         chunks, current = [], ""
         for sentence in re.split(r"(?<=[.!?])\s+", line.strip()):   # trozos de menos de 450 bytes
             if len((current + " " + sentence).encode()) > 450 and current:
