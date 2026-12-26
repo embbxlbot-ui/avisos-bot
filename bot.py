@@ -82,6 +82,27 @@ def say(text, **extra):
     tg("sendMessage", chat_id=ALLOWED_CHAT, text=text[:4000], **extra)
 
 
+def explain(e):
+    """Un error en palabras normales, para Telegram. El detalle técnico queda en el registro de Actions."""
+    detail = f"{type(e).__name__}: {e}"
+    for secret in (IG_TOKEN, TG_TOKEN, ALLOWED_CHAT):
+        detail = detail.replace(secret, "***")   # el registro es público
+    print(f"[error] {detail}")
+    info = e.args[0] if e.args else ""
+    if isinstance(e, requests.RequestException):
+        return "Una web no responde o ha rechazado la conexión."
+    if isinstance(info, dict):   # respuesta de Instagram
+        code = (info.get("error") or {}).get("code") if isinstance(info.get("error"), dict) else None
+        if code == 190:
+            return "Instagram ya no acepta la clave de acceso (IG_TOKEN). Hay que renovarla."
+        if code in (4, 9, 17, 32, 613):
+            return "Instagram no admite más publicaciones por ahora."
+        return "Instagram la ha rechazado."
+    if type(e) is RuntimeError:   # los escribe este archivo, ya en español
+        return str(info)
+    return "Ha fallado un paso del propio bot. Hay que revisar el código."
+
+
 def git_push(message):
     subprocess.run(["git", "add", "-A"], check=True)
     if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0:
@@ -319,7 +340,8 @@ CARD_RED, CARD_NAVY = "#8E1B2C", "#0F2341"   # granate: España, marino: Bélgic
 MONTHS = ("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre").split()
 
 # Pone el titular al tamaño más grande que cabe en la tarjeta, entre los dos límites
-FIT_TITLE = """([a, b] = [40, 172]) => {
+FIT_TITLE = """(range) => {
+  let [a, b] = range || [40, 172];   // sin argumento, Playwright manda null
   const box = document.querySelector('.f'), t = document.querySelector('.t');
   t.style.overflowWrap = 'normal';   // al medir, para que no parta una palabra por agrandar la letra
   while (b - a > 1) {
@@ -418,7 +440,7 @@ def publish_container(cid):
             break
         time.sleep(5)
     else:
-        raise RuntimeError(f"Instagram no ha terminado de preparar la imagen: {st}")
+        raise RuntimeError("Instagram no ha terminado de preparar la imagen.")
     try:
         r = requests.post(f"{IG_API}/{IG_USER}/media_publish",
                           data={"creation_id": cid, "access_token": IG_TOKEN}, timeout=60).json()
@@ -520,7 +542,7 @@ def post_image(post):
     first = ((post.get("children") or {}).get("data") or [post])[0]
     url = first.get("thumbnail_url") if first.get("media_type") == "VIDEO" else first.get("media_url")
     if not url:
-        raise RuntimeError("Instagram no da la imagen de la publicación")
+        raise RuntimeError("Instagram no da la imagen de la publicación.")
     r = requests.get(url, timeout=60)
     r.raise_for_status()
     return r.content
@@ -582,13 +604,12 @@ def share_stories(state):
             done(pid, story_id)   # también el de la story, por si Instagram la devolviera en el feed
             ok, text = True, "✅ Compartido también en las stories"
         except Exception as e:
-            print(f"[stories] error con {pid}: {type(e).__name__}")
             if job["tries"] < STORY_TRIES:
+                explain(e)   # deja el detalle en el registro
                 return False   # se reintenta en la siguiente vuelta
             done(pid)
-            reason = str(e).replace(IG_TOKEN, "***")
             ok = False
-            text = f"⚠️ La publicación está en el feed, pero la story ha fallado. Súbela a mano si la quieres.\n{reason}"
+            text = f"⚠️ La publicación está en el feed, pero la story ha fallado. Súbela a mano si la quieres.\n{explain(e)}"
         try:
             save_and_push(state, "stories al día")
             say(text)
@@ -964,7 +985,7 @@ def handle_tweet(text, state, tries=0):
             return
         say(f"No he podido traducir el tweet y lo dejo: https://x.com/i/status/{tid}")
     except Exception as e:
-        say(f"❌ No he podido preparar el tweet {tid}:\n{e}")
+        say(f"❌ No he podido preparar el tweet {tid}.\n{explain(e)}")
     state.get("tweets_waiting", {}).pop(tid, None)
 
 
@@ -1079,7 +1100,7 @@ def publish_item(state, pid):
             add_link(*link)
             result += "\n🔗 Enlace añadido a la bio"
     except Exception as e:
-        result += f"\n⚠️ No se pudo añadir el enlace a la bio: {e}"
+        result += f"\n⚠️ No se pudo añadir el enlace a la bio. {explain(e)}"
     return result
 
 
@@ -1101,7 +1122,7 @@ def handle_callback(cq, state):
         try:
             result = publish_item(state, pid)
         except Exception as e:   # se queda pendiente para reintentar
-            result = f"❌ Error al publicar: {e}"
+            result = f"❌ No se pudo publicar. {explain(e)}"
     else:
         del state["pending"][pid]
         (IMG_DIR / f"{pid}.jpg").unlink(missing_ok=True)
@@ -1552,9 +1573,9 @@ def auto_publish(state, live, limit):
         except Exception as e:
             item["fails"] = item.get("fails", 0) + 1
             if item["fails"] >= AUTO_TRIES:
-                result = f"❌ No se pudo publicar tras {AUTO_TRIES} intentos. Pulsa Publicar para probar otra vez.\n{e}"
+                result = f"❌ No se pudo publicar tras {AUTO_TRIES} intentos. Pulsa Publicar para probar otra vez.\n{explain(e)}"
             else:
-                result = f"❌ No se pudo publicar. Se volverá a intentar en el próximo arranque.\n{e}"
+                result = f"❌ No se pudo publicar. Se volverá a intentar en el próximo arranque.\n{explain(e)}"
             save_and_push(state, "publicación fallida")
             say(result, reply_to_message_id=item["message_id"])
             FAILED_NOW.add(pid)
@@ -1615,9 +1636,9 @@ def publish_queue(state):
         if item["fails"] >= AUTO_TRIES:
             state["queue_done"].append(pid)
             del state["pending"][pid]
-            result += f"Se deja fuera tras {AUTO_TRIES} intentos y se pasa a la siguiente.\n{e}"
+            result += f"Se deja fuera tras {AUTO_TRIES} intentos y se pasa a la siguiente.\n{explain(e)}"
         else:
-            result += f"Se volverá a intentar en el próximo arranque.\n{e}"
+            result += f"Se volverá a intentar en el próximo arranque.\n{explain(e)}"
     else:
         now = datetime.now(timezone.utc)
         state["queue_done"].append(pid)
@@ -1670,7 +1691,7 @@ def digest(state):
     except Exception as e:
         FAILED_NOW.add(pid)
         item["fails"] = item.get("fails", 0) + 1
-        result = f"❌ No se pudo publicar el resumen.\n{e}"
+        result = f"❌ No se pudo publicar el resumen.\n{explain(e)}"
     save_and_push(state, "resumen de noticias")
     say(result, reply_to_message_id=item["message_id"])
 
