@@ -31,3 +31,13 @@ jobs:
             exit 1
           fi
           gh workflow run bot.yml --ref main
+      - name: Los domingos, lanzar las estadísticas
+        continue-on-error: true      # un fallo aquí no afecta al bot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          hora=$(TZ=Europe/Brussels date +%H)
+          if [ "$(TZ=Europe/Brussels date +%u)" = "7" ] && [ "$hora" -ge 9 ] && [ "$hora" -lt 21 ]; then
+            gh workflow run estadisticas.yml --ref main -f semanal=true
+          fi

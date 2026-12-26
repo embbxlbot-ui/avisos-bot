@@ -1,0 +1,67 @@
+name: Estadísticas semanales
+
+# Cada domingo manda por Telegram las estadísticas de Instagram. En el registro no sale ninguna cifra.
+run-name: ${{ (github.event_name == 'schedule' || inputs.semanal) && 'Resumen del domingo' || github.event_name == 'push' && 'Comprobación' || 'Resumen a mano' }}
+
+on:
+  schedule:
+    - cron: "11,41 8-19 * * 0"   # de reserva: también lo lanza reloj.yml. El primero lo manda y el resto no hace nada
+  workflow_dispatch:              # a mano, lo manda en el momento
+    inputs:
+      semanal:
+        description: "Lo usa reloj.yml: solo se manda si hoy no se ha mandado ya"
+        type: boolean
+        default: false
+  push:                           # en ramas de prueba solo comprueba qué datos da Instagram
+    branches: ["claude/**"]
+    paths: ["estadisticas.py", ".github/workflows/estadisticas.yml"]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: estadisticas-${{ github.event_name == 'push' && 'prueba' || 'resumen' }}
+  cancel-in-progress: false
+
+jobs:
+  estadisticas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Ver si ya se ha mandado hoy
+        id: hoy
+        if: github.event_name == 'schedule' || inputs.semanal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          hechos=$(gh api "repos/$GH_REPO/actions/workflows/estadisticas.yml/runs?status=completed&per_page=100&created=>=$(date -u +%F)" \
+            --jq '[.workflow_runs[] | select(.display_title == "Resumen del domingo") | select(.conclusion == "success" or .conclusion == "failure")] | length')
+          echo "hechos=$hechos" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.hoy.outputs.hechos == '' || steps.hoy.outputs.hechos == '0'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: steps.hoy.outputs.hechos == '' || steps.hoy.outputs.hechos == '0'
+        with:
+          python-version: "3.12"
+      - name: Comprobar
+        if: github.event_name == 'push'
+        run: pip install -q requests && python estadisticas.py --comprobar
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      - name: Mandar el resumen
+        if: github.event_name != 'push' && (steps.hoy.outputs.hechos == '' || steps.hoy.outputs.hechos == '0')
+        run: pip install -q requests && python estadisticas.py
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          SEMANAL: ${{ github.event_name == 'schedule' || inputs.semanal }}
+          IG_SEGUIDORES: ${{ secrets.IG_SEGUIDORES }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          GH_TOKEN: ${{ secrets.CLAVE_SECRETOS }}   # clave de GitHub que solo cambia secretos de este repositorio
+          GH_REPO: ${{ github.repository }}
