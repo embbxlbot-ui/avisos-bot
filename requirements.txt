@@ -1,5 +1,4 @@
 requests
 playwright
-pillow
 feedparser
 beautifulsoup4
