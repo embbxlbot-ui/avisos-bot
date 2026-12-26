@@ -91,21 +91,21 @@ footer{font-size:15px;max-width:62ch}
 @media(hover:hover){.grid a:hover,.aviso:hover{background:var(--h)}.grid a:hover::after,.aviso:hover h3 a::before{transform:translate(3px,-3px)}.panel .ig:hover{background:#1D3A66}.invita .ig:hover{background:#F0C65C}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-@media(min-width:620px){.grid,.avisos{grid-template-columns:1fr 1fr}main{padding-left:28px;padding-right:28px}.panel{padding-left:28px;padding-right:28px}.grid li:last-child:nth-child(odd){grid-column:1/-1}}
+@media(min-width:620px){.grid,.avisos{grid-template-columns:1fr 1fr}.aviso:only-child{grid-column:1/-1}main{padding-left:28px;padding-right:28px}.panel{padding-left:28px;padding-right:28px}.grid li:last-child:nth-child(odd){grid-column:1/-1}}
 @media(min-width:960px){
-  body{display:grid;grid-template-columns:minmax(380px,40%) 1fr}
+  body{display:grid;grid-template-columns:clamp(348px,26.5vw,480px) 1fr}
   .ola,.fijo{display:none}
-  .panel{position:sticky;top:0;height:100vh;padding:clamp(24px,4vh,44px) clamp(28px,3vw,52px);display:flex;flex-direction:column;align-items:flex-start;overflow-y:auto}
+  .panel{position:sticky;top:0;height:100vh;padding:clamp(24px,4vh,44px) clamp(28px,2.5vw,48px);display:flex;flex-direction:column;align-items:flex-start;overflow-y:auto}
   .logo svg{width:112px}
-  .panel .til{display:block;width:100%;height:clamp(70px,17vh,170px);margin-top:auto;flex:none}
-  .panel h1{font-size:clamp(44px,min(5.1vw,10vh),92px);line-height:.98;margin-top:clamp(14px,3vh,34px)}
-  :lang(eu) .panel h1{font-size:clamp(38px,min(4vw,10vh),76px)}
+  .panel .til{display:block;width:100%;height:clamp(64px,12vh,120px);margin-top:auto;flex:none}
+  .panel h1{font-size:clamp(44px,min(4.1vw,10vh),74px);line-height:.98;margin-top:clamp(14px,3vh,34px)}
+  :lang(eu) .panel h1{font-size:clamp(36px,min(2.9vw,10vh),52px)}
   .panel .no{font-size:18px;margin-top:12px}
   .panel .ig{display:inline-flex;margin-top:clamp(14px,3vh,28px)}
-  .langs{order:1;gap:2px;margin:auto 0 0 -7px;padding-top:18px}
-  .langs button{flex:0 0 52px;height:44px}
-  .langs svg{width:38px;max-width:none}
-  main{padding:clamp(24px,4vh,44px) clamp(28px,4vw,72px) 48px;max-width:1000px}
+  .langs{order:1;gap:2px;margin:auto -7px 0;align-self:stretch;justify-content:flex-start;padding-top:18px}
+  .langs button{flex:0 1 52px;height:44px}
+  .langs svg{width:36px}
+  main{padding:clamp(24px,4vh,44px) clamp(28px,4vw,72px) 48px;max-width:1240px}
   h2{font-size:32px}.aviso{min-height:190px}.aviso h3{font-size:28px}
   .grid a{min-height:84px}
   .sos,.invita{padding:26px 28px}
