@@ -56,7 +56,8 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; avisos-bot/1.0)"}
 STATE = pathlib.Path("state.json")
 SOURCES = json.loads(pathlib.Path("sources.json").read_text(encoding="utf-8"))
 LINKS = pathlib.Path("enlaces.json")   # enlaces de las publicaciones, los lee index.html (página de la bio)
-NEWS = pathlib.Path("noticias.json")    # noticias del último resumen publicado, las lee index.html
+NEWS = pathlib.Path("noticias.json")    # noticias de los resúmenes publicados, las lee index.html
+NEWS_DAYS = 30
 QUEUE = pathlib.Path("cola.json")      # publicaciones preparadas que salen de una en una. El bot solo lo lee
 MAX_LINKS = 50
 BIO_RE = re.compile(r"\b(?:enlace|link)\s+en\s+(?:la\s+)?bio\b", re.I)
@@ -211,9 +212,12 @@ def add_link(title, url, source="", origin=""):
 
 
 def save_news(item):
-    """Guarda las noticias del resumen publicado. Las lee index.html para "Noticias del día"."""
-    NEWS.write_text(json.dumps({"date": item["date"], "news": item["digest"]},
-                               ensure_ascii=False, indent=1), encoding="utf-8")
+    """Guarda las noticias del resumen publicado, el día más reciente primero. Las lee index.html."""
+    days = json.loads(NEWS.read_text(encoding="utf-8")) if NEWS.exists() else []
+    if isinstance(days, dict):   # formato antiguo: un solo día
+        days = [days]
+    days = [{"date": item["date"], "news": item["digest"]}] + [d for d in days if d["date"] != item["date"]]
+    NEWS.write_text(json.dumps(days[:NEWS_DAYS], ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def link_from_caption(caption):
