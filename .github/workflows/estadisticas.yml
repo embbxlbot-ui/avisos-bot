@@ -1,10 +1,17 @@
 name: Estadísticas semanales
 
 # Cada domingo manda por Telegram las estadísticas de Instagram. En el registro no sale ninguna cifra.
+run-name: ${{ (github.event_name == 'schedule' || inputs.semanal) && 'Resumen del domingo' || github.event_name == 'push' && 'Comprobación' || 'Resumen a mano' }}
+
 on:
   schedule:
-    - cron: "11,41 8-19 * * 0"   # GitHub se salta la mayoría: el primero que arranca lo manda y el resto no hace nada
-  workflow_dispatch:              # lo manda en el momento
+    - cron: "11,41 8-19 * * 0"   # de reserva: también lo lanza reloj.yml. El primero lo manda y el resto no hace nada
+  workflow_dispatch:              # a mano, lo manda en el momento
+    inputs:
+      semanal:
+        description: "Lo usa reloj.yml: solo se manda si hoy no se ha mandado ya"
+        type: boolean
+        default: false
   push:                           # en ramas de prueba solo comprueba qué datos da Instagram
     branches: ["claude/**"]
     paths: ["estadisticas.py", ".github/workflows/estadisticas.yml"]
@@ -14,7 +21,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: estadisticas-${{ github.event_name }}
+  group: estadisticas-${{ github.event_name == 'push' && 'prueba' || 'resumen' }}
   cancel-in-progress: false
 
 jobs:
@@ -24,13 +31,13 @@ jobs:
     steps:
       - name: Ver si ya se ha mandado hoy
         id: hoy
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.semanal
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          hechos=$(gh api "repos/$GH_REPO/actions/workflows/estadisticas.yml/runs?event=schedule&status=completed&created=>=$(date -u +%F)" \
-            --jq '[.workflow_runs[] | select(.conclusion == "success" or .conclusion == "failure")] | length')
+          hechos=$(gh api "repos/$GH_REPO/actions/workflows/estadisticas.yml/runs?status=completed&per_page=100&created=>=$(date -u +%F)" \
+            --jq '[.workflow_runs[] | select(.display_title == "Resumen del domingo") | select(.conclusion == "success" or .conclusion == "failure")] | length')
           echo "hechos=$hechos" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.hoy.outputs.hechos == '' || steps.hoy.outputs.hechos == '0'
@@ -52,6 +59,7 @@ jobs:
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          SEMANAL: ${{ github.event_name == 'schedule' || inputs.semanal }}
           IG_SEGUIDORES: ${{ secrets.IG_SEGUIDORES }}
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}

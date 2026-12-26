@@ -255,7 +255,7 @@ def main():
         sys.exit(f"Error: {e}")
     print("Resumen enviado.")
     # una prueba a mano no cambia la cifra con la que se compara el domingo
-    if seguidores is not None and (os.environ.get("GITHUB_EVENT_NAME") == "schedule" or not guardado):
+    if seguidores is not None and (os.environ.get("SEMANAL") == "true" or not guardado):
         guardar(seguidores, ahora)
 
 
