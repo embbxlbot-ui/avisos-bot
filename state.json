@@ -607,58 +607,14 @@
    "https://x.com/IC_Bruselas/status/2115065988290949581"
   ]
  },
- "pending": {
-  "resumen-2026-12-26": {
-   "caption": "Noticias de hoy en Bruselas y Bélgica, 26 de diciembre\n\nLos trenes vuelven a circular con normalidad tras un accidente mortal en un paso a nivel en Destelbergen\nDesde esta mañana vuelven a circular trenes entre Gent-Dampoort y Lokeren.\nVRT NWS: https://vrtnws.be/p.6KpmKbAOP\n\nLas universidades belgas podrían aplazar los exámenes debido a una interrupción en el servicio de la plataforma de aprendizaje\nEl colapso del sistema Blackboard ha impedido a los estudiantes seguir con sus estudios en varias instituciones, pero aún no se ha tomado una decisión definitiva sobre posibles cambios en los horarios.\nThe Brussels Times: https://www.brusselstimes.com/belgium/2464395/belgian-universities-might-postpone-exams-amid-learning-site-outage/\n\nLa nueva conexión ferroviaria Ámsterdam-París recibe ya, tras solo dos semanas, numerosas críticas: «No cumplen lo que prometen»\nLa nueva conexión ferroviaria entre Ámsterdam y París, pasando por Amberes y Gante, lleva menos de dos semanas en funcionamiento, pero ya está recibiendo muchas críticas.\nVRT NWS: https://vrtnws.be/p.RaJZV9Wo6\n\nLos bancos belgas desactivan sus aplicaciones durante la noche ante el aumento de las amenazas cibernéticas\nLos bancos calificaron la interrupción como una medida de precaución y afirmaron que no se había producido ningún acceso no autorizado a los datos ni a los fondos de los clientes.\nThe Brussels Times: https://www.brusselstimes.com/belgium/2464271/belgian-banks-disable-apps-overnight-as-cyber-threat-rises/\n\nCerca de 30 000 puestos de trabajo eliminados: las quiebras en Bélgica alcanzarán un nivel récord en 2026\nRTBF: https://www.rtbf.be/article/pres-de-30-000-emplois-supprimes-les-faillites-belges-atteindront-un-niveau-record-en-2026-11834846\n\nEnlace en la bio a cada noticia.\nTitulares y frases traducidos automáticamente. El texto que vale es el del medio.\n\nCuenta no oficial.",
-   "date": "2026-12-26",
-   "digest": [
-    {
-     "title": "Los trenes vuelven a circular con normalidad tras un accidente mortal en un paso a nivel en Destelbergen",
-     "text": "Desde esta mañana vuelven a circular trenes entre Gent-Dampoort y Lokeren.",
-     "source": "VRT NWS",
-     "lang": "nl",
-     "url": "https://vrtnws.be/p.6KpmKbAOP"
-    },
-    {
-     "title": "Las universidades belgas podrían aplazar los exámenes debido a una interrupción en el servicio de la plataforma de aprendizaje",
-     "text": "El colapso del sistema Blackboard ha impedido a los estudiantes seguir con sus estudios en varias instituciones, pero aún no se ha tomado una decisión definitiva sobre posibles cambios en los horarios.",
-     "source": "The Brussels Times",
-     "lang": "en",
-     "url": "https://www.brusselstimes.com/belgium/2464395/belgian-universities-might-postpone-exams-amid-learning-site-outage/"
-    },
-    {
-     "title": "La nueva conexión ferroviaria Ámsterdam-París recibe ya, tras solo dos semanas, numerosas críticas: «No cumplen lo que prometen»",
-     "text": "La nueva conexión ferroviaria entre Ámsterdam y París, pasando por Amberes y Gante, lleva menos de dos semanas en funcionamiento, pero ya está recibiendo muchas críticas.",
-     "source": "VRT NWS",
-     "lang": "nl",
-     "url": "https://vrtnws.be/p.RaJZV9Wo6"
-    },
-    {
-     "title": "Los bancos belgas desactivan sus aplicaciones durante la noche ante el aumento de las amenazas cibernéticas",
-     "text": "Los bancos calificaron la interrupción como una medida de precaución y afirmaron que no se había producido ningún acceso no autorizado a los datos ni a los fondos de los clientes.",
-     "source": "The Brussels Times",
-     "lang": "en",
-     "url": "https://www.brusselstimes.com/belgium/2464271/belgian-banks-disable-apps-overnight-as-cyber-threat-rises/"
-    },
-    {
-     "title": "Cerca de 30 000 puestos de trabajo eliminados: las quiebras en Bélgica alcanzarán un nivel récord en 2026",
-     "text": "",
-     "source": "RTBF",
-     "lang": "fr",
-     "url": "https://www.rtbf.be/article/pres-de-30-000-emplois-supprimes-les-faillites-belges-atteindront-un-niveau-record-en-2026-11834846"
-    }
-   ],
-   "message_id": 370,
-   "auto_at": "2026-12-26T21:00:00+01:00",
-   "creation_id": "18143203879756209"
-  }
- },
+ "pending": {},
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
  "titles": {},
  "published": [
-  "cola-vivencia-2027"
+  "cola-vivencia-2027",
+  "resumen-2026-12-26"
  ],
  "queue_done": [
   "cola-vivencia-2027"
