@@ -92,6 +92,9 @@ def score(item, cfg):
     title, text = item["title"].lower(), f"{item['title']} {item['phrase']}".lower()
     if any(has(w, text) for w in cfg["fuera"]):
         return 0
+    useful = cfg["temas"]["4"] + cfg["temas"]["2"]   # transporte, huelgas, avisos y Bruselas
+    if any(has(w, text) for w in cfg["sucesos"]) and not item["local"] and not any(has(w, text) for w in useful):
+        return 0   # un suceso de otra ciudad no interesa en Bruselas
     points = 0
     for weight, words in cfg["temas"].items():
         if any(has(w, title) for w in words):
@@ -104,7 +107,9 @@ def score(item, cfg):
 def same_story(a, b):
     """True si dos titulares en español cuentan lo mismo."""
     x, y = ({w for w in re.findall(r"\w+", t.lower()) if len(w) > 3} for t in (a, b))
-    return bool(x and y) and len(x & y) / min(len(x), len(y)) >= 0.5
+    common = len(x & y)
+    share = common / min(len(x), len(y)) if x and y else 0
+    return share >= 0.5 or common >= 3 and share >= 0.4
 
 
 def choose(cfg, today):
