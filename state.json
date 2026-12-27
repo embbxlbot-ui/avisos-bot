@@ -1,5 +1,5 @@
 {
- "offset": 852889594,
+ "offset": 852889595,
  "seen": {
   "consulado-inicio": [
    "https://sede.maec.gob.es",
@@ -649,7 +649,8 @@
     }
    ],
    "message_id": 374,
-   "auto_at": "2026-12-27T21:00:00+01:00"
+   "auto_at": "2026-12-27T21:00:00+01:00",
+   "creation_id": "18143387026756209"
   }
  },
  "last": {
