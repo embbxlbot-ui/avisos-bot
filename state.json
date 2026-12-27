@@ -640,11 +640,8 @@
  ],
  "queue_last": "2026-12-26T17:26:01+00:00",
  "story_jobs": {},
- "x_last": 0,
- "x_error": {
-  "since": 1798319034,
-  "told": false
- },
+ "x_last": 1798389420,
+ "x_error": null,
  "x_since": "2135359713961243082",
  "digest_last": "2026-12-26"
 }
