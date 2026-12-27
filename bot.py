@@ -478,10 +478,11 @@ STORY_TRIES = 3        # intentos de cada story antes de avisar
 STORY_NOTICE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>body, p, h1 { margin: 0; } .a { position: absolute; left: 80px; right: 80px; }
-.t, .b { font-weight: 800; font-stretch: 78%; letter-spacing: -0.012em; line-height: 1; }</style></head><body>
+.t, .b { font-weight: 800; font-stretch: 78%; letter-spacing: -0.012em; line-height: 1; }
+.t p { font-size: .4em; line-height: 1.08; font-weight: 700; margin-top: .55em; }</style></head><body>
 <div style="position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #FFFFFF; color: #0F2341; font-family: Archivo, 'DejaVu Sans', sans-serif">
 <svg viewBox="0 0 640 176" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; top: 130px; width: 1080px; height: 410px"><path fill="__COLOR__" d="M0.0 50.8C57.6 18.0 115.2 0.0 179.2 0.0C281.6 0.0 358.4 82.0 460.8 82.0C524.8 82.0 582.4 64.0 640.0 31.2V125.2C582.4 158.0 524.8 176.0 460.8 176.0C358.4 176.0 281.6 94.0 179.2 94.0C115.2 94.0 57.6 112.0 0.0 144.8Z"/></svg>
-<div class="a f" style="top: 610px; height: 545px; overflow: hidden"><h1 class="t" style="text-wrap: balance">__TITLE__</h1></div>
+<div class="a f" style="top: 610px; height: 545px; overflow: hidden"><div class="t" style="text-wrap: balance">__TITLE__</div></div>
 <div class="a" style="bottom: 340px; display: flex; flex-direction: column; gap: 34px">
 <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
 <div><p style="font-size: 38px; font-weight: 800; font-stretch: 80%; line-height: 1.14">__SRC__</p>
@@ -494,32 +495,54 @@ STORY_NOTICE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 </div>
 </body></html>"""
 
-# Para tweets y publicaciones hechas a mano, que solo tienen la imagen
+# Para lo que se sube a mano, que solo tiene la imagen
 STORY_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>body, p { margin: 0; }</style></head><body>
 <div style="position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #FFFFFF; font-family: Archivo, 'DejaVu Sans', sans-serif">
-<svg viewBox="0 0 640 176" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; top: 70px; width: 1080px; height: 350px"><path fill="#E3B23C" d="M0.0 50.8C57.6 18.0 115.2 0.0 179.2 0.0C281.6 0.0 358.4 82.0 460.8 82.0C524.8 82.0 582.4 64.0 640.0 31.2V125.2C582.4 158.0 524.8 176.0 460.8 176.0C358.4 176.0 281.6 94.0 179.2 94.0C115.2 94.0 57.6 112.0 0.0 144.8Z"/></svg>
+<svg viewBox="0 0 640 176" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; top: 70px; width: 1080px; height: 350px"><path fill="#8E1B2C" d="M0.0 50.8C57.6 18.0 115.2 0.0 179.2 0.0C281.6 0.0 358.4 82.0 460.8 82.0C524.8 82.0 582.4 64.0 640.0 31.2V125.2C582.4 158.0 524.8 176.0 460.8 176.0C358.4 176.0 281.6 94.0 179.2 94.0C115.2 94.0 57.6 112.0 0.0 144.8Z"/></svg>
 <div style="position: absolute; left: 80px; right: 80px; top: 460px; bottom: 340px; display: flex; flex-direction: column; align-items: center; justify-content: space-between">
 <img src="__IMG__" alt="" style="display: block; max-width: 920px; max-height: 950px">
-<p style="align-self: stretch; box-sizing: border-box; background: #0F2341; color: #FFFFFF; text-align: center; font-size: 76px; font-weight: 800; font-stretch: 78%; letter-spacing: -0.012em; line-height: 1; padding: 26px 34px 30px">__TEXT__</p>
+<p style="align-self: stretch; box-sizing: border-box; background: #8E1B2C; color: #FFFFFF; text-align: center; font-size: 76px; font-weight: 800; font-stretch: 78%; letter-spacing: -0.012em; line-height: 1; padding: 26px 34px 30px">__TEXT__</p>
 </div>
 </div>
 </body></html>"""
 
 
-def render_story(post, out_jpg):
-    """Story vertical (9:16) de una publicación del feed."""
-    caption = post.get("caption") or ""
+def story_text(caption):
+    """Texto, fuente, detalle y color de la story, sacados del pie de foto. None si no lo ha escrito el bot."""
     notice = link_from_caption(caption)
     if notice:
         title, link, source = notice
         domain, color = origin(link)
-        page_html = (STORY_NOTICE
-                     .replace("__COLOR__", color)
-                     .replace("__DOMAIN__", html.escape(domain))
-                     .replace("__SRC__", html.escape(source))
-                     .replace("__TITLE__", html.escape(title)))
+        return html.escape(title), source, domain, color
+    tweet = re.search(r"Enlace en la bio\. Tweet original: https://x\.com/(\w+)/status/\d+\nFuente: @", caption)
+    if tweet:
+        user, body = tweet.group(1), caption[:tweet.start()].strip()
+        translated = re.search(r"(?:^|\n\n)Traducción automática:\n(.*?)(?=\n\nTexto original:\n|$)", body, re.S)
+        text = " ".join(URL_RE.sub("", translated.group(1) if translated else body).split())
+        if not re.search(r"\w", text):   # solo lleva foto
+            return None
+        belgian = not SPANISH_X.search(user) and (BELGIAN_X.search(user) or translated)
+        return (html.escape(cut_text(text, 280)), f"@{user} en X",
+                "Traducción automática del tweet" if translated else "Tweet", CARD_NAVY if belgian else CARD_RED)
+    if caption.startswith("Noticias de hoy en Bruselas y Bélgica, "):
+        blocks = [x.split("\n") for x in caption.split("\n\n")]
+        news = [x[0] for x in blocks if len(x) > 1 and re.search(r": https?://\S+$", x[-1])]
+        day = blocks[0][0].split(", ", 1)[1]
+        return ("Noticias de hoy" + "".join(f"<p>{html.escape(n)}</p>" for n in news),
+                f"Bruselas y Bélgica, {day}", "Titulares traducidos automáticamente", CARD_RED)
+    return None
+
+
+def render_story(post, out_jpg):
+    """Story vertical (9:16) de una publicación del feed."""
+    caption = post.get("caption") or ""
+    text = story_text(caption)
+    if text:
+        fields = dict(zip(("TITLE", "SRC", "DOMAIN", "COLOR"), (text[0], *map(html.escape, text[1:]))))
+        # de una sola pasada: así un tweet que contenga "__SRC__" no altera la plantilla
+        page_html = re.sub(r"__([A-Z]+)__", lambda m: fields[m.group(1)], STORY_NOTICE)
     else:
         page_html = (STORY_TEMPLATE
                      .replace("__TEXT__", "Enlace en la bio" if BIO_RE.search(caption) else "Nueva publicación")
@@ -529,7 +552,7 @@ def render_story(post, out_jpg):
         page = browser.new_page(viewport={"width": 1080, "height": 1920})
         page.set_content(page_html, wait_until="networkidle")   # espera a la tipografía
         page.wait_for_timeout(500)
-        if notice:
+        if text:
             page.evaluate(FIT_TITLE)
         page.screenshot(path=str(out_jpg), type="jpeg", quality=92)
         browser.close()
