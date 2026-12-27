@@ -500,7 +500,7 @@ STORY_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <style>body { margin: 0; }</style></head><body>
 <div style="width: 1080px; height: 1920px; box-sizing: border-box; padding: 250px 80px 340px; background: #E3B23C; color: #0F2341; font-family: Archivo, 'DejaVu Sans', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: space-between">
 <img src="__IMG__" alt="" style="display: block; max-width: 920px; max-height: 1150px">
-<p style="margin: 0; align-self: flex-start; font-size: 112px; font-weight: 800; font-stretch: 78%; letter-spacing: -0.012em; line-height: 1">__TEXT__</p>
+<p style="margin: 0; text-align: center; font-size: 112px; font-weight: 800; font-stretch: 78%; letter-spacing: -0.012em; line-height: 1">__TEXT__</p>
 </div>
 </body></html>"""
 
@@ -533,17 +533,19 @@ def render_story(post, out_jpg):
 
 
 def recent_posts():
-    r = ig_get(f"{IG_USER}/media", "id,caption,timestamp,media_type,media_url,thumbnail_url,"
-                                   "children{media_type,media_url,thumbnail_url}")
+    r = ig_get(f"{IG_USER}/media", "id,caption,timestamp,media_type,media_url,children{media_type,media_url}")
     if "data" not in r:
         raise RuntimeError(r)
     return r["data"]
 
 
+def first_media(post):
+    """La publicación o, si es un carrusel, su primera imagen o vídeo."""
+    return ((post.get("children") or {}).get("data") or [post])[0]
+
+
 def post_image(post):
-    """Imagen de una publicación: la primera si es un carrusel, la portada si es un vídeo."""
-    first = ((post.get("children") or {}).get("data") or [post])[0]
-    url = first.get("thumbnail_url") if first.get("media_type") == "VIDEO" else first.get("media_url")
+    url = first_media(post).get("media_url")
     if not url:
         raise RuntimeError("Instagram no da la imagen de la publicación.")
     r = requests.get(url, timeout=60)
@@ -573,7 +575,8 @@ def make_story(state, post, job):
 
 
 def share_stories(state):
-    """Lleva a stories lo que haya nuevo en el feed, lo publique el bot o se suba desde el móvil.
+    """Lleva a stories las imágenes nuevas del feed, las publique el bot o se suban desde el móvil.
+    Los vídeos no: la API no deja compartir la publicación en sí, y una captura no sirve.
     Hace una story por llamada y devuelve True si ha salido. Nunca lanza errores: un fallo aquí
     no afecta a la publicación del feed."""
     try:
@@ -595,7 +598,7 @@ def share_stories(state):
         pid = post["id"]
         if pid in state["stories"]:
             continue
-        if datetime.strptime(post["timestamp"], "%Y-%m-%dT%H:%M:%S%z") < oldest:
+        if datetime.strptime(post["timestamp"], "%Y-%m-%dT%H:%M:%S%z") < oldest or first_media(post).get("media_type") == "VIDEO":
             done(pid)
             continue
         if quota_full():   # las stories también cuentan para el límite diario
