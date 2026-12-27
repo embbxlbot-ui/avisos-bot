@@ -65,7 +65,7 @@ BIO_RE = re.compile(r"\b(?:enlace|link)\s+en\s+(?:la\s+)?bio\b", re.I)
 URL_RE = re.compile(r"https?://[^\s<>\"]+")
 IMG_DIR = pathlib.Path("images")
 IMG_DIR.mkdir(exist_ok=True)
-TWEET_RE = re.compile(r"https?://(?:www\.|mobile\.)?(?:twitter|x)\.com/(?:i/web|\w+)/status/(\d+)\S*")
+TWEET_RE = re.compile(r"(?<![\w.])(?:https?://)?(?:www\.|mobile\.)?(?:twitter|x)\.com/(?:i/web|\w+)/status/(\d+)\S*")
 
 
 # ---------------------------------------------------------------- utilidades
@@ -1177,6 +1177,15 @@ def handle_callback(cq, state):
     say(result, reply_to_message_id=msg.get("message_id"))
 
 
+HELP = """No he entendido el mensaje y no he hecho nada. Solo entiendo esto:
+
+Un enlace a un tweet, como https://x.com/usuario/status/123. Preparo la publicación y te la enseño antes. Puedes añadir texto para el pie, las palabras sin traducir o la palabra repetir.
+bio <enlace> <título>, para añadir un enlace a la web.
+bio quitar <enlace>, para borrarlo.
+
+Las propuestas se publican o se descartan con sus botones."""
+
+
 def handle_updates(state, wait=0):
     """Lee los mensajes y botones de Telegram. Con wait>0 espera hasta que llegue algo."""
     updates = tg("getUpdates", offset=state["offset"], timeout=wait)["result"]
@@ -1187,11 +1196,13 @@ def handle_updates(state, wait=0):
         elif "message" in u:
             msg = u["message"]
             if str(msg.get("chat", {}).get("id")) == ALLOWED_CHAT:
-                text = msg.get("text", "").strip()
+                text = (msg.get("text") or msg.get("caption") or "").strip()
                 if re.match(r"bio\b", text, re.I):
                     handle_bio(text)
-                else:
+                elif TWEET_RE.search(text):
                     handle_tweet(text, state)
+                else:   # sin copiar el mensaje en el registro, que es público
+                    say(HELP, disable_web_page_preview="true")
     return len(updates)
 
 
