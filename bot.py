@@ -488,7 +488,7 @@ STORY_NOTICE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <p style="font-size: 30px; font-weight: 500; margin-top: 8px">__DOMAIN__</p></div>
 <svg viewBox="0 0 1648 932" role="img" aria-label="bxl con tilde" width="176" height="100" style="flex: none; display: block"><path fill="#0F2341" d="M380 932Q325 932 276 911Q228 890 195 842H187L171 920H0V0H211V445H218Q238 422 265 408Q291 394 322 387Q352 380 380 380Q454 380 511 410Q567 440 599 501Q631 562 631 655Q631 749 599 811Q567 872 511 902Q454 932 380 932ZM314 781Q352 781 375 767Q398 753 408 729Q419 705 419 674V638Q419 608 408 584Q398 560 375 546Q352 531 314 531Q286 531 266 541Q246 550 234 566Q221 581 215 602Q209 623 209 646V666Q209 697 220 724Q230 750 254 765Q277 781 314 781ZM653 920L884 640L675 392H933L1031 528H1036L1134 392H1376L1164 645L1390 920H1134L1018 758H1013L897 920ZM1437 920V0H1648V920Z"/><path fill="#8E1B2C" d="M273.0 91.6C372.2 36.4 471.4 6.0 581.6 6.0C757.9 6.0 890.1 144.0 1066.4 144.0C1176.6 144.0 1275.8 113.6 1375.0 58.4V224.4C1275.8 279.6 1176.6 310.0 1066.4 310.0C890.1 310.0 757.9 172.0 581.6 172.0C471.4 172.0 372.2 202.4 273.0 257.6Z"/></svg>
 </div>
-<p class="b" style="background: __COLOR__; color: #FFFFFF; font-size: 76px; padding: 26px 34px 30px">Enlace en la bio</p>
+<p class="b" style="background: __COLOR__; color: #FFFFFF; text-align: center; font-size: 76px; padding: 26px 34px 30px">Enlace en la bio</p>
 <p style="font-size: 26px; font-weight: 500; color: #4A5669">Cuenta no oficial. Se recomienda consultar canales oficiales</p>
 </div>
 </div>
@@ -497,10 +497,13 @@ STORY_NOTICE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 # Para tweets y publicaciones hechas a mano, que solo tienen la imagen
 STORY_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
-<style>body { margin: 0; }</style></head><body>
-<div style="width: 1080px; height: 1920px; box-sizing: border-box; padding: 250px 80px 340px; background: #E3B23C; color: #0F2341; font-family: Archivo, 'DejaVu Sans', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: space-between">
-<img src="__IMG__" alt="" style="display: block; max-width: 920px; max-height: 1150px">
-<p style="margin: 0; text-align: center; font-size: 112px; font-weight: 800; font-stretch: 78%; letter-spacing: -0.012em; line-height: 1">__TEXT__</p>
+<style>body, p { margin: 0; }</style></head><body>
+<div style="position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #FFFFFF; font-family: Archivo, 'DejaVu Sans', sans-serif">
+<svg viewBox="0 0 640 176" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; top: 70px; width: 1080px; height: 350px"><path fill="#E3B23C" d="M0.0 50.8C57.6 18.0 115.2 0.0 179.2 0.0C281.6 0.0 358.4 82.0 460.8 82.0C524.8 82.0 582.4 64.0 640.0 31.2V125.2C582.4 158.0 524.8 176.0 460.8 176.0C358.4 176.0 281.6 94.0 179.2 94.0C115.2 94.0 57.6 112.0 0.0 144.8Z"/></svg>
+<div style="position: absolute; left: 80px; right: 80px; top: 460px; bottom: 340px; display: flex; flex-direction: column; align-items: center; justify-content: space-between">
+<img src="__IMG__" alt="" style="display: block; max-width: 920px; max-height: 950px">
+<p style="align-self: stretch; box-sizing: border-box; background: #0F2341; color: #FFFFFF; text-align: center; font-size: 76px; font-weight: 800; font-stretch: 78%; letter-spacing: -0.012em; line-height: 1; padding: 26px 34px 30px">__TEXT__</p>
+</div>
 </div>
 </body></html>"""
 
