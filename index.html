@@ -284,9 +284,16 @@ const leer = archivo => fetch(archivo + '?t=' + Date.now()).then(r => r.ok ? r.j
 
 // El bot escribe noticias.json al publicar el resumen diario, con los últimos 30 días:
 // [{date, news: [{title, text, source, lang, url}]}, ...], del más reciente al más antiguo.
-leer('noticias.json').then(dato => {
+// videos.json tiene el mismo formato, con las noticias del vídeo del día: salen primero y sin repetir enlaces.
+Promise.all(['videos.json', 'noticias.json'].map(f => leer(f).catch(() => null))).then(datos => {
   const vale = x => x.title && /^https?:[/][/]/.test(x.url);
-  const dias = [dato].flat().filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.date) && d.news?.some(vale)).sort((a, b) => b.date.localeCompare(a.date));
+  const porDia = new Map();
+  for (const d of datos.flat()) {
+    if (!Array.isArray(d?.news)) continue;
+    const news = porDia.get(d.date) || [];
+    porDia.set(d.date, news.concat(d.news.filter(x => !news.some(y => y.url === x.url))));
+  }
+  const dias = [...porDia].map(([date, news]) => ({date, news})).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.date) && d.news?.some(vale)).sort((a, b) => b.date.localeCompare(a.date));
   if (!dias.length) return;
   const box = document.getElementById('noticias'), ul = box.querySelector('ul'), dia = box.querySelector('time');
   const antes = document.getElementById('antes'), despues = document.getElementById('despues');
