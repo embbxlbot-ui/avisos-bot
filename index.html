@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Enlaces de espana.bxl</title>
-<meta name="claude:search" content="Página de enlaces de espana.bxl, una cuenta no oficial de Instagram con avisos para españolxs en Bruselas. Reúne los enlaces de las publicaciones, las webs del Consulado, la Embajada y servicios belgas, y el teléfono de emergencia consular. Se lee en castellano, catalán, valenciano, gallego, euskera y aranés. Colores oro, granate y marino. Similar a Linktree o link in bio.">
+<meta name="claude:search" content="Página de enlaces de espana.bxl, una cuenta de Instagram con avisos para españolxs en Bruselas. Reúne los enlaces de las publicaciones, las webs del Consulado, la Embajada y servicios belgas, y el teléfono de emergencia consular. Se lee en castellano, catalán, valenciano, gallego, euskera y aranés. Colores oro, granate y marino. Similar a Linktree o link in bio.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjOEUxQjJDIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOCAyNS40KSBzY2FsZSguMDc1KSI+PHBhdGggZmlsbD0iI0UzQjIzQyIgZD0iTTAuMCA1MC44QzU3LjYgMTguMCAxMTUuMiAwLjAgMTc5LjIgMC4wQzI4MS42IDAuMCAzNTguNCA4Mi4wIDQ2MC44IDgyLjBDNTI0LjggODIuMCA1ODIuNCA2NC4wIDY0MC4wIDMxLjJWMTI1LjJDNTgyLjQgMTU4LjAgNTI0LjggMTc2LjAgNDYwLjggMTc2LjBDMzU4LjQgMTc2LjAgMjgxLjYgOTQuMCAxNzkuMiA5NC4wQzExNS4yIDk0LjAgNTcuNiAxMTIuMCAwLjAgMTQ0LjhaIi8+PC9nPjwvc3ZnPg==">
-<meta name="description" content="Webs oficiales para españolxs en Bruselas. Cuenta no oficial.">
+<meta name="description" content="Webs oficiales para españolxs en Bruselas.">
 <meta name="theme-color" content="#E3B23C">
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -22,11 +22,10 @@ a{color:inherit}svg{display:block}
 :focus-visible{outline:3px solid var(--marino);outline-offset:3px}
 
 /* Panel oro: cabecera en el móvil, columna fija en el ordenador */
-.panel{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;background:var(--oro);padding:max(14px,env(safe-area-inset-top)) 18px 6px}
+.panel{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;background:var(--oro);padding:max(14px,env(safe-area-inset-top)) 18px 10px}
 .logo svg{width:84px}
 .panel h1{font-size:30px;margin-top:16px}
-.panel .no{margin-top:4px}
-.panel h1,.panel .no{grid-column:1/-1}
+.panel h1{grid-column:1/-1}
 .panel .til,.panel .ig{display:none}
 .langs{display:flex;justify-content:flex-end;margin-right:-6px}
 .langs button{flex:0 1 42px;height:44px;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer}
@@ -105,7 +104,6 @@ footer{font-size:15px;max-width:62ch}
   .panel .til{display:block;width:100%;height:clamp(64px,12vh,120px);margin-top:auto;flex:none}
   .panel h1{font-size:clamp(44px,min(4.1vw,10vh),74px);line-height:.98;margin-top:clamp(14px,3vh,34px)}
   :lang(eu) .panel h1{font-size:clamp(36px,min(2.9vw,10vh),52px)}
-  .panel .no{font-size:18px;margin-top:12px}
   .panel .ig{display:inline-flex;margin-top:clamp(14px,3vh,28px)}
   .langs{order:1;gap:2px;margin:auto -7px 0;align-self:stretch;justify-content:flex-start;padding-top:18px}
   .langs button{flex:0 1 52px;height:44px}
@@ -123,7 +121,6 @@ footer{font-size:15px;max-width:62ch}
 <div class="langs" role="group" aria-label="Idioma"></div>
 <svg viewBox="0 0 640 176" aria-hidden="true" class="til" preserveAspectRatio="none"><path fill="#8E1B2C" d="M0.0 50.8C57.6 18.0 115.2 0.0 179.2 0.0C281.6 0.0 358.4 82.0 460.8 82.0C524.8 82.0 582.4 64.0 640.0 31.2V125.2C582.4 158.0 524.8 176.0 460.8 176.0C358.4 176.0 281.6 94.0 179.2 94.0C115.2 94.0 57.6 112.0 0.0 144.8Z"/></svg>
 <h1 data-t="t">Avisos para españolxs en Bruselas</h1>
-<p class="no" data-t="no">Cuenta no oficial</p>
 <a class="ig" href="https://www.instagram.com/espana.bxl/" data-t="ig">Seguir en Instagram</a>
 </header>
 <div>
@@ -166,7 +163,7 @@ const LENGUAS = {
   es: {nombre: 'Castellano', lang: 'es', idioma: 'Idioma', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en inglés', de: 'en alemán'}},
   ca: {nombre: 'Català', lang: 'ca', idioma: 'Llengua',
     dia: 'Notícies del dia', antes: 'Dia anterior', despues: 'Dia següent', aut: 'Titulars i frases en castellà, traduïts automàticament. El text que val és el del mitjà.', de: {fr: 'en francès', nl: 'en neerlandès', en: 'en anglès', de: 'en alemany'},
-    t: 'Avisos per a espanyolxs a Brussel·les', no: 'Compte no oficial', ig: 'Segueix a Instagram',
+    t: 'Avisos per a espanyolxs a Brussel·les', ig: 'Segueix a Instagram',
     posts: 'Enllaços de les publicacions', nota: 'Els títols dels avisos són en castellà.', more: 'Veure els anteriors',
     cons: 'Consolat', c1: 'Passaport, DNI, registre civil i altres tràmits', c2: 'Horari, telèfons i dies de tancament', c3: 'Avisos del Consolat', c4: 'Ofertes de feina del Consolat',
     sos: 'Emergència consular', sosp: "Des d'Espanya, +32 2 509 87 46. Només per a emergències greus, aquí no atenen tràmits. Si algú està en perill, truca abans al 112.",
@@ -176,7 +173,7 @@ const LENGUAS = {
     pie: "No pertanyem a l'Ambaixada, al Consolat ni a cap de les institucions que enllacem. Es recomana consultar canals oficials."},
   eu: {nombre: 'Euskara', lang: 'eu', idioma: 'Hizkuntza',
     dia: 'Eguneko albisteak', antes: 'Aurreko eguna', despues: 'Hurrengo eguna', aut: 'Titularrak eta esaldiak gaztelaniaz daude, automatikoki itzulita. Balio duena hedabidearen jatorrizko testua da.', de: {fr: 'frantsesez', nl: 'nederlanderaz', en: 'ingelesez', de: 'alemanez'},
-    t: 'Bruselako espainiarrentzako abisuak', no: 'Kontu ez-ofiziala', ig: 'Jarraitu Instagramen',
+    t: 'Bruselako espainiarrentzako abisuak', ig: 'Jarraitu Instagramen',
     posts: 'Argitalpenen estekak', nota: 'Abisuen izenburuak gaztelaniaz daude.', more: 'Ikusi aurrekoak',
     cons: 'Kontsulatua', c1: 'Pasaportea, NANa, erregistro zibila eta beste izapide batzuk', c2: 'Ordutegia, telefonoak eta itxiera-egunak', c3: 'Kontsulatuaren abisuak', c4: 'Kontsulatuko lan-eskaintzak',
     sos: 'Larrialdi kontsularra', sosp: 'Espainiatik, +32 2 509 87 46. Larrialdi larrietarako bakarrik, hor ez dute izapiderik egiten. Norbait arriskuan badago, deitu lehenago 112ra.',
@@ -186,7 +183,7 @@ const LENGUAS = {
     pie: 'Ez gara Enbaxadakoak, Kontsulatukoak, ezta estekatzen ditugun erakundeetakoak ere. Kanal ofizialak kontsultatzea gomendatzen da.'},
   gl: {nombre: 'Galego', lang: 'gl', idioma: 'Lingua',
     dia: 'Noticias do día', antes: 'Día anterior', despues: 'Día seguinte', aut: 'Titulares e frases en castelán, traducidos automaticamente. O texto que vale é o do medio.', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en inglés', de: 'en alemán'},
-    t: 'Avisos para españolxs en Bruxelas', no: 'Conta non oficial', ig: 'Seguir en Instagram',
+    t: 'Avisos para españolxs en Bruxelas', ig: 'Seguir en Instagram',
     posts: 'Ligazóns das publicacións', nota: 'Os títulos dos avisos están en castelán.', more: 'Ver anteriores',
     cons: 'Consulado', c1: 'Pasaporte, DNI, rexistro civil e outros trámites', c2: 'Horario, teléfonos e días de peche', c3: 'Avisos do Consulado', c4: 'Ofertas de emprego do Consulado',
     sos: 'Emerxencia consular', sosp: 'Desde España, +32 2 509 87 46. Só para emerxencias graves, aí non atenden trámites. Se alguén está en perigo, chama antes ao 112.',
@@ -196,7 +193,7 @@ const LENGUAS = {
     pie: 'Non pertencemos á Embaixada, ao Consulado nin a ningunha das institucións que ligamos. Recoméndase consultar canles oficiais.'},
   va: {nombre: 'Valencià', lang: 'ca-valencia', idioma: 'Llengua',
     dia: 'Notícies del dia', antes: 'Dia anterior', despues: 'Dia següent', aut: 'Titulars i frases en castellà, traduïts automàticament. El text que val és el del mitjà.', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en anglés', de: 'en alemany'},
-    t: 'Avisos per a espanyolxs a Brussel·les', no: 'Compte no oficial', ig: 'Seguix en Instagram',
+    t: 'Avisos per a espanyolxs a Brussel·les', ig: 'Seguix en Instagram',
     posts: 'Enllaços de les publicacions', nota: 'Els títols dels avisos estan en castellà.', more: 'Vore els anteriors',
     cons: 'Consolat', c1: 'Passaport, DNI, registre civil i altres tràmits', c2: 'Horari, telèfons i dies de tancament', c3: 'Avisos del Consolat', c4: "Ofertes d'ocupació del Consolat",
     sos: 'Emergència consular', sosp: "Des d'Espanya, +32 2 509 87 46. Només per a emergències greus, ací no atenen tràmits. Si algú està en perill, telefona abans al 112.",
@@ -206,7 +203,7 @@ const LENGUAS = {
     pie: "No pertanyem a l'Ambaixada, al Consolat ni a cap de les institucions que enllacem. Es recomana consultar canals oficials."},
   oc: {nombre: 'Aranés', lang: 'oc-aranes', idioma: 'Lengua',
     dia: 'Notícies deth dia', antes: 'Dia anterior', despues: 'Dia següent', aut: 'Titolars e frases en castelhan, traduits automaticament. Eth tèxte que vau ei eth deth mejan.', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en anglés', de: 'en aleman'},
-    t: "Avisi entara gent d'Espanha en Brussèles", no: 'Compde non oficiau', ig: 'Seguir en Instagram',
+    t: "Avisi entara gent d'Espanha en Brussèles", ig: 'Seguir en Instagram',
     posts: 'Ligams des publicacions', nota: 'Es títols des avisi son en castelhan.', more: 'Veir es anteriors',
     cons: 'Consolat', c1: 'Passapòrt, DNI, registre civiu e auti tramits', c2: 'Orari, telefons e dies de barrament', c3: 'Avisi deth Consolat', c4: 'Aufèrtes de trebalh deth Consolat',
     sos: 'Emergéncia consulara', sosp: "Des d'Espanha, +32 2 509 87 46. Sonque entà emergéncies grèues, aquiu non atienen tramits. Se quauquarrés ei en perilh, telefona abans ath 112.",
