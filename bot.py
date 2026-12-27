@@ -148,7 +148,7 @@ def load_state():
     state.setdefault("titles", {})    # titulares propuestos hace poco, para no repetirlos
     state.setdefault("published", []) # propuestas ya publicadas
     state.setdefault("queue_done", [])  # publicaciones de cola.json ya hechas o abandonadas
-    for old in ("x_read", "x_down"):  # del 26 dic 2026, cuando se leía cada cuenta por separado
+    for old in ("x_read", "x_down", "x_last"):  # de versiones anteriores
         state.pop(old, None)
     state.setdefault("last", {})      # última propuesta de cada fuente con min_days
     return state
@@ -768,10 +768,9 @@ SPANISH_X = re.compile(r"Esp|gob|[Ss]pain|MAEC|SEPE|DGT")
 BELGIAN_X = re.compile(r"stib|mivb|sncb|nmbs|infrabel|belg|brux|bruss|bxl|be$", re.I)
 CAPTION_MAX = 2200      # límite de Instagram
 TRANSLATE_TRIES = 6     # arranques en los que se vuelve a probar un tweet sin traducir
-X_MINUTES = 20          # cada cuánto se miran las cuentas de X: en cada arranque
-X_MINUTES_NIGHT = 60    # durante la pausa nocturna, cuando no se publica nada
+X_MINUTES = 150         # entre dos lecturas de las cuentas de X. Weir atiende antes las cinco primeras del día
 X_MAX_DAYS = 2          # no propone tweets más antiguos
-X_DOWN_HOURS = 24       # tiempo sin poder leerlas antes de avisar
+X_DOWN_HOURS = 12       # tiempo sin poder leerlas antes de avisar
 
 
 class TweetGone(Exception):
@@ -1018,14 +1017,21 @@ def tweet_date(tid):
     return datetime.fromtimestamp(((int(tid) >> 22) + 1288834974657) / 1000, timezone.utc)
 
 
+class WeirError(RuntimeError):
+    """Weir no ha contestado. wait son los segundos que pide esperar."""
+    def __init__(self, text, wait=0):
+        super().__init__(text)
+        self.wait = wait
+
+
 def x_turn(state, src):
-    """Una consulta por arranque y menos de noche, para no pasar del cupo gratuito. Sin clave no se consulta."""
+    """Unas cinco lecturas al día y ninguna de noche, que es lo que admite el plan gratuito. Sin clave no se consulta."""
     if not os.environ.get("WEIR_KEY", "").strip():
         print(f"[{src['id']}] falta la clave WEIR_KEY")
         return False
-    if time.time() - state.get("x_last", 0) < (X_MINUTES_NIGHT if is_quiet() else X_MINUTES) * 60:
+    if is_quiet() or time.time() < state.get("x_next", 0):
         return False
-    state["x_last"] = int(time.time())
+    state["x_next"] = int(time.time()) + X_MINUTES * 60
     return True
 
 
@@ -1040,8 +1046,10 @@ def fetch_x(src, since=None):
                       headers={"Authorization": f"Bearer {os.environ['WEIR_KEY'].strip()}"})
     if r.status_code != 200:
         reason = {401: "no acepta la clave o ha caducado", 402: "se han gastado los créditos del mes",
-                  403: "la clave no tiene permiso para leer X"}.get(r.status_code, "inténtalo más tarde")
-        raise RuntimeError(f"Weir responde {r.status_code}: {reason}")
+                  403: "la clave no tiene permiso para leer X",
+                  429: "hay mucha demanda y el plan gratuito tiene que esperar"}.get(r.status_code, "inténtalo más tarde")
+        wait = r.headers.get("retry-after", "")
+        raise WeirError(f"Weir responde {r.status_code}: {reason}", int(wait) if wait.isdigit() else 0)
     items = []
     for post in r.json()["data"]:
         user = post["author"]["username"]
@@ -1057,7 +1065,7 @@ def x_mark_read(state, items):
 
 
 def x_health(state, src, error=None):
-    """Avisa una vez si las cuentas llevan un día sin poder leerse, o ya si falla la clave, y cuando vuelven."""
+    """Avisa una vez si las cuentas llevan medio día sin poder leerse, o ya si falla la clave, y cuando vuelven."""
     down = state.get("x_error") or {"since": int(time.time()), "told": False}
     if error is None:
         if down["told"]:
@@ -1450,7 +1458,7 @@ def check_sources(state):
             print(f"[{src['id']}] no se pudo leer: {e}")
             if src["type"] == "x":
                 x_health(state, src, e)
-                state["x_last"] = 0   # los fallos no gastan créditos: se prueba otra vez en el próximo arranque
+                state["x_next"] = int(time.time()) + getattr(e, "wait", 0)   # se prueba otra vez pasada la espera
             continue
         if src["type"] == "x":
             x_health(state, src)
@@ -1794,7 +1802,13 @@ def main():
         end = digest_time(state) + 1
     while time.time() < min(end, limit):
         wait = int(max(1, min(45, end - time.time())))
-        if handle_updates(state, wait):
+        try:
+            active = handle_updates(state, wait)
+        except (requests.ConnectionError, requests.Timeout) as e:   # un corte de red no tumba el arranque
+            print(f"Telegram no responde: {type(e).__name__}")
+            time.sleep(5)
+            continue
+        if active:
             save_and_push(state, "mensajes de Telegram procesados")
             end = max(end, time.time() + ACTIVE_MINUTES * 60)
         share_stories(state)
