@@ -1,5 +1,5 @@
 {
- "offset": 852889594,
+ "offset": 852889596,
  "seen": {
   "consulado-inicio": [
    "https://sede.maec.gob.es",
@@ -607,58 +607,15 @@
    "https://x.com/IC_Bruselas/status/2115065988290949581"
   ]
  },
- "pending": {
-  "resumen-2026-12-27": {
-   "caption": "Noticias de hoy en Bruselas y Bélgica, 27 de diciembre\n\nEl personal penitenciario belga se declarará en huelga por motivos de seguridad\nEl hacinamiento crónico, la falta de personal y las condiciones de trabajo inseguras han contribuido al malestar entre el personal.\nThe Brussels Times: https://www.brusselstimes.com/belgium/2465310/belgian-prison-staff-to-strike-over-safety-fears/\n\nHuelga en las cárceles: el personal penitenciario llevará a cabo acciones el lunes y el martes\nRTBF: https://www.rtbf.be/article/greve-dans-les-prisons-le-personnel-penitentiaire-menera-des-actions-lundi-et-mardi-11835097\n\nLos trenes nocturnos vuelven a poder optar a financiación pública\nLas empresas que presten servicios internacionales de trenes nocturnos con destino a Bélgica o procedentes de este país podrán solicitar una compensación de hasta 12 € por kilómetro.\nThe Brussels Times: https://www.brusselstimes.com/belgium/2465197/night-trains-again-eligible-for-public-funding/\n\nUna vivienda en Vosselaar queda inhabitable tras un incendio en una secadora; un hombre con quemaduras es trasladado al hospital\nEn Vosselaar, la vivienda de una familia de cuatro miembros ha quedado inhabitable tras declararse un incendio en una secadora.\nVRT NWS: https://vrtnws.be/p.M9mZVqpLd\n\nLa muerte de un hombre (57) en una vivienda de Grobbendonk lleva a la policía a descubrir una plantación de cannabis; detienen a una mujer\nEn Grobbendonk, la policía ha descubierto una plantación de cannabis tras acudir a una llamada por un fallecimiento en una vivienda situada en la Herentalse Steenweg.\nVRT NWS: https://vrtnws.be/p.RaJZle5QA\n\nEnlace en la bio a cada noticia.\nTitulares y frases traducidos automáticamente. El texto que vale es el del medio.\n\nCuenta no oficial.",
-   "date": "2026-12-27",
-   "digest": [
-    {
-     "title": "El personal penitenciario belga se declarará en huelga por motivos de seguridad",
-     "text": "El hacinamiento crónico, la falta de personal y las condiciones de trabajo inseguras han contribuido al malestar entre el personal.",
-     "source": "The Brussels Times",
-     "lang": "en",
-     "url": "https://www.brusselstimes.com/belgium/2465310/belgian-prison-staff-to-strike-over-safety-fears/"
-    },
-    {
-     "title": "Huelga en las cárceles: el personal penitenciario llevará a cabo acciones el lunes y el martes",
-     "text": "",
-     "source": "RTBF",
-     "lang": "fr",
-     "url": "https://www.rtbf.be/article/greve-dans-les-prisons-le-personnel-penitentiaire-menera-des-actions-lundi-et-mardi-11835097"
-    },
-    {
-     "title": "Los trenes nocturnos vuelven a poder optar a financiación pública",
-     "text": "Las empresas que presten servicios internacionales de trenes nocturnos con destino a Bélgica o procedentes de este país podrán solicitar una compensación de hasta 12 € por kilómetro.",
-     "source": "The Brussels Times",
-     "lang": "en",
-     "url": "https://www.brusselstimes.com/belgium/2465197/night-trains-again-eligible-for-public-funding/"
-    },
-    {
-     "title": "Una vivienda en Vosselaar queda inhabitable tras un incendio en una secadora; un hombre con quemaduras es trasladado al hospital",
-     "text": "En Vosselaar, la vivienda de una familia de cuatro miembros ha quedado inhabitable tras declararse un incendio en una secadora.",
-     "source": "VRT NWS",
-     "lang": "nl",
-     "url": "https://vrtnws.be/p.M9mZVqpLd"
-    },
-    {
-     "title": "La muerte de un hombre (57) en una vivienda de Grobbendonk lleva a la policía a descubrir una plantación de cannabis; detienen a una mujer",
-     "text": "En Grobbendonk, la policía ha descubierto una plantación de cannabis tras acudir a una llamada por un fallecimiento en una vivienda situada en la Herentalse Steenweg.",
-     "source": "VRT NWS",
-     "lang": "nl",
-     "url": "https://vrtnws.be/p.RaJZle5QA"
-    }
-   ],
-   "message_id": 374,
-   "auto_at": "2026-12-27T21:00:00+01:00"
-  }
- },
+ "pending": {},
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
  "titles": {},
  "published": [
   "cola-vivencia-2027",
-  "resumen-2026-12-26"
+  "resumen-2026-12-26",
+  "resumen-2026-12-27"
  ],
  "queue_done": [
   "cola-vivencia-2027"
