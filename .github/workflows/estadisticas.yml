@@ -49,13 +49,13 @@ jobs:
           python-version: "3.12"
       - name: Comprobar
         if: github.event_name == 'push'
-        run: pip install -q requests && python estadisticas.py --comprobar
+        run: pip install -q -r requirements.txt && python estadisticas.py --comprobar
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
       - name: Mandar el resumen
         if: github.event_name != 'push' && (steps.hoy.outputs.hechos == '' || steps.hoy.outputs.hechos == '0')
-        run: pip install -q requests && python estadisticas.py
+        run: pip install -q -r requirements.txt && python estadisticas.py
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
