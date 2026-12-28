@@ -5,6 +5,7 @@
  "tope": "23:30",
  "maximo": 5,
  "por_medio": 2,
+ "dias_sin_repetir": 7,
  "medios": [
   {
    "nombre": "RTBF",
@@ -151,6 +152,22 @@
    "prijs"
   ]
  },
+ "cambios": [
+  "acuerdo",
+  "desconvoc*",
+  "suspend*",
+  "cancel*",
+  "aplaz*",
+  "anul*",
+  "pone fin",
+  "indefinid*",
+  "prorrog*",
+  "muert*",
+  "muere*",
+  "fallec*",
+  "dimit*",
+  "dimisión"
+ ],
  "sucesos": [
   "brand",
   "woningbrand",
