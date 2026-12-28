@@ -646,9 +646,9 @@
  "story_jobs": {},
  "x_error": {
   "since": 1798390934,
-  "told": false
+  "told": true
  },
  "x_since": "2135359713961243082",
  "digest_last": "2026-12-27",
- "x_next": 1798400463
+ "x_next": 1798442620
 }
