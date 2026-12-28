@@ -88,10 +88,26 @@ def has(word, text):
     return re.search(rf"(?<!\w){re.escape(word.rstrip('*'))}{end}", text) is not None
 
 
+def singles_out(text, cfg):
+    """True si une un delito o un suceso con el origen, la religión o la identidad de alguien.
+
+    La noticia se deja fuera en vez de reescribirla, porque los datos del medio no se cambian.
+    Las que hablan de racismo o de discriminación sí entran. Tampoco entran las citas sobre un grupo:
+    al traducirlas se pueden suavizar o endurecer, y serían palabras que nadie ha dicho."""
+    r = cfg["respeto"]
+    quotes = re.findall(r"""(?<!\w)['‘"“«](.+?)['’"”»](?!\w)""", text)
+    if any(has(w, q) for q in quotes for w in r["grupos"]):
+        return True
+    return (any(has(w, text) for w in r["grupos"]) and any(has(w, text) for w in r["delitos"])
+            and not any(has(w, text) for w in r["discriminacion"]))
+
+
 def score(item, cfg):
     """Utilidad de la noticia. 0 si no trata de ningún tema de la lista."""
     title, text = item["title"].lower(), f"{item['title']} {item['phrase']}".lower()
     if any(has(w, text) for w in cfg["fuera"]):
+        return 0
+    if singles_out(text, cfg):
         return 0
     useful = cfg["temas"]["4"] + cfg["temas"]["2"]   # transporte, huelgas, avisos y Bruselas
     if any(has(w, text) for w in cfg["sucesos"]) and not item["local"] and not any(has(w, text) for w in useful):
@@ -110,7 +126,11 @@ def same_story(a, b):
     x, y = ({w for w in re.findall(r"\w+", t.lower()) if len(w) > 3} for t in (a, b))
     common = len(x & y)
     share = common / min(len(x), len(y)) if x and y else 0
-    return share >= 0.5 or common >= 3 and share >= 0.4
+    if share >= 0.5 or common >= 3 and share >= 0.4:
+        return True
+    # el mismo lugar y otras dos palabras de peso, contado con frases distintas
+    place = topic(" ".join(re.findall(r"(?<=\s)[A-ZÁÉÍÓÚÑ]\w{3,}", a))) & topic(" ".join(re.findall(r"(?<=\s)[A-ZÁÉÍÓÚÑ]\w{3,}", b)))
+    return bool(place) and len(topic(a) & topic(b)) >= 3
 
 
 def topic(text):
