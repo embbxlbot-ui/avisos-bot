@@ -1186,9 +1186,20 @@ bio quitar <enlace>, para borrarlo.
 Las propuestas se publican o se descartan con sus botones."""
 
 
+def get_updates(offset, wait):
+    """Pide los mensajes nuevos. Leer dos veces no repite nada, así que un corte de red se reintenta."""
+    for attempt in range(3):
+        try:
+            return tg("getUpdates", offset=offset, timeout=wait)["result"]
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt == 2:
+                raise
+            time.sleep(5)
+
+
 def handle_updates(state, wait=0):
     """Lee los mensajes y botones de Telegram. Con wait>0 espera hasta que llegue algo."""
-    updates = tg("getUpdates", offset=state["offset"], timeout=wait)["result"]
+    updates = get_updates(state["offset"], wait)
     for u in updates:
         state["offset"] = u["update_id"] + 1
         if "callback_query" in u:
