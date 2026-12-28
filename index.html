@@ -64,7 +64,7 @@ time{white-space:nowrap}
 #noticias summary::after{content:"";position:absolute;right:20px;top:50%;width:11px;height:11px;border:solid;border-width:0 3px 3px 0;transform:translateY(-70%) rotate(45deg)}
 #noticias[open] summary::after{transform:translateY(-30%) rotate(225deg)}
 #noticias h2{margin:0;font-size:24px}
-#noticias ul{margin:0 6px;background:#fff;border-radius:9px}
+#noticias ul{margin:0 6px 6px;background:#fff;border-radius:9px}
 #noticias li+li{border-top:1px solid rgba(15,35,65,.16)}
 #noticias li a{display:block;padding:14px;text-decoration:none;border-radius:9px}
 #noticias b{display:block;font-weight:800;font-stretch:80%;font-size:21px;line-height:1.12}
@@ -76,7 +76,6 @@ time{white-space:nowrap}
 .dias button:disabled{background:none;color:inherit;opacity:.55;cursor:default}
 .dias button::before{content:"";width:8px;height:8px;border:solid;border-width:0 0 2.5px 2.5px;transform:rotate(45deg)}
 .dias #despues{flex-direction:row-reverse}.dias #despues::before{transform:rotate(225deg)}
-#noticias .aut{padding:12px 18px 16px;font-size:15px}
 
 .sos{background:var(--oro);border-radius:var(--r);padding:20px 18px}
 .sos h2{margin:0;font-size:24px}
@@ -126,7 +125,7 @@ footer{font-size:15px;max-width:62ch}
 <div>
 <svg class="ola" viewBox="0 0 640 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H640V10C582 21 525 27 461 27C358 27 282 6 179 6C115 6 58 11 0 22Z"/></svg>
 <main>
-<details id="noticias" hidden><summary><h2 data-t="dia">Noticias del día</h2><time aria-live="polite"></time></summary><div class="dias" hidden><button id="antes" type="button" data-t="antes">Día anterior</button><button id="despues" type="button" data-t="despues">Día siguiente</button></div><ul></ul><p class="aut" data-t="aut">Titulares y frases traducidos automáticamente. El texto que vale es el del medio.</p></details>
+<details id="noticias" hidden><summary><h2 data-t="dia">Noticias del día</h2><time aria-live="polite"></time></summary><div class="dias" hidden><button id="antes" type="button" data-t="antes">Día anterior</button><button id="despues" type="button" data-t="despues">Día siguiente</button></div><ul></ul></details>
 <section id="posts" hidden><h2 data-t="posts">Enlaces de las publicaciones</h2><p id="nota" data-t="nota" hidden></p><div class="avisos"></div><button id="more" type="button" data-t="more" hidden>Ver anteriores</button></section>
 <section><h2 data-t="cons">Consulado</h2>
 <ul class="grid es">
@@ -162,7 +161,7 @@ footer{font-size:15px;max-width:62ch}
 const LENGUAS = {
   es: {nombre: 'Castellano', lang: 'es', idioma: 'Idioma', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en inglés', de: 'en alemán'}},
   ca: {nombre: 'Català', lang: 'ca', idioma: 'Llengua',
-    dia: 'Notícies del dia', antes: 'Dia anterior', despues: 'Dia següent', aut: 'Titulars i frases en castellà, traduïts automàticament. El text que val és el del mitjà.', de: {fr: 'en francès', nl: 'en neerlandès', en: 'en anglès', de: 'en alemany'},
+    dia: 'Notícies del dia', antes: 'Dia anterior', despues: 'Dia següent', de: {fr: 'en francès', nl: 'en neerlandès', en: 'en anglès', de: 'en alemany'},
     t: 'Avisos per a espanyolxs a Brussel·les', ig: 'Segueix a Instagram',
     posts: 'Enllaços de les publicacions', nota: 'Els títols dels avisos són en castellà.', more: 'Veure els anteriors',
     cons: 'Consolat', c1: 'Passaport, DNI, registre civil i altres tràmits', c2: 'Horari, telèfons i dies de tancament', c3: 'Avisos del Consolat', c4: 'Ofertes de feina del Consolat',
@@ -172,7 +171,7 @@ const LENGUAS = {
     belgas: 'Webs belgues, en francès', b1: 'STIB: metro, tramvia i autobús', b2: 'Centre de Crisi belga', b3: "BE-Alert, avisos d'emergència al mòbil",
     pie: "No pertanyem a l'Ambaixada, al Consolat ni a cap de les institucions que enllacem. Es recomana consultar canals oficials."},
   eu: {nombre: 'Euskara', lang: 'eu', idioma: 'Hizkuntza',
-    dia: 'Eguneko albisteak', antes: 'Aurreko eguna', despues: 'Hurrengo eguna', aut: 'Titularrak eta esaldiak gaztelaniaz daude, automatikoki itzulita. Balio duena hedabidearen jatorrizko testua da.', de: {fr: 'frantsesez', nl: 'nederlanderaz', en: 'ingelesez', de: 'alemanez'},
+    dia: 'Eguneko albisteak', antes: 'Aurreko eguna', despues: 'Hurrengo eguna', de: {fr: 'frantsesez', nl: 'nederlanderaz', en: 'ingelesez', de: 'alemanez'},
     t: 'Bruselako espainiarrentzako abisuak', ig: 'Jarraitu Instagramen',
     posts: 'Argitalpenen estekak', nota: 'Abisuen izenburuak gaztelaniaz daude.', more: 'Ikusi aurrekoak',
     cons: 'Kontsulatua', c1: 'Pasaportea, NANa, erregistro zibila eta beste izapide batzuk', c2: 'Ordutegia, telefonoak eta itxiera-egunak', c3: 'Kontsulatuaren abisuak', c4: 'Kontsulatuko lan-eskaintzak',
@@ -182,7 +181,7 @@ const LENGUAS = {
     belgas: 'Belgikako webguneak, frantsesez', b1: 'STIB: metroa, tranbia eta autobusa', b2: 'Belgikako Krisi Zentroa', b3: 'BE-Alert, larrialdi-abisuak mugikorrean',
     pie: 'Ez gara Enbaxadakoak, Kontsulatukoak, ezta estekatzen ditugun erakundeetakoak ere. Kanal ofizialak kontsultatzea gomendatzen da.'},
   gl: {nombre: 'Galego', lang: 'gl', idioma: 'Lingua',
-    dia: 'Noticias do día', antes: 'Día anterior', despues: 'Día seguinte', aut: 'Titulares e frases en castelán, traducidos automaticamente. O texto que vale é o do medio.', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en inglés', de: 'en alemán'},
+    dia: 'Noticias do día', antes: 'Día anterior', despues: 'Día seguinte', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en inglés', de: 'en alemán'},
     t: 'Avisos para españolxs en Bruxelas', ig: 'Seguir en Instagram',
     posts: 'Ligazóns das publicacións', nota: 'Os títulos dos avisos están en castelán.', more: 'Ver anteriores',
     cons: 'Consulado', c1: 'Pasaporte, DNI, rexistro civil e outros trámites', c2: 'Horario, teléfonos e días de peche', c3: 'Avisos do Consulado', c4: 'Ofertas de emprego do Consulado',
@@ -192,7 +191,7 @@ const LENGUAS = {
     belgas: 'Webs belgas, en francés', b1: 'STIB: metro, tranvía e autobús', b2: 'Centro de Crise belga', b3: 'BE-Alert, avisos de emerxencia no móbil',
     pie: 'Non pertencemos á Embaixada, ao Consulado nin a ningunha das institucións que ligamos. Recoméndase consultar canles oficiais.'},
   va: {nombre: 'Valencià', lang: 'ca-valencia', idioma: 'Llengua',
-    dia: 'Notícies del dia', antes: 'Dia anterior', despues: 'Dia següent', aut: 'Titulars i frases en castellà, traduïts automàticament. El text que val és el del mitjà.', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en anglés', de: 'en alemany'},
+    dia: 'Notícies del dia', antes: 'Dia anterior', despues: 'Dia següent', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en anglés', de: 'en alemany'},
     t: 'Avisos per a espanyolxs a Brussel·les', ig: 'Seguix en Instagram',
     posts: 'Enllaços de les publicacions', nota: 'Els títols dels avisos estan en castellà.', more: 'Vore els anteriors',
     cons: 'Consolat', c1: 'Passaport, DNI, registre civil i altres tràmits', c2: 'Horari, telèfons i dies de tancament', c3: 'Avisos del Consolat', c4: "Ofertes d'ocupació del Consolat",
@@ -202,7 +201,7 @@ const LENGUAS = {
     belgas: 'Webs belgues, en francés', b1: 'STIB: metro, tramvia i autobús', b2: 'Centre de Crisi belga', b3: "BE-Alert, avisos d'emergència en el mòbil",
     pie: "No pertanyem a l'Ambaixada, al Consolat ni a cap de les institucions que enllacem. Es recomana consultar canals oficials."},
   oc: {nombre: 'Aranés', lang: 'oc-aranes', idioma: 'Lengua',
-    dia: 'Notícies deth dia', antes: 'Dia anterior', despues: 'Dia següent', aut: 'Titolars e frases en castelhan, traduits automaticament. Eth tèxte que vau ei eth deth mejan.', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en anglés', de: 'en aleman'},
+    dia: 'Notícies deth dia', antes: 'Dia anterior', despues: 'Dia següent', de: {fr: 'en francés', nl: 'en neerlandés', en: 'en anglés', de: 'en aleman'},
     t: "Avisi entara gent d'Espanha en Brussèles", ig: 'Seguir en Instagram',
     posts: 'Ligams des publicacions', nota: 'Es títols des avisi son en castelhan.', more: 'Veir es anteriors',
     cons: 'Consolat', c1: 'Passapòrt, DNI, registre civiu e auti tramits', c2: 'Orari, telefons e dies de barrament', c3: 'Avisi deth Consolat', c4: 'Aufèrtes de trebalh deth Consolat',
