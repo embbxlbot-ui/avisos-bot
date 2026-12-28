@@ -607,7 +607,51 @@
    "https://x.com/IC_Bruselas/status/2115065988290949581"
   ]
  },
- "pending": {},
+ "pending": {
+  "resumen-2026-12-28": {
+   "caption": "Noticias de hoy en Bruselas y Bélgica, 28 de diciembre\n\nEl autobús y el tranvía subirán de precio a partir del 1 de febrero: aumentan los precios de los billetes y los abonos para mayores de 65 años, pero no los de los abonos mensuales\nA partir de febrero, los billetes de autobús y tranvía en Flandes volverán a subir un poco en la mayoría de los casos.\nVRT NWS: https://vrtnws.be/p.oLqA9jXG6\n\nDiegem Cross, listo para su 50.ª edición, con el «ídolo del público» Wout Van Aert en la salida: «La venta de entradas va como la seda»\nDiegem (Machelen) se prepara para la carrera de cross nocturna del miércoles, una cita fija a finales de año.\nVRT NWS: https://vrtnws.be/p.w70dMY98J\n\nCómo Bélgica eliminó 1.763 municipios de un solo golpe\nHace cincuenta años, una fusión forzosa redibujó el mapa local del país durante la noche, a pesar de las protestas, la resistencia política y las consecuencias duraderas que aún hoy son visibles.\nThe Brussels Times: https://www.brusselstimes.com/belgium/2466114/how-belgium-wiped-out-1763-communes-in-one-fell-sweep/\n\nUn empleado de la NMBS/SNCB resulta gravemente herido tras ser atropellado por un tren en Amberes\nUn trabajador de la NMBS/SNCB resultó gravemente herido tras ser atropellado por un tren durante la noche en la estación de clasificación de Antwerp-Schijnpoort.\nThe Brussels Times: https://www.brusselstimes.com/belgium/2466116/nmbs-sncb-employee-seriously-injured-after-being-struck-by-train-in-antwerp/\n\n«Si hay alguno, lo atropello»: un conductor fuerza el control que bloquea el acceso al aeropuerto de Charleroi; dos heridos leves\nRTBF: https://www.rtbf.be/article/s-il-y-en-a-un-je-lui-roule-dessus-un-conducteur-force-le-barrage-filtrant-l-acces-a-l-aeroport-de-charleroi-deux-blesses-legers-11835298\n\nEnlace en la bio a cada noticia.\nTitulares y frases traducidos automáticamente. El texto que vale es el del medio.\n\nCuenta no oficial.",
+   "date": "2026-12-28",
+   "digest": [
+    {
+     "title": "El autobús y el tranvía subirán de precio a partir del 1 de febrero: aumentan los precios de los billetes y los abonos para mayores de 65 años, pero no los de los abonos mensuales",
+     "text": "A partir de febrero, los billetes de autobús y tranvía en Flandes volverán a subir un poco en la mayoría de los casos.",
+     "source": "VRT NWS",
+     "lang": "nl",
+     "url": "https://vrtnws.be/p.oLqA9jXG6"
+    },
+    {
+     "title": "Diegem Cross, listo para su 50.ª edición, con el «ídolo del público» Wout Van Aert en la salida: «La venta de entradas va como la seda»",
+     "text": "Diegem (Machelen) se prepara para la carrera de cross nocturna del miércoles, una cita fija a finales de año.",
+     "source": "VRT NWS",
+     "lang": "nl",
+     "url": "https://vrtnws.be/p.w70dMY98J"
+    },
+    {
+     "title": "Cómo Bélgica eliminó 1.763 municipios de un solo golpe",
+     "text": "Hace cincuenta años, una fusión forzosa redibujó el mapa local del país durante la noche, a pesar de las protestas, la resistencia política y las consecuencias duraderas que aún hoy son visibles.",
+     "source": "The Brussels Times",
+     "lang": "en",
+     "url": "https://www.brusselstimes.com/belgium/2466114/how-belgium-wiped-out-1763-communes-in-one-fell-sweep/"
+    },
+    {
+     "title": "Un empleado de la NMBS/SNCB resulta gravemente herido tras ser atropellado por un tren en Amberes",
+     "text": "Un trabajador de la NMBS/SNCB resultó gravemente herido tras ser atropellado por un tren durante la noche en la estación de clasificación de Antwerp-Schijnpoort.",
+     "source": "The Brussels Times",
+     "lang": "en",
+     "url": "https://www.brusselstimes.com/belgium/2466116/nmbs-sncb-employee-seriously-injured-after-being-struck-by-train-in-antwerp/"
+    },
+    {
+     "title": "«Si hay alguno, lo atropello»: un conductor fuerza el control que bloquea el acceso al aeropuerto de Charleroi; dos heridos leves",
+     "text": "",
+     "source": "RTBF",
+     "lang": "fr",
+     "url": "https://www.rtbf.be/article/s-il-y-en-a-un-je-lui-roule-dessus-un-conducteur-force-le-barrage-filtrant-l-acces-a-l-aeroport-de-charleroi-deux-blesses-legers-11835298"
+    }
+   ],
+   "message_id": 383,
+   "auto_at": "2026-12-28T21:00:00+01:00"
+  }
+ },
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
@@ -646,6 +690,6 @@
  "story_jobs": {},
  "x_error": null,
  "x_since": "2135359713961243082",
- "digest_last": "2026-12-27",
+ "digest_last": "2026-12-28",
  "x_next": 1798491776
 }
