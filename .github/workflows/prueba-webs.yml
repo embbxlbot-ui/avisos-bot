@@ -1,0 +1,17 @@
+name: prueba de webs
+on:
+  push:
+    branches: [claude/project-thread-vxeade]
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        maquina: [1, 2, 3]   # cada una sale con una dirección distinta
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests && python pruebas/webs.py
