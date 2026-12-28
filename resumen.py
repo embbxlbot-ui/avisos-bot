@@ -126,7 +126,11 @@ def same_story(a, b):
     x, y = ({w for w in re.findall(r"\w+", t.lower()) if len(w) > 3} for t in (a, b))
     common = len(x & y)
     share = common / min(len(x), len(y)) if x and y else 0
-    return share >= 0.5 or common >= 3 and share >= 0.4
+    if share >= 0.5 or common >= 3 and share >= 0.4:
+        return True
+    # el mismo lugar y otras dos palabras de peso, contado con frases distintas
+    place = topic(" ".join(re.findall(r"(?<=\s)[A-ZÁÉÍÓÚÑ]\w{3,}", a))) & topic(" ".join(re.findall(r"(?<=\s)[A-ZÁÉÍÓÚÑ]\w{3,}", b)))
+    return bool(place) and len(topic(a) & topic(b)) >= 3
 
 
 def topic(text):
