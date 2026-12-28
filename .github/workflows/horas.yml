@@ -1,0 +1,21 @@
+name: Análisis de horarios
+on:
+  push:
+    branches: ["claude/project-thread-mmuwp2"]
+    paths: ["horas.py", ".github/workflows/horas.yml"]
+permissions:
+  contents: read
+jobs:
+  horas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q requests && python horas.py
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
