@@ -1,5 +1,38 @@
 [
  {
+  "date": "2026-12-28",
+  "news": [
+   {
+    "title": "El transporte de Bruselas es gratis en Nochevieja de 0:00 a 5:30",
+    "text": "El metro y el tranvía circulan hasta las 2:30 y los Noctis hasta las 5:30.",
+    "source": "The Brussels Times",
+    "lang": "en",
+    "url": "https://www.brusselstimes.com/brussels/2465812/brussels-expands-public-transport-and-makes-it-free-on-new-years-eve/"
+   },
+   {
+    "title": "Llega el frío: entre 0 y 5 °C desde el jueves",
+    "text": "Puede nevar en las Ardenas y habrá riesgo de hielo en las carreteras.",
+    "source": "The Brussels Times",
+    "lang": "en",
+    "url": "https://www.brusselstimes.com/brussels-2/2465701/little-snow-on-the-way-as-belgium-braces-for-a-colder-end-of-the-year/"
+   },
+   {
+    "title": "Más inspecciones a las tiendas que no aceptan efectivo",
+    "text": "Unas 14 al día. Las multas empiezan en 260 €.",
+    "source": "The Brussels Times",
+    "lang": "en",
+    "url": "https://www.brusselstimes.com/belgium/2463102/hypocritical-belgium-cracks-down-on-shops-refusing-cash-payments/"
+   },
+   {
+    "title": "Plaisirs d'Hiver quiere limitar los carteles hechos con IA",
+    "text": "Será el año que viene, tras las quejas de este año.",
+    "source": "VRT NWS",
+    "lang": "nl",
+    "url": "https://vrtnws.be/p.0YpGA80bA"
+   }
+  ]
+ },
+ {
   "date": "2026-12-27",
   "news": [
    {
