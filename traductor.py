@@ -17,7 +17,7 @@ RULES = [
     "Bruselas, Bélgica, Flandes, Valonia, Amberes, Gante, Lieja, Brujas, Lovaina, París.",
     "Translate job titles and common nouns: primer ministro, alcalde, policía, gobierno flamenco.",
     "Translate the full meaning. Do not summarise, omit or add information.",
-    "Overnight means 'durante la noche', never 'de la noche a la mañana'.",
+    "Overnight means 'durante la noche' for something that happened at night, and 'de la noche a la mañana' only for a sudden change.",
     "Use respectful, neutral Spanish about people of any origin, religion, gender, orientation or disability, without changing "
     "the facts: 'persona migrante', 'en situación irregular' (never 'ilegal' for a person), 'persona con discapacidad', "
     "'persona sin hogar'. Keep quoted words as they are.",

@@ -89,6 +89,9 @@ def has(word, text):
     return re.search(rf"(?<!\w){re.escape(word.rstrip('*'))}{end}", text) is not None
 
 
+QUOTE = r"""(?<!\w)['‘"“«](.+?)['’"”»](?!\w)"""
+
+
 def singles_out(text, cfg):
     """True si une un delito o un suceso con el origen, la religión o la identidad de alguien.
 
@@ -96,7 +99,7 @@ def singles_out(text, cfg):
     Las que hablan de racismo o de discriminación sí entran. Tampoco entran las citas sobre un grupo:
     al traducirlas se pueden suavizar o endurecer, y serían palabras que nadie ha dicho."""
     r = cfg["respeto"]
-    quotes = re.findall(r"""(?<!\w)['‘"“«](.+?)['’"”»](?!\w)""", text)
+    quotes = re.findall(QUOTE, text)
     if any(has(w, q) for q in quotes for w in r["grupos"]):
         return True
     return (any(has(w, text) for w in r["grupos"]) and any(has(w, text) for w in r["delitos"])
@@ -113,13 +116,16 @@ def score(item, cfg):
     useful = cfg["temas"]["4"] + cfg["temas"]["2"]   # transporte, huelgas, avisos y Bruselas
     if any(has(w, text) for w in cfg["sucesos"]) and not item["local"] and not any(has(w, text) for w in useful):
         return 0   # un suceso de otra ciudad no interesa en Bruselas
+    # lo que va entre comillas no cuenta para el tema: "loopt als een trein" no habla de trenes
+    title, text = (re.sub(QUOTE, " ", t) for t in (title, text))
     points = 0
     for weight, words in cfg["temas"].items():
         if any(has(w, title) for w in words):
             points += int(weight)
         elif any(has(w, text) for w in words):
             points += int(weight) / 2
-    return points + (1 if points and item["local"] else 0)
+    local = item["local"] or has("bruxell*", title) or has("brussel*", title)
+    return points + (1 if points and local else 0)
 
 
 def same_story(a, b):

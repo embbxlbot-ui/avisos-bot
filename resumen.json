@@ -108,7 +108,8 @@
    "banken",
    "météo",
    "weather",
-   "weer",
+   "weerbericht",
+   "weersverwachting*",
    "mild and dry"
   ],
   "2": [
@@ -437,6 +438,8 @@
   "cyclisme",
   "cycling",
   "veldrit",
+  "cross",
+  "avondcross",
   "wielren*",
   "tennis",
   "horoscope",
