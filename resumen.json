@@ -151,6 +151,25 @@
    "prijs"
   ]
  },
+ "sucesos": [
+  "brand",
+  "woningbrand",
+  "fire",
+  "incendie",
+  "cannabis*",
+  "gewond*",
+  "brandwonden",
+  "injured",
+  "blessé",
+  "overlijden",
+  "dood",
+  "steekpartij",
+  "stabbing",
+  "ongeval",
+  "inbraak",
+  "burglary",
+  "cambriolage"
+ ],
  "fuera": [
   "football",
   "voetbal",
