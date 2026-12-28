@@ -88,10 +88,26 @@ def has(word, text):
     return re.search(rf"(?<!\w){re.escape(word.rstrip('*'))}{end}", text) is not None
 
 
+def singles_out(text, cfg):
+    """True si une un delito o un suceso con el origen, la religión o la identidad de alguien.
+
+    La noticia se deja fuera en vez de reescribirla, porque los datos del medio no se cambian.
+    Las que hablan de racismo o de discriminación sí entran. Tampoco entran las citas sobre un grupo:
+    al traducirlas se pueden suavizar o endurecer, y serían palabras que nadie ha dicho."""
+    r = cfg["respeto"]
+    quotes = re.findall(r"""(?<!\w)['‘"“«](.+?)['’"”»](?!\w)""", text)
+    if any(has(w, q) for q in quotes for w in r["grupos"]):
+        return True
+    return (any(has(w, text) for w in r["grupos"]) and any(has(w, text) for w in r["delitos"])
+            and not any(has(w, text) for w in r["discriminacion"]))
+
+
 def score(item, cfg):
     """Utilidad de la noticia. 0 si no trata de ningún tema de la lista."""
     title, text = item["title"].lower(), f"{item['title']} {item['phrase']}".lower()
     if any(has(w, text) for w in cfg["fuera"]):
+        return 0
+    if singles_out(text, cfg):
         return 0
     useful = cfg["temas"]["4"] + cfg["temas"]["2"]   # transporte, huelgas, avisos y Bruselas
     if any(has(w, text) for w in cfg["sucesos"]) and not item["local"] and not any(has(w, text) for w in useful):
