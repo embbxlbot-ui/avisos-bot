@@ -150,6 +150,8 @@ def load_state():
     state.setdefault("queue_done", [])  # publicaciones de cola.json ya hechas o abandonadas
     for old in ("x_read", "x_down", "x_last"):  # de versiones anteriores
         state.pop(old, None)
+    for item in state["pending"].values():
+        item["caption"] = drop_copy_link(item["caption"])
     state.setdefault("last", {})      # última propuesta de cada fuente con min_days
     return state
 
@@ -246,8 +248,26 @@ def save_news(item):
 
 def link_from_caption(caption):
     """Título, enlace y fuente de un aviso del bot, sacados del pie de foto. None si no es un aviso."""
+    title = caption.split("\n")[0]
     m = re.search(r"(?:Más información|También puedes copiarlo de aquí): (\S+)\nFuente: (.+)", caption)
-    return (caption.split("\n")[0], m.group(1), m.group(2)) if m else None
+    if m:   # publicaciones hasta el 28 dic 2026, que llevaban la dirección en el texto
+        return title, m.group(1), m.group(2)
+    m = re.search(r"Enlace en la bio\.\nFuente: (.+)", caption)
+    if not m:
+        return None
+    source = m.group(1).strip()
+    for x in load_links():   # la dirección está en la página de la bio
+        if x["source"] == source and " ".join(title.split()).startswith(x["title"].rstrip("…")):
+            return title, x["url"], source
+    for src in SOURCES:
+        if src["name"] == source:
+            return title, src.get("link") or src["url"], source
+    return None
+
+
+def drop_copy_link(caption):
+    """Quita "También puedes copiarlo de aquí: ..." de los textos preparados antes del 28 dic 2026."""
+    return re.sub(r" También puedes copiarlo de aquí: \S+", "", caption)
 
 
 def clean_url(url):
@@ -1390,7 +1410,7 @@ def propose(src, item, state):
             drop_pending(state, old)
     render_card(src["name"], title, jpg, src.get("tag", "Aviso"), summary, link)
     body = f"\n\n{summary}" if summary else ""
-    caption = f"{title}{body}{original}\n\nEnlace en la bio. También puedes copiarlo de aquí: {link}\nFuente: {src['name']}" + DISCLAIMER
+    caption = f"{title}{body}{original}\n\nEnlace en la bio.\nFuente: {src['name']}" + DISCLAIMER
     new = {"caption": caption, "link": [title, link, src["name"]], "date": date.today().isoformat(),
            "src": src["id"], "key": item["link"]}
     if is_urgent(src, item["title"]):
