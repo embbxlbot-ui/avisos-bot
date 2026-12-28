@@ -439,6 +439,22 @@ def ig_get(path, fields):
     return requests.get(f"{IG_API}/{path}", params={"fields": fields, "access_token": IG_TOKEN}, timeout=30).json()
 
 
+def check_token(state):
+    """Avisa por Telegram, una vez al día, si Instagram ya no acepta la clave de acceso."""
+    try:
+        error = ig_get("me", "user_id").get("error") or {}
+    except Exception:
+        return   # un corte de red no dice nada de la clave
+    today = datetime.now(TIMEZONE).date().isoformat()
+    if error.get("code") != 190:
+        state.pop("token_notice", None)
+    elif state.get("token_notice") != today:
+        say("⚠️ Instagram ya no acepta la clave de acceso, así que no se puede publicar nada. "
+            "Genera un token nuevo en Meta y guárdalo en GitHub, en el secreto IG_TOKEN:\n"
+            f"https://github.com/{REPO}/settings/secrets/actions/IG_TOKEN")
+        state["token_notice"] = today
+
+
 def create_container(image_url, caption="", **extra):
     """Prepara la publicación en Instagram sin publicarla todavía.
     Con media_type="STORIES" prepara una story, que no lleva texto."""
@@ -1829,6 +1845,7 @@ def main():
     unos minutos. Si hay actividad, alarga la escucha para que los botones respondan al momento."""
     limit = time.time() + MAX_MINUTES * 60
     state = load_state()
+    check_token(state)
     share_stories(state)
     read_all_updates(state)
     purge_pending(state)

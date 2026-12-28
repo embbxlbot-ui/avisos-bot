@@ -1,9 +1,8 @@
 name: Renovar token de Instagram
 
 # El token dura 60 días. Se renueva cada semana, así que un fallo suelto no lo deja caducar.
+# Lo lanza reloj.yml cuando han pasado 7 días: el horario de GitHub se salta arranques.
 on:
-  schedule:
-    - cron: "23 9 * * 1"      # lunes
   workflow_dispatch:
 
 permissions: {}
