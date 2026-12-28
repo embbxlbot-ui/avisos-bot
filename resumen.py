@@ -8,7 +8,7 @@ se encarga bot.py, y solo si "activo" es true.
 Para ver una muestra sin publicar: python resumen.py   (deja resumen-muestra.jpg y .txt)
 """
 import calendar, html, json, os, pathlib, re, warnings
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import feedparser
@@ -20,6 +20,7 @@ from traductor import deepl
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 CONFIG = pathlib.Path("resumen.json")
+NEWS = pathlib.Path("noticias.json")   # lo ya publicado, lo escribe bot.py
 TIMEZONE = ZoneInfo("Europe/Brussels")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; avisos-bot/1.0)"}
 MONTHS = ("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre").split()
@@ -112,6 +113,34 @@ def same_story(a, b):
     return share >= 0.5 or common >= 3 and share >= 0.4
 
 
+def topic(text):
+    """Las palabras que dicen de qué va un titular, sin género ni número y sin las que salen en todos."""
+    words = {w[:5] for w in re.findall(r"[^\W\d]+", text.lower()) if len(w) > 3}
+    if words & {"penit", "prisi"}:   # cárcel, prisión y personal penitenciario son el mismo asunto
+        words = words - {"penit", "prisi"} | {"cárce"}
+    return words - {"bruse", "bélgi", "belga", "sobre", "desde", "hasta", "entre", "según", "tras", "para", "está", "será"}
+
+
+def past_news(cfg, today):
+    """Lo que ya salió en los resúmenes de los últimos días."""
+    since = (today - timedelta(days=cfg["dias_sin_repetir"])).isoformat()
+    days = json.loads(NEWS.read_text(encoding="utf-8")) if NEWS.exists() else []
+    return [n for d in days if since <= d["date"] < today.isoformat() for n in d["news"]]
+
+
+def already_told(item, past, cfg):
+    """True si la noticia ya salió otro día y el titular nuevo no trae un cambio importante."""
+    title, new = item["es"].lower(), topic(item["es"])
+    for old in past:
+        before = topic(old["title"])
+        common = len(new & before)
+        same = common >= 3 and common / min(len(new), len(before)) >= 0.4
+        if (same or item["link"] == old["url"]) and not any(
+                has(w, title) and not has(w, old["title"].lower()) for w in cfg["cambios"]):
+            return True
+    return False
+
+
 def choose(cfg, today):
     """Las noticias del resumen, ya traducidas, de la más útil a la menos."""
     news = []
@@ -125,7 +154,7 @@ def choose(cfg, today):
     for item in news:
         item["score"] = score(item, cfg)
     news = sorted((n for n in news if n["score"] >= 2), key=lambda n: (n["score"], n["when"]), reverse=True)
-    chosen, per_source = [], {}
+    chosen, per_source, past = [], {}, past_news(cfg, today)
     for item in news[:20]:   # tope de traducciones al día
         if len(chosen) >= cfg["maximo"]:
             break
@@ -133,6 +162,9 @@ def choose(cfg, today):
             continue
         item["es"] = deepl(item["title"], item["lang"])
         if not item["es"] or any(same_story(item["es"], c["es"]) for c in chosen):
+            continue
+        if already_told(item, past, cfg):
+            print(f"[resumen] ya salió otro día: {item['es']}")
             continue
         item["phrase"] = item["phrase"] or page_phrase(item["link"])
         item["phrase_es"] = deepl(item["phrase"], item["lang"]) if item["phrase"] else ""
