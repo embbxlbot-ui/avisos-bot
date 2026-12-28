@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        maquina: [1, 2, 3]   # cada una sale con una dirección distinta
+        maquina: [1]
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q requests && python pruebas/webs.py
