@@ -604,10 +604,26 @@
    "https://x.com/IC_Bruselas/status/2115790763158028771",
    "https://x.com/IC_Bruselas/status/2115428378404614144",
    "https://x.com/CGEspBruselas/status/2115360728194396634",
-   "https://x.com/IC_Bruselas/status/2115065988290949581"
+   "https://x.com/IC_Bruselas/status/2115065988290949581",
+   "https://x.com/IC_Bruselas/status/2137881341438091307",
+   "https://x.com/IC_Bruselas/status/2137881341438091307"
   ]
  },
- "pending": {},
+ "pending": {
+  "2137881341438091307": {
+   "caption": "🌎 Coloquio sobre el escritor, filólogo y ensayista dominicano, Pedro Henríquez Ureña (1884-1946), que hizo de la cultura un puente entre América y Europa, entre tradiciones y sensibilidades.\n\n📅 Miércoles 3 de febrero, 18:00 h\n🎟️https://bit.ly/3YdLMCm\n\nEnlace en la bio. Tweet original: https://x.com/IC_Bruselas/status/2137881341438091307\nFuente: @IC_Bruselas en X\n\nℹ️ Cuenta no oficial. Contenido compartido de fuentes oficiales; no nos responsabilizamos de cambios o información desactualizada. Confirma siempre en los canales oficiales.",
+   "tweet": "2137881341438091307",
+   "link": [
+    "🌎 Coloquio sobre el escritor, filólogo y ensayista dominicano, Pedro Henríquez Ureña (1884-1946), que hizo de la cultura un puente entre América y Europa, entre tradiciones y sensibilidades.",
+    "https://x.com/IC_Bruselas/status/2137881341438091307",
+    "@IC_Bruselas en X",
+    "es"
+   ],
+   "date": "2026-12-29",
+   "message_id": 388,
+   "auto_at": "2026-12-29T18:12:34+00:00"
+  }
+ },
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
@@ -652,11 +668,8 @@
  ],
  "queue_last": "2026-12-29T10:42:02+00:00",
  "story_jobs": {},
- "x_error": {
-  "since": 1798528561,
-  "told": false
- },
- "x_since": "2135359713961243082",
+ "x_error": null,
+ "x_since": "2137881341438091307",
  "digest_last": "2026-12-28",
- "x_next": 1798559308
+ "x_next": 1798569745
 }
