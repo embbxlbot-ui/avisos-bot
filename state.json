@@ -607,7 +607,19 @@
    "https://x.com/IC_Bruselas/status/2115065988290949581"
   ]
  },
- "pending": {},
+ "pending": {
+  "correccion-de-lijn": {
+   "caption": "Corrección. La subida del autobús y el tranvía es de De Lijn, en Flandes. Los precios suben el 1 de febrero de 2027, un 4,4 % de media. Los abonos mensuales no cambian.\n\nSentimos si ha habido alguna confusión con la STIB, la empresa de Bruselas. Estamos revisando nuestro sistema de traducciones para que esto no vuelva a pasar.\n\nMuchas gracias por la confianza y por el apoyo que ha tenido la cuenta estos días. Os deseamos un buen final de año.\n\nFuente: VRT NWS. Enlace en la bio. Cuenta no oficial.",
+   "date": "2026-12-29",
+   "queue": true,
+   "link": [
+    "Corrección: la subida del autobús y el tranvía es de De Lijn, en Flandes",
+    "https://vrtnws.be/p.oLqA9jXG6",
+    "VRT NWS"
+   ],
+   "creation_id": "18143675278756209"
+  }
+ },
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
