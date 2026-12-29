@@ -609,62 +609,7 @@
    "https://x.com/IC_Bruselas/status/2137881341438091307"
   ]
  },
- "pending": {
-  "resumen-2026-12-29": {
-   "caption": "Noticias de hoy en Bruselas y Bélgica, 29 de diciembre\n\nLimburgo: la zona policial CARMA prohíbe los fuegos artificiales en todos sus municipios\nLa policía ha lanzado una campaña para avisar a familias y jóvenes de los peligros.\nVRT NWS: https://vrtnws.be/p.Yb5W1y3lD\n\nLos sindicatos policiales retiran el preaviso de huelga para la semana de Año Nuevo\nNo se ha autorizado el uso de armas «de letalidad reducida» en Nochevieja.\nRTBF: https://www.rtbf.be/article/utilisation-d-armes-a-letalite-reduite-l-autorisation-n-a-pas-ete-donnee-le-preavis-de-greve-est-leve-11835677\n\nLa policía ferroviaria de Bruselas prueba el uso de cámaras corporales\nEs un proyecto piloto para evaluarlas en condiciones reales.\nRTBF: https://www.rtbf.be/article/bruxelles-la-police-des-chemins-de-fer-equipee-de-bodycams-dans-le-cadre-d-un-projet-pilote-11835638\n\nEnlace en la bio a cada noticia.\nTitulares y frases traducidos automáticamente. El texto que vale es el del medio.\n\nCuenta no oficial.",
-   "date": "2026-12-29",
-   "digest": [
-    {
-     "title": "Limburgo: la zona policial CARMA prohíbe los fuegos artificiales en todos sus municipios",
-     "text": "La policía ha lanzado una campaña para avisar a familias y jóvenes de los peligros.",
-     "source": "VRT NWS",
-     "lang": "nl",
-     "url": "https://vrtnws.be/p.Yb5W1y3lD"
-    },
-    {
-     "title": "Los sindicatos policiales retiran el preaviso de huelga para la semana de Año Nuevo",
-     "text": "No se ha autorizado el uso de armas «de letalidad reducida» en Nochevieja.",
-     "source": "RTBF",
-     "lang": "fr",
-     "url": "https://www.rtbf.be/article/utilisation-d-armes-a-letalite-reduite-l-autorisation-n-a-pas-ete-donnee-le-preavis-de-greve-est-leve-11835677"
-    },
-    {
-     "title": "La policía ferroviaria de Bruselas prueba el uso de cámaras corporales",
-     "text": "Es un proyecto piloto para evaluarlas en condiciones reales.",
-     "source": "RTBF",
-     "lang": "fr",
-     "url": "https://www.rtbf.be/article/bruxelles-la-police-des-chemins-de-fer-equipee-de-bodycams-dans-le-cadre-d-un-projet-pilote-11835638"
-    }
-   ],
-   "original": {
-    "https://vrtnws.be/p.Yb5W1y3lD": {
-     "title": "Vuurwerkverbod in politiezone CARMA: politie spreekt ouders en jongeren aan op gevaren",
-     "lead": "Vanaf dit jaar geldt in alle gemeenten van politiezone CARMA een algemeen vuurwerkverbod. De afgelopen jaren stapten steeds meer Limburgse gemeenten over op een vuurwerkverbod. CARMA lanceert nu een campagne op sociale media, waarin ze ouders en jongeren aanspreekt om hen te waarschuwen voor de gevaren van vuurwerk."
-    },
-    "https://www.brusselstimes.com/eu-affairs/2467003/von-der-leyen-urges-calm-after-us-strikes-in-cuba-warns-of-escalation-risks/": {
-     "title": "Von der Leyen urges calm after US strikes in Cuba, warns of escalation risks",
-     "lead": "The European Commission demands restraint after US military strikes in Cuba, urging a diplomatic path and adherence to international law."
-    },
-    "https://www.rtbf.be/article/utilisation-d-armes-a-letalite-reduite-l-autorisation-n-a-pas-ete-donnee-le-preavis-de-greve-est-leve-11835677": {
-     "title": "Utilisation d’armes \"à létalité réduite\" : l’autorisation n'a pas été donnée, le préavis de grève est levé",
-     "lead": "Le préavis de grève déposé par les syndicats pour d’éventuelles actions la semaine du Nouvel An est levé. En..."
-    },
-    "https://vrtnws.be/p.M9mllpVKp": {
-     "title": "Bestuurder die inreed op actie van politievakbonden bij luchthaven van Charleroi, is vrijgelaten onder voorwaarden",
-     "lead": "De bestuurder die gisteren inreed op een filterblokkade van de politievakbonden bij de luchthaven van Charleroi en daarbij 2 personen verwondde, is vrijgelaten onder voorwaarden. Hij werd voorgeleid bij de onderzoeksrechter voor poging tot doodslag."
-    },
-    "https://www.rtbf.be/article/bruxelles-la-police-des-chemins-de-fer-equipee-de-bodycams-dans-le-cadre-d-un-projet-pilote-11835638": {
-     "title": "Bruxelles : la police des chemins de fer équipée de bodycams dans le cadre d’un projet pilote",
-     "lead": "Cette première phase permettra d'évaluer l'utilisation des caméras en conditions réelles et de confirmer le bon..."
-    }
-   },
-   "message_id": 392,
-   "auto_at": "2026-12-29T21:00:00+01:00",
-   "reviewed": true,
-   "image": "resumen-2026-12-29-revisado",
-   "creation_id": "18143747428756209"
-  }
- },
+ "pending": {},
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
@@ -675,7 +620,8 @@
   "resumen-2026-12-27",
   "resumen-2026-12-28",
   "correccion-de-lijn",
-  "2137881341438091307"
+  "2137881341438091307",
+  "resumen-2026-12-29"
  ],
  "queue_done": [
   "cola-vivencia-2027",

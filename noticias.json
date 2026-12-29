@@ -1,5 +1,31 @@
 [
  {
+  "date": "2026-12-29",
+  "news": [
+   {
+    "title": "Limburgo: la zona policial CARMA prohíbe los fuegos artificiales en todos sus municipios",
+    "text": "La policía ha lanzado una campaña para avisar a familias y jóvenes de los peligros.",
+    "source": "VRT NWS",
+    "lang": "nl",
+    "url": "https://vrtnws.be/p.Yb5W1y3lD"
+   },
+   {
+    "title": "Los sindicatos policiales retiran el preaviso de huelga para la semana de Año Nuevo",
+    "text": "No se ha autorizado el uso de armas «de letalidad reducida» en Nochevieja.",
+    "source": "RTBF",
+    "lang": "fr",
+    "url": "https://www.rtbf.be/article/utilisation-d-armes-a-letalite-reduite-l-autorisation-n-a-pas-ete-donnee-le-preavis-de-greve-est-leve-11835677"
+   },
+   {
+    "title": "La policía ferroviaria de Bruselas prueba el uso de cámaras corporales",
+    "text": "Es un proyecto piloto para evaluarlas en condiciones reales.",
+    "source": "RTBF",
+    "lang": "fr",
+    "url": "https://www.rtbf.be/article/bruxelles-la-police-des-chemins-de-fer-equipee-de-bodycams-dans-le-cadre-d-un-projet-pilote-11835638"
+   }
+  ]
+ },
+ {
   "date": "2026-12-28",
   "news": [
    {
