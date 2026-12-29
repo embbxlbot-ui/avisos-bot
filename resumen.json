@@ -170,6 +170,11 @@
  ],
  "respeto": {
   "grupos": [
+   "dakloz*",
+   "thuisloz*",
+   "sans-abri*",
+   "homeless",
+   "rough sleeper*",
    "migrant*",
    "immigr*",
    "immigré*",
@@ -272,6 +277,8 @@
    "lesbi*"
   ],
   "delitos": [
+   "overlast",
+   "nuisance*",
    "arrêté*",
    "interpell*",
    "arrest*",
@@ -344,6 +351,58 @@
    "haatspraak",
    "haine",
    "unia"
+  ]
+ },
+ "ambito": {
+  "empresas": {
+   "De Lijn, en Flandes": [
+    "de lijn"
+   ],
+   "TEC, en Valonia": [
+    "tec",
+    "letec"
+   ],
+   "STIB, en Bruselas": [
+    "stib",
+    "mivb"
+   ],
+   "SNCB": [
+    "sncb",
+    "nmbs"
+   ]
+  },
+  "regiones": {
+   "En Flandes": [
+    "vlaanderen",
+    "vlaams*",
+    "flanders",
+    "flemish",
+    "flandre",
+    "flamand*"
+   ],
+   "En Valonia": [
+    "wallonië",
+    "waals*",
+    "wallonia",
+    "walloon*",
+    "wallonie",
+    "wallon*"
+   ]
+  },
+  "sin_etiqueta": [
+   "brussel*",
+   "bruxell*",
+   "belg*"
+  ],
+  "dudosas": [
+   "bus",
+   "tram",
+   "metro",
+   "métro",
+   "public transport",
+   "openbaar vervoer",
+   "transports publics",
+   "transports en commun"
   ]
  },
  "sucesos": [
