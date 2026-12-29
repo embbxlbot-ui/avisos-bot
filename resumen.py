@@ -77,6 +77,7 @@ def read_feed(src, today):
         if when.date() != today:
             continue
         news.append({"title": plain(e["title"]), "phrase": first_sentence(plain(e.get("summary"))),
+                     "lead": plain(e.get("summary")),
                      "link": e["link"], "source": src["nombre"], "lang": src["idioma"],
                      "local": src.get("local", False), "when": when.isoformat()})
     return news
@@ -148,6 +149,43 @@ def past_news(cfg, today):
     return [n for d in days if since <= d["date"] < today.isoformat() for n in d["news"]]
 
 
+DATES = ("Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|"
+         "September|October|November|December|New|Year|Years|Eve|Christmas")   # en inglés van con mayúscula
+
+
+def whose(item, cfg):
+    """La empresa o la región de la que habla la noticia, si el titular no la dice.
+
+    Sin eso, una subida de De Lijn en Flandes se lee en Bruselas como una subida de la STIB.
+    Devuelve el texto que va delante del titular, "" si no hace falta y None si no se puede saber."""
+    title = item["title"].lower()
+    lead = f"{item.get('lead') or ''} {item['phrase']}".lower()
+    where = cfg["ambito"]
+    if any(has(w, title) for words in where["empresas"].values() for w in words):
+        return ""
+    names = [k for k, words in where["empresas"].items() if any(has(w, lead) for w in words)]
+    if names:
+        return names[0] if len(names) == 1 else " y ".join(", ".join(n.split(",")[0] for n in names).rsplit(", ", 1))
+    places = [w for words in where["regiones"].values() for w in words] + where["sin_etiqueta"]
+    if re.search(rf"\s(?!(?:{DATES})\b)[A-ZÀ-Þ]\w{{2,}}", item["title"]) or any(has(w, title) for w in places):
+        return ""   # el titular ya nombra un sitio o a alguien
+    regions = [k for k, words in where["regiones"].items() if any(has(w, lead) for w in words)]
+    if any(has(w, lead) for w in where["sin_etiqueta"]):   # de Bruselas o de todo el país
+        return ""
+    if len(regions) == 1:
+        return regions[0]
+    return None if not regions and any(has(w, title) for w in where["dudosas"]) else ""
+
+
+def headline(prefix, title):
+    """'De Lijn, en Flandes: el autobús sube de precio'"""
+    if not prefix:
+        return title
+    if re.match(r"(El|La|Los|Las|Un|Una|Unos|Unas)\s", title):
+        title = title[0].lower() + title[1:]
+    return f"{prefix}: {title}"
+
+
 def already_told(item, past, cfg):
     """True si la noticia ya salió otro día y el titular nuevo no trae un cambio importante."""
     title, new = item["es"].lower(), topic(item["es"])
@@ -187,6 +225,11 @@ def choose(cfg, today):
             print(f"[resumen] ya salió otro día: {item['es']}")
             continue
         item["phrase"] = item["phrase"] or page_phrase(item["link"])
+        prefix = whose(item, cfg)
+        if prefix is None:
+            print(f"[resumen] no se sabe de qué empresa o región habla: {item['es']}")
+            continue
+        item["es"] = headline(prefix, item["es"])
         item["phrase_es"] = deepl(item["phrase"], item["lang"]) if item["phrase"] else ""
         per_source[item["source"]] = per_source.get(item["source"], 0) + 1
         chosen.append(item)

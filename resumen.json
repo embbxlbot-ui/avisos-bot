@@ -346,6 +346,58 @@
    "unia"
   ]
  },
+ "ambito": {
+  "empresas": {
+   "De Lijn, en Flandes": [
+    "de lijn"
+   ],
+   "TEC, en Valonia": [
+    "tec",
+    "letec"
+   ],
+   "STIB, en Bruselas": [
+    "stib",
+    "mivb"
+   ],
+   "SNCB": [
+    "sncb",
+    "nmbs"
+   ]
+  },
+  "regiones": {
+   "En Flandes": [
+    "vlaanderen",
+    "vlaams*",
+    "flanders",
+    "flemish",
+    "flandre",
+    "flamand*"
+   ],
+   "En Valonia": [
+    "wallonië",
+    "waals*",
+    "wallonia",
+    "walloon*",
+    "wallonie",
+    "wallon*"
+   ]
+  },
+  "sin_etiqueta": [
+   "brussel*",
+   "bruxell*",
+   "belg*"
+  ],
+  "dudosas": [
+   "bus",
+   "tram",
+   "metro",
+   "métro",
+   "public transport",
+   "openbaar vervoer",
+   "transports publics",
+   "transports en commun"
+  ]
+ },
  "sucesos": [
   "brand",
   "woningbrand",
