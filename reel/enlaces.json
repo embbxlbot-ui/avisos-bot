@@ -1,33 +1,33 @@
 {
- "date": "2026-12-27",
+ "date": "2026-12-29",
  "news": [
   {
-   "title": "Los patinetes eléctricos de alquiler desaparecen de Bruselas el 1 de enero",
-   "text": "Los patinetes propios se pueden seguir usando y las bicis compartidas continúan.",
+   "title": "Cómo cuidar a perros y gatos en Nochevieja",
+   "text": "Los fuegos artificiales asustan a los animales. Es mejor dejarlos en casa y con compañía, con las cortinas cerradas y música. En los 19 municipios de Bruselas los fuegos de particulares están prohibidos, con multas de hasta 500 euros.",
    "source": "The Brussels Times",
    "lang": "en",
-   "url": "https://www.brusselstimes.com/belgium/2464942/end-of-an-era-shared-e-scooters-to-leave-streets-of-brussels/"
+   "url": "https://www.brusselstimes.com/belgium/2466503/new-years-eve-in-brussels-how-to-keep-your-pets-calm-during-fireworks/"
   },
   {
-   "title": "El agua sube un 4,7 % en Bruselas en 2027",
-   "text": "Para una casa de dos personas con consumo medio son 17,45 € más al año.",
+   "title": "Sube la satisfacción con los trenes de la SNCB",
+   "text": "El 74 % de quienes viajan en tren le da al menos un 7 a la SNCB. En 2025 era el 67,8 %. La puntualidad es del 92,8 %, la mejor en veinte años.",
+   "source": "RTBF",
+   "lang": "fr",
+   "url": "https://www.rtbf.be/article/la-sncb-affiche-l-un-de-ses-meilleurs-scores-de-satisfaction-depuis-plus-de-dix-ans-11835570"
+  },
+  {
+   "title": "Flandes permitirá pasar la inspección del coche en garajes autorizados",
+   "text": "El Gobierno flamenco ha aprobado el proyecto, que todavía no se aplica. También podrán organizar exámenes de conducir más empresas, si cumplen los requisitos.",
    "source": "The Brussels Times",
    "lang": "en",
-   "url": "https://www.brusselstimes.com/belgium/2465070/water-bills-to-rise-by-almost-5-in-brussels/"
+   "url": "https://www.brusselstimes.com/belgium/2466896/flanders-to-let-approved-garages-carry-out-vehicle-inspections/"
   },
   {
-   "title": "La tasa de los vuelos de más de 500 km pasa de 5 a 7 € el 1 de enero",
-   "text": "La pagan las aerolíneas, que la repercuten en el billete.",
-   "source": "The Brussels Times",
-   "lang": "en",
-   "url": "https://www.brusselstimes.com/belgium/2465055/belgium-raises-airline-tax-for-long-haul-flights/"
-  },
-  {
-   "title": "3.025 personas corrieron la Manneken-Pis Corrida",
-   "text": "Hubo por primera vez una carrera para niños. Parte de lo recaudado va a Solidarité Grands Froids.",
+   "title": "El último episodio de Los Simpson empieza en Amberes",
+   "text": "Salen la Centraal Station, la Havenhuis y la Grote Markt. Para Robin Broos, experto en cine de la VRT, es un gran honor.",
    "source": "VRT NWS",
    "lang": "nl",
-   "url": "https://vrtnws.be/p.VLNZOyVjV"
+   "url": "https://vrtnws.be/p.dLRj3GyoY"
   }
  ]
 }

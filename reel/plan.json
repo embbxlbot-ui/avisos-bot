@@ -1,1 +1,6 @@
-{"estado": "publicar", "cuando": "2026-12-27T18:06:06+01:00", "video": "2026-12-27.mp4", "portada_ms": 2400}
+{
+ "estado": "borrador",
+ "cuando": "2026-12-29T20:30:00+01:00",
+ "video": "2026-12-29.mp4",
+ "portada_ms": 2400
+}

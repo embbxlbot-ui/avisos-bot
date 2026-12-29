@@ -3,7 +3,7 @@ name: Publicar reel
 # Solo arranca al cambiar reel/lanzar en esta rama. Corregir el texto o cancelar no lo arranca otra vez.
 on:
   push:
-    branches: ["claude/project-thread-6v7cdo"]
+    branches: ["claude/project-thread-b5vu23"]
     paths: ["reel/lanzar"]
 
 permissions:
