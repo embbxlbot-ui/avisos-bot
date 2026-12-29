@@ -1,0 +1,35 @@
+name: Revisar el resumen
+
+# Guarda la revisión del resumen de noticias. Sin ella, bot.py no lo publica solo.
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: "Revisión en JSON (ver revisar.py)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  guardar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 revisar.py
+        env:
+          REVISION: ${{ inputs.revision }}
+      - run: |
+          git config user.name "tweet2insta-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add revision.json
+          git diff --cached --quiet && exit 0
+          git commit -m "revisión del resumen"
+          for i in 1 2 3 4 5; do
+            git pull --rebase && git push && exit 0
+            sleep 3
+          done
+          exit 1

@@ -1158,7 +1158,7 @@ def publish_item(state, pid):
     """Publica una propuesta, por botón o sola. Devuelve el texto del resultado o lanza el error."""
     item = state["pending"][pid]
     if "creation_id" not in item:
-        url_img = image_url(pid)
+        url_img = image_url(item.get("image", pid))
         wait_until_online(url_img)
         item["creation_id"] = create_container(url_img, item["caption"])
         # se guarda antes de publicar: si el bot se corta, el siguiente sabe si llegó a salir
@@ -1484,12 +1484,14 @@ def send_proposal(state, pid, item, auto_at=None):
     local = auto_at.astimezone(TIMEZONE)
     when = (f"Se publicará sola el {local.day}/{local.month} a partir de las {local:%H:%M} "
             "si no la descartas.")
+    if "digest" in item and not item.get("reviewed"):
+        when = f"Saldrá solo a las {local:%H:%M} si no lo descartas y ya se han comparado los titulares con su fuente."
     text = f"{DRILL_ASK if item.get('manual') else when}\n\n{item['caption']}"
     keyboard = {"inline_keyboard": [[
         {"text": "✅ Publicar ya", "callback_data": f"ok:{pid}"},
         {"text": "❌ Descartar", "callback_data": f"no:{pid}"},
     ]]}
-    with open(IMG_DIR / f"{pid}.jpg", "rb") as f:
+    with open(IMG_DIR / f"{item.get('image', pid)}.jpg", "rb") as f:
         sent = tg("sendPhoto", files={"photo": f}, chat_id=ALLOWED_CHAT,
                   caption=text[:1000], reply_markup=json.dumps(keyboard))
     if item.get("message_id"):
@@ -1788,11 +1790,25 @@ def digest(state):
             print(f"[resumen] no se pudo preparar: {type(e).__name__}")
             return
 
-    if pid not in state["pending"] or pid in FAILED_NOW or not is_due(state["pending"][pid]):
+    if pid not in state["pending"] or pid in FAILED_NOW:
+        return
+    try:
+        reviewed = not cfg.get("revision") or already_out(state["pending"][pid]) or apply_review(state, pid)
+    except Exception as e:   # se reintenta en el siguiente arranque
+        print(f"[resumen] no se pudo aplicar la revisión: {type(e).__name__}")
+        reviewed = False
+    if pid not in state["pending"] or not is_due(state["pending"][pid]):
         return
     read_all_updates(state)   # un Descartar pulsado a tiempo cuenta aunque se lea ahora
     item = state["pending"].get(pid)
     if item is None or quota_full():
+        return
+    if not reviewed:
+        if not item.get("warned"):
+            item["warned"] = True
+            save_and_push(state, "resumen sin revisar")
+            say("El resumen no ha salido: falta comparar los titulares con su fuente. Si llega la revisión antes de las "
+                f"{cfg['tope']}, sale solo. También puedes publicarlo tú con el botón.", reply_to_message_id=item["message_id"])
         return
     try:
         result = publish_item(state, pid)
@@ -1803,6 +1819,41 @@ def digest(state):
         result = f"❌ No se pudo publicar el resumen.\n{explain(e)}"
     save_and_push(state, "resumen de noticias")
     say(result, reply_to_message_id=item["message_id"])
+
+
+def read_review():
+    """La última revisión subida a main (revision.json, la escribe revisar.yml), o {}."""
+    subprocess.run(["git", "fetch", "-q", "origin", "main"], check=True)
+    r = subprocess.run(["git", "show", "origin/main:revision.json"], capture_output=True, text=True)
+    return json.loads(r.stdout) if r.returncode == 0 else {}
+
+
+def apply_review(state, pid):
+    """Aplica al resumen la revisión de hoy: titulares corregidos y noticias quitadas. False si aún no hay revisión.
+    Solo vale si se han revisado todas las noticias que lleva."""
+    item = state["pending"][pid]
+    if item.get("reviewed"):
+        return True
+    review = read_review()
+    if review.get("date") != item["date"] or not {n["url"] for n in item["digest"]} <= set(review["reviewed"]):
+        return False
+    before = item["digest"]
+    news = [{**n, **review["changes"].get(n["url"], {})} for n in before if n["url"] not in review["remove"]]
+    if len(news) < 2:
+        drop_pending(state, pid)
+        save_and_push(state, "resumen retirado en la revisión")
+        say("Hoy no hay resumen de noticias: tras revisarlo quedaban menos de dos.")
+        return True
+    item["reviewed"] = True
+    if news != before:
+        rows = [{"es": n["title"], "phrase_es": n["text"], "source": n["source"], "link": n["url"]} for n in news]
+        day = date.fromisoformat(item["date"])
+        image = f"{pid}-revisado"   # otro nombre: con el mismo, Instagram podría recibir la imagen anterior
+        resumen.render(rows, day, IMG_DIR / f"{image}.jpg")
+        item.update(digest=news, caption=resumen.caption(rows, day), image=image)
+        send_proposal(state, pid, item, datetime.fromisoformat(item["auto_at"]))
+    save_and_push(state, "resumen revisado")
+    return True
 
 
 def prepare_digest(state, cfg, now, pid):
@@ -1820,7 +1871,8 @@ def prepare_digest(state, cfg, now, pid):
     auto_at = max(now.replace(hour=hour, minute=minute, second=0, microsecond=0), now + timedelta(minutes=30))
     item = {"caption": resumen.caption(news, now.date()), "date": today,
             "digest": [{"title": n["es"], "text": n["phrase_es"] or "", "source": n["source"],
-                        "lang": n["lang"], "url": n["link"]} for n in news]}
+                        "lang": n["lang"], "url": n["link"]} for n in news],
+            "original": {n["link"]: {"title": n["title"], "lead": (n.get("lead") or n["phrase"] or "")[:600]} for n in news}}
     send_proposal(state, pid, item, auto_at)
     state["pending"][pid] = item
     state["digest_last"] = today
