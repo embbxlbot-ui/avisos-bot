@@ -170,6 +170,11 @@
  ],
  "respeto": {
   "grupos": [
+   "dakloz*",
+   "thuisloz*",
+   "sans-abri*",
+   "homeless",
+   "rough sleeper*",
    "migrant*",
    "immigr*",
    "immigré*",
@@ -272,6 +277,8 @@
    "lesbi*"
   ],
   "delitos": [
+   "overlast",
+   "nuisance*",
    "arrêté*",
    "interpell*",
    "arrest*",
