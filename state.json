@@ -609,7 +609,73 @@
    "https://x.com/IC_Bruselas/status/2137881341438091307"
   ]
  },
- "pending": {},
+ "pending": {
+  "resumen-2026-12-30": {
+   "caption": "Noticias de hoy en Bruselas y Bélgica, 30 de diciembre\n\nLas tarifas de la empresa de transporte de Bruselas MIVB subirán el 1 de febrero\nA partir del 1 de febrero de 2027, subirán las tarifas de la empresa de transporte de Bruselas, MIVB.\nVRT NWS: https://vrtnws.be/p.dLR0D5m5e\n\n31 kilos de droga en una maleta llena de «chocolate» en el aeropuerto: absuelven a una estudiante de Lovaina acusada de ser traficante de drogas\nUna estudiante vietnamita de Lovaina ha sido absuelta por el Tribunal Correccional de Bruselas de los delitos relacionados con las drogas.\nVRT NWS: https://vrtnws.be/p.VLNwDlny6\n\nBruselas: algunos convoyes de bomberos contarán con escolta policial durante la Nochevieja\nRTBF: https://www.rtbf.be/article/bruxelles-certains-convois-de-pompiers-seront-escortes-par-la-police-lors-du-nouvel-an-11835888\n\nMal tiempo: catorce intervenciones de los bomberos en Bruselas a causa de las precipitaciones\nLas intervenciones se centraron en las vías públicas inundadas a causa de la obstrucción de los sumideros.\nRTBF: https://www.rtbf.be/article/intemperies-quatorze-interventions-des-pompiers-a-bruxelles-en-raison-des-precipitations-11835986\n\nEl BERD aborda la crisis energética de Moldavia y apoya a las empresas dirigidas por mujeres con préstamos de 10 millones de euros respaldados por la UE\nEl BERD intensifica su apoyo en Moldavia: las viviendas energéticamente eficientes y las empresas dirigidas por mujeres se beneficiarán de una financiación de 10 millones de euros respaldada por la UE y donantes noruegos.\nThe Brussels Times: https://www.brusselstimes.com/eu-affairs/2467870/ebrd-targets-moldovas-energy-crisis-womens-firms-with-e10m-eu-backed-loans/\n\nEnlace en la bio a cada noticia.\nTitulares y frases traducidos automáticamente. El texto que vale es el del medio.\n\nCuenta no oficial.",
+   "date": "2026-12-30",
+   "digest": [
+    {
+     "title": "Las tarifas de la empresa de transporte de Bruselas MIVB subirán el 1 de febrero",
+     "text": "A partir del 1 de febrero de 2027, subirán las tarifas de la empresa de transporte de Bruselas, MIVB.",
+     "source": "VRT NWS",
+     "lang": "nl",
+     "url": "https://vrtnws.be/p.dLR0D5m5e"
+    },
+    {
+     "title": "31 kilos de droga en una maleta llena de «chocolate» en el aeropuerto: absuelven a una estudiante de Lovaina acusada de ser traficante de drogas",
+     "text": "Una estudiante vietnamita de Lovaina ha sido absuelta por el Tribunal Correccional de Bruselas de los delitos relacionados con las drogas.",
+     "source": "VRT NWS",
+     "lang": "nl",
+     "url": "https://vrtnws.be/p.VLNwDlny6"
+    },
+    {
+     "title": "Bruselas: algunos convoyes de bomberos contarán con escolta policial durante la Nochevieja",
+     "text": "",
+     "source": "RTBF",
+     "lang": "fr",
+     "url": "https://www.rtbf.be/article/bruxelles-certains-convois-de-pompiers-seront-escortes-par-la-police-lors-du-nouvel-an-11835888"
+    },
+    {
+     "title": "Mal tiempo: catorce intervenciones de los bomberos en Bruselas a causa de las precipitaciones",
+     "text": "Las intervenciones se centraron en las vías públicas inundadas a causa de la obstrucción de los sumideros.",
+     "source": "RTBF",
+     "lang": "fr",
+     "url": "https://www.rtbf.be/article/intemperies-quatorze-interventions-des-pompiers-a-bruxelles-en-raison-des-precipitations-11835986"
+    },
+    {
+     "title": "El BERD aborda la crisis energética de Moldavia y apoya a las empresas dirigidas por mujeres con préstamos de 10 millones de euros respaldados por la UE",
+     "text": "El BERD intensifica su apoyo en Moldavia: las viviendas energéticamente eficientes y las empresas dirigidas por mujeres se beneficiarán de una financiación de 10 millones de euros respaldada por la UE y donantes noruegos.",
+     "source": "The Brussels Times",
+     "lang": "en",
+     "url": "https://www.brusselstimes.com/eu-affairs/2467870/ebrd-targets-moldovas-energy-crisis-womens-firms-with-e10m-eu-backed-loans/"
+    }
+   ],
+   "original": {
+    "https://vrtnws.be/p.dLR0D5m5e": {
+     "title": "Tarieven bij Brusselse vervoersmaatschappij MIVB stijgen op 1 februari",
+     "lead": "Vanaf 1 februari 2027 stijgen de tarieven van de Brusselse vervoersmaatschappij MIVB. Zowel individuele tickets als maand- en jaarabonnementen worden duurder. De prijs van de voordelige abonnementen voor jongeren en senioren blijft gelijk. Dat bevestigt de MIVB. De prijsverhoging was al aangekondigd naar aanleiding van de begroting van het Brussels Gewest en is dus het gevolg van een politieke beslissing van de Brusselse regering."
+    },
+    "https://vrtnws.be/p.VLNwDlny6": {
+     "title": "31 kilo drugs in koffer vol 'chocolade' op luchthaven: studente uit Leuven vrijgesproken als drugskoerier",
+     "lead": "Een Vietnamese studente uit Leuven is door de Brusselse correctionele rechtbank vrijgesproken voor drugsfeiten. Ze werd betrapt op de luchthaven van Zaventem met 31 kilogram drugs in haar koffer, maar dacht zelf dat het om chocolade ging. In VRT NWS Pano vertelde ze vorige maand hoe ze nietsvermoedend werd ingeschakeld als drugskoerier."
+    },
+    "https://www.rtbf.be/article/bruxelles-certains-convois-de-pompiers-seront-escortes-par-la-police-lors-du-nouvel-an-11835888": {
+     "title": "Bruxelles : certains convois de pompiers seront escortés par la police lors du Nouvel An",
+     "lead": "L’objectif est d’éviter que les pompiers soient victimes d’actes de violence, indique l’organisme régional chargé..."
+    },
+    "https://www.rtbf.be/article/intemperies-quatorze-interventions-des-pompiers-a-bruxelles-en-raison-des-precipitations-11835986": {
+     "title": "Intempéries : Quatorze interventions des pompiers à Bruxelles en raison des précipitations",
+     "lead": "Les interventions concernaient des voiries inondées à la suite de l'obstruction d'avaloirs. \"Nos équipes sont notamment..."
+    },
+    "https://www.brusselstimes.com/eu-affairs/2467870/ebrd-targets-moldovas-energy-crisis-womens-firms-with-e10m-eu-backed-loans/": {
+     "title": "EBRD targets Moldova’s energy crisis, women's firms with €10m EU-backed loans",
+     "lead": "EBRD steps up support in Moldova: energy-efficient housing & women-led firms to benefit from €10m financing backed by EU and Norwegian donors."
+    }
+   },
+   "message_id": 395,
+   "auto_at": "2026-12-30T21:00:00+01:00"
+  }
+ },
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
@@ -663,6 +729,6 @@
  "story_jobs": {},
  "x_error": null,
  "x_since": "2137881341438091307",
- "digest_last": "2026-12-29",
+ "digest_last": "2026-12-30",
  "x_next": 1798659612
 }
