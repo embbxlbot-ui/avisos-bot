@@ -1,5 +1,31 @@
 [
  {
+  "date": "2026-12-30",
+  "news": [
+   {
+    "title": "La STIB, en Bruselas, sube los precios el 1 de febrero de 2027",
+    "text": "Suben los billetes y los abonos mensuales y anuales. Los de jóvenes y mayores no cambian.",
+    "source": "VRT NWS",
+    "lang": "nl",
+    "url": "https://vrtnws.be/p.dLR0D5m5e"
+   },
+   {
+    "title": "Bruselas: la policía escoltará a algunos convoyes de bomberos en Nochevieja",
+    "text": "El objetivo es evitar que sufran actos de violencia.",
+    "source": "RTBF",
+    "lang": "fr",
+    "url": "https://www.rtbf.be/article/bruxelles-certains-convois-de-pompiers-seront-escortes-par-la-police-lors-du-nouvel-an-11835888"
+   },
+   {
+    "title": "Los bomberos de Bruselas hacen catorce intervenciones por la lluvia",
+    "text": "Fueron por calles inundadas al atascarse los sumideros.",
+    "source": "RTBF",
+    "lang": "fr",
+    "url": "https://www.rtbf.be/article/intemperies-quatorze-interventions-des-pompiers-a-bruxelles-en-raison-des-precipitations-11835986"
+   }
+  ]
+ },
+ {
   "date": "2026-12-29",
   "news": [
    {

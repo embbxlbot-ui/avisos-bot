@@ -609,62 +609,7 @@
    "https://x.com/IC_Bruselas/status/2137881341438091307"
   ]
  },
- "pending": {
-  "resumen-2026-12-30": {
-   "caption": "Noticias de hoy en Bruselas y Bélgica, 30 de diciembre\n\nLa STIB, en Bruselas, sube los precios el 1 de febrero de 2027\nSuben los billetes y los abonos mensuales y anuales. Los de jóvenes y mayores no cambian.\nVRT NWS: https://vrtnws.be/p.dLR0D5m5e\n\nBruselas: la policía escoltará a algunos convoyes de bomberos en Nochevieja\nEl objetivo es evitar que sufran actos de violencia.\nRTBF: https://www.rtbf.be/article/bruxelles-certains-convois-de-pompiers-seront-escortes-par-la-police-lors-du-nouvel-an-11835888\n\nLos bomberos de Bruselas hacen catorce intervenciones por la lluvia\nFueron por calles inundadas al atascarse los sumideros.\nRTBF: https://www.rtbf.be/article/intemperies-quatorze-interventions-des-pompiers-a-bruxelles-en-raison-des-precipitations-11835986\n\nEnlace en la bio a cada noticia.\nTitulares y frases traducidos automáticamente. El texto que vale es el del medio.\n\nCuenta no oficial.",
-   "date": "2026-12-30",
-   "digest": [
-    {
-     "title": "La STIB, en Bruselas, sube los precios el 1 de febrero de 2027",
-     "text": "Suben los billetes y los abonos mensuales y anuales. Los de jóvenes y mayores no cambian.",
-     "source": "VRT NWS",
-     "lang": "nl",
-     "url": "https://vrtnws.be/p.dLR0D5m5e"
-    },
-    {
-     "title": "Bruselas: la policía escoltará a algunos convoyes de bomberos en Nochevieja",
-     "text": "El objetivo es evitar que sufran actos de violencia.",
-     "source": "RTBF",
-     "lang": "fr",
-     "url": "https://www.rtbf.be/article/bruxelles-certains-convois-de-pompiers-seront-escortes-par-la-police-lors-du-nouvel-an-11835888"
-    },
-    {
-     "title": "Los bomberos de Bruselas hacen catorce intervenciones por la lluvia",
-     "text": "Fueron por calles inundadas al atascarse los sumideros.",
-     "source": "RTBF",
-     "lang": "fr",
-     "url": "https://www.rtbf.be/article/intemperies-quatorze-interventions-des-pompiers-a-bruxelles-en-raison-des-precipitations-11835986"
-    }
-   ],
-   "original": {
-    "https://vrtnws.be/p.dLR0D5m5e": {
-     "title": "Tarieven bij Brusselse vervoersmaatschappij MIVB stijgen op 1 februari",
-     "lead": "Vanaf 1 februari 2027 stijgen de tarieven van de Brusselse vervoersmaatschappij MIVB. Zowel individuele tickets als maand- en jaarabonnementen worden duurder. De prijs van de voordelige abonnementen voor jongeren en senioren blijft gelijk. Dat bevestigt de MIVB. De prijsverhoging was al aangekondigd naar aanleiding van de begroting van het Brussels Gewest en is dus het gevolg van een politieke beslissing van de Brusselse regering."
-    },
-    "https://vrtnws.be/p.VLNwDlny6": {
-     "title": "31 kilo drugs in koffer vol 'chocolade' op luchthaven: studente uit Leuven vrijgesproken als drugskoerier",
-     "lead": "Een Vietnamese studente uit Leuven is door de Brusselse correctionele rechtbank vrijgesproken voor drugsfeiten. Ze werd betrapt op de luchthaven van Zaventem met 31 kilogram drugs in haar koffer, maar dacht zelf dat het om chocolade ging. In VRT NWS Pano vertelde ze vorige maand hoe ze nietsvermoedend werd ingeschakeld als drugskoerier."
-    },
-    "https://www.rtbf.be/article/bruxelles-certains-convois-de-pompiers-seront-escortes-par-la-police-lors-du-nouvel-an-11835888": {
-     "title": "Bruxelles : certains convois de pompiers seront escortés par la police lors du Nouvel An",
-     "lead": "L’objectif est d’éviter que les pompiers soient victimes d’actes de violence, indique l’organisme régional chargé..."
-    },
-    "https://www.rtbf.be/article/intemperies-quatorze-interventions-des-pompiers-a-bruxelles-en-raison-des-precipitations-11835986": {
-     "title": "Intempéries : Quatorze interventions des pompiers à Bruxelles en raison des précipitations",
-     "lead": "Les interventions concernaient des voiries inondées à la suite de l'obstruction d'avaloirs. \"Nos équipes sont notamment..."
-    },
-    "https://www.brusselstimes.com/eu-affairs/2467870/ebrd-targets-moldovas-energy-crisis-womens-firms-with-e10m-eu-backed-loans/": {
-     "title": "EBRD targets Moldova’s energy crisis, women's firms with €10m EU-backed loans",
-     "lead": "EBRD steps up support in Moldova: energy-efficient housing & women-led firms to benefit from €10m financing backed by EU and Norwegian donors."
-    }
-   },
-   "message_id": 396,
-   "auto_at": "2026-12-30T21:00:00+01:00",
-   "reviewed": true,
-   "image": "resumen-2026-12-30-revisado",
-   "creation_id": "18143926021756209"
-  }
- },
+ "pending": {},
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
@@ -676,7 +621,8 @@
   "resumen-2026-12-28",
   "correccion-de-lijn",
   "2137881341438091307",
-  "resumen-2026-12-29"
+  "resumen-2026-12-29",
+  "resumen-2026-12-30"
  ],
  "queue_done": [
   "cola-vivencia-2027",
