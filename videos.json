@@ -1,5 +1,38 @@
 [
  {
+  "date": "2026-12-31",
+  "news": [
+   {
+    "title": "Baja el precio máximo de los carburantes el 1 de enero",
+    "text": "El diésel (B7) baja 6,6 céntimos, hasta 2,027 euros el litro. La gasolina 95 (E10) baja 0,4 céntimos, hasta 1,804 euros.",
+    "source": "RTBF",
+    "lang": "fr",
+    "url": "https://www.rtbf.be/article/un-coup-de-pompe-apres-le-nouvel-an-les-prix-de-l-essence-et-du-diesel-baisseront-le-1er-janvier-11836141"
+   },
+   {
+    "title": "Antibióticos por unidad en las farmacias desde el 1 de enero",
+    "text": "La farmacia podrá dar la cantidad exacta que necesita cada paciente, en vez de la caja entera, y el precio se calculará por unidad. Vale para pastillas, cápsulas y sobres. Los jarabes quedan fuera.",
+    "source": "RTBF",
+    "lang": "fr",
+    "url": "https://www.rtbf.be/article/remboursements-hopitaux-test-du-sommeil-tabac-tout-ce-qui-change-au-1er-janvier-pour-votre-sante-en-2027-11835060"
+   },
+   {
+    "title": "Los animales del ZOO Antwerpen pasan la noche a cubierto",
+    "text": "Así no les asustan los fuegos artificiales. Para que entren las cigüeñas, los patos y otras aves, el equipo usa silbatos y campanas. Cada especie reconoce su propio sonido.",
+    "source": "VRT NWS",
+    "lang": "nl",
+    "url": "https://vrtnws.be/p.43p6xEay1"
+   },
+   {
+    "title": "Fiesta de Nochevieja para personas sin hogar en la sala AB de Bruselas",
+    "text": "El voluntariado prepara un menú de tres platos para unas 250 personas. Después hay baile.",
+    "source": "VRT NWS",
+    "lang": "nl",
+    "url": "https://vrtnws.be/p.nwv8VAKwX"
+   }
+  ]
+ },
+ {
   "date": "2026-12-29",
   "news": [
    {
