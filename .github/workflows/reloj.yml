@@ -16,7 +16,7 @@ concurrency:
 jobs:
   lanzar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     environment: espera
     steps:
       - name: Lanzar el bot
@@ -24,13 +24,32 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          inicio=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          # GitHub falla a veces con un error 500: se reintenta para que el bot no se quede parado
+          for pausa in 10 20 30 60 120 0; do
+            inicio=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .created_at) && break
+            inicio=""
+            sleep "$pausa"
+          done
+          if [ -z "$inicio" ]; then
+            echo "::error::GitHub no responde."
+            exit 1
+          fi
           espera=$(( $(date +%s) - $(date -d "$inicio" +%s) ))
           if [ "$espera" -lt 300 ]; then   # sin temporizador, el bot arrancaría sin parar
             echo "::error::El entorno 'espera' no tiene temporizador. Ponlo en Settings > Environments."
             exit 1
           fi
-          gh workflow run bot.yml --ref main
+          desde=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          for pausa in 10 20 30 60 120 0; do
+            if gh workflow run bot.yml --ref main; then exit 0; fi
+            sleep "$pausa"
+            # puede haber arrancado aunque GitHub respondiera con un error: no se lanza dos veces
+            nuevos=$(gh run list --workflow bot.yml --limit 5 --json createdAt \
+              --jq "[.[] | select(.createdAt >= \"$desde\")] | length") || nuevos=0
+            if [ "$nuevos" != "0" ]; then exit 0; fi
+          done
+          echo "::error::No se ha podido lanzar el bot."
+          exit 1
       - name: Los domingos, lanzar las estadísticas
         continue-on-error: true      # un fallo aquí no afecta al bot
         env:

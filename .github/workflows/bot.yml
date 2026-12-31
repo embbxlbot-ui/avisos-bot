@@ -48,10 +48,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          activos=$(gh run list --workflow reloj.yml --limit 20 --json status \
-            --jq '[.[] | select(.status != "completed")] | length')
-          if [ "$activos" = "0" ]; then
-            gh workflow run reloj.yml --ref main
-          else
-            echo "Ya hay un reloj en marcha."
-          fi
+          # GitHub falla a veces con un error 500: se reintenta para que el bot no se quede parado
+          for pausa in 10 20 30 60 120 0; do
+            if activos=$(gh run list --workflow reloj.yml --limit 20 --json status \
+              --jq '[.[] | select(.status != "completed")] | length'); then
+              if [ "$activos" != "0" ]; then
+                echo "Hay un reloj en marcha."
+                exit 0
+              fi
+              if gh workflow run reloj.yml --ref main; then exit 0; fi
+            fi
+            sleep "$pausa"
+          done
+          echo "::error::No se ha podido lanzar el reloj."
+          exit 1
