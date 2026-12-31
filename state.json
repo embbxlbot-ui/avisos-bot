@@ -609,7 +609,73 @@
    "https://x.com/IC_Bruselas/status/2137881341438091307"
   ]
  },
- "pending": {},
+ "pending": {
+  "resumen-2026-12-31": {
+   "caption": "Noticias de hoy en Bruselas y Bélgica, 31 de diciembre\n\nUna Navidad mágica en el Hospital Infantil Reine Fabiola: «Es muy emotivo ver cómo vuelven a sonreír»\nRTBF: https://www.rtbf.be/article/un-noel-magique-a-l-hopital-des-enfants-reine-fabiola-c-est-tres-touchant-de-les-voir-retrouver-le-sourire-11836215\n\nEl ministro de Justicia belga baraja la posibilidad de alojar a los reclusos en bases militares\nLa ministra de Justicia, Annelies Verlinden (CD&V), está estudiando tres posibles emplazamientos militares para crear capacidad adicional temporal.\nThe Brussels Times: https://www.brusselstimes.com/belgium/2468431/belgian-justice-ministers-considers-housing-inmates-on-military-bases/\n\nQuien alquile una vivienda durante el Tomorrowland deberá pagar al menos 600 euros de impuestos en Rumst\nQuien alquile una habitación o una vivienda completa en Rumst deberá pagar un elevado impuesto municipal por ello a partir de 2027.\nVRT NWS: https://vrtnws.be/p.QAbwp0VOj\n\nLos bomberos y la policía de Bruselas fueron apedreados en Laken mientras apagaban unos contenedores de basura: un agente resultó herido por un ladrillo\nEl miércoles por la noche, los bomberos y la policía de Bruselas fueron objeto de lanzamientos de proyectiles durante una intervención en Laken.\nVRT NWS: https://vrtnws.be/p.43p6yvQEo\n\nUna segunda vida para los árboles de Navidad de Bruselas, cuya recogida comenzará el 4 de enero\nRTBF: https://www.rtbf.be/article/une-seconde-vie-pour-les-sapins-de-noel-bruxellois-collectes-des-le-4-janvier-11836157\n\nEnlace en la bio a cada noticia.\nTitulares y frases traducidos automáticamente. El texto que vale es el del medio.\n\nCuenta no oficial.",
+   "date": "2026-12-31",
+   "digest": [
+    {
+     "title": "Una Navidad mágica en el Hospital Infantil Reine Fabiola: «Es muy emotivo ver cómo vuelven a sonreír»",
+     "text": "",
+     "source": "RTBF",
+     "lang": "fr",
+     "url": "https://www.rtbf.be/article/un-noel-magique-a-l-hopital-des-enfants-reine-fabiola-c-est-tres-touchant-de-les-voir-retrouver-le-sourire-11836215"
+    },
+    {
+     "title": "El ministro de Justicia belga baraja la posibilidad de alojar a los reclusos en bases militares",
+     "text": "La ministra de Justicia, Annelies Verlinden (CD&V), está estudiando tres posibles emplazamientos militares para crear capacidad adicional temporal.",
+     "source": "The Brussels Times",
+     "lang": "en",
+     "url": "https://www.brusselstimes.com/belgium/2468431/belgian-justice-ministers-considers-housing-inmates-on-military-bases/"
+    },
+    {
+     "title": "Quien alquile una vivienda durante el Tomorrowland deberá pagar al menos 600 euros de impuestos en Rumst",
+     "text": "Quien alquile una habitación o una vivienda completa en Rumst deberá pagar un elevado impuesto municipal por ello a partir de 2027.",
+     "source": "VRT NWS",
+     "lang": "nl",
+     "url": "https://vrtnws.be/p.QAbwp0VOj"
+    },
+    {
+     "title": "Los bomberos y la policía de Bruselas fueron apedreados en Laken mientras apagaban unos contenedores de basura: un agente resultó herido por un ladrillo",
+     "text": "El miércoles por la noche, los bomberos y la policía de Bruselas fueron objeto de lanzamientos de proyectiles durante una intervención en Laken.",
+     "source": "VRT NWS",
+     "lang": "nl",
+     "url": "https://vrtnws.be/p.43p6yvQEo"
+    },
+    {
+     "title": "Una segunda vida para los árboles de Navidad de Bruselas, cuya recogida comenzará el 4 de enero",
+     "text": "",
+     "source": "RTBF",
+     "lang": "fr",
+     "url": "https://www.rtbf.be/article/une-seconde-vie-pour-les-sapins-de-noel-bruxellois-collectes-des-le-4-janvier-11836157"
+    }
+   ],
+   "original": {
+    "https://www.rtbf.be/article/un-noel-magique-a-l-hopital-des-enfants-reine-fabiola-c-est-tres-touchant-de-les-voir-retrouver-le-sourire-11836215": {
+     "title": "Un Noël magique à l’hôpital des enfants Reine Fabiola : \"C’est très touchant de les voir retrouver le sourire\"",
+     "lead": "Outre le personnel soignant, l’hôpital universitaire des enfants Reine Fabiola travaille aussi avec des éducateurs..."
+    },
+    "https://www.brusselstimes.com/belgium/2468431/belgian-justice-ministers-considers-housing-inmates-on-military-bases/": {
+     "title": "Belgian Justice Ministers considers housing inmates on military bases",
+     "lead": "Justice Minister Annelies Verlinden (CD&V) is studying three possible military sites to create temporary extra capacity."
+    },
+    "https://vrtnws.be/p.QAbwp0VOj": {
+     "title": "Wie huis verhuurt tijdens Tomorrowland, moet in Rumst minstens 600 euro belasting betalen",
+     "lead": "Wie een kamer of volledige woning verhuurt in Rumst moet daar vanaf 2027 een forse gemeentebelasting op betalen. Dat schrijft Gazet van Antwerpen en wordt ook aan onze redactie bevestigd. Dat de maatregel vooral mensen treft die tijdens Tomorrowland willen verhuren, wordt door de gemeente tegengesproken."
+    },
+    "https://vrtnws.be/p.43p6yvQEo": {
+     "title": "Brusselse brandweer en politie bekogeld in Laken tijdens blussen van vuilnisbakken: agent geraakt door steen",
+     "lead": "De Brusselse brandweer en politie zijn woensdagavond bekogeld met projectielen tijdens een interventie in Laken. Een politieagent werd door een steen aan zijn knie geraakt en moest naar het ziekenhuis. De politie heeft een onderzoek geopend."
+    },
+    "https://www.rtbf.be/article/une-seconde-vie-pour-les-sapins-de-noel-bruxellois-collectes-des-le-4-janvier-11836157": {
+     "title": "Une seconde vie pour les sapins de Noël bruxellois, collectés dès le 4 janvier",
+     "lead": "Avant de mettre leur sapin à la rue, les Bruxellois sont cependant invités à le débarrasser de ses boules, guirlandes et..."
+    }
+   },
+   "message_id": 399,
+   "auto_at": "2026-12-31T21:00:00+01:00"
+  }
+ },
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
@@ -667,6 +733,6 @@
  "story_jobs": {},
  "x_error": null,
  "x_since": "2137881341438091307",
- "digest_last": "2026-12-30",
+ "digest_last": "2026-12-31",
  "x_next": 1798747069
 }
