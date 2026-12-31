@@ -1,28 +1,31 @@
 {
- "date": "2026-12-30",
+ "date": "2026-12-31",
  "reviewed": [
-  "https://vrtnws.be/p.dLR0D5m5e",
-  "https://vrtnws.be/p.VLNwDlny6",
-  "https://www.rtbf.be/article/bruxelles-certains-convois-de-pompiers-seront-escortes-par-la-police-lors-du-nouvel-an-11835888",
-  "https://www.rtbf.be/article/intemperies-quatorze-interventions-des-pompiers-a-bruxelles-en-raison-des-precipitations-11835986",
-  "https://www.brusselstimes.com/eu-affairs/2467870/ebrd-targets-moldovas-energy-crisis-womens-firms-with-e10m-eu-backed-loans/"
+  "https://www.rtbf.be/article/un-noel-magique-a-l-hopital-des-enfants-reine-fabiola-c-est-tres-touchant-de-les-voir-retrouver-le-sourire-11836215",
+  "https://www.brusselstimes.com/belgium/2468431/belgian-justice-ministers-considers-housing-inmates-on-military-bases/",
+  "https://vrtnws.be/p.QAbwp0VOj",
+  "https://vrtnws.be/p.43p6yvQEo",
+  "https://www.rtbf.be/article/une-seconde-vie-pour-les-sapins-de-noel-bruxellois-collectes-des-le-4-janvier-11836157"
  ],
  "changes": {
-  "https://vrtnws.be/p.dLR0D5m5e": {
-   "title": "La STIB, en Bruselas, sube los precios el 1 de febrero de 2027",
-   "text": "Suben los billetes y los abonos mensuales y anuales. Los de jóvenes y mayores no cambian."
+  "https://www.rtbf.be/article/un-noel-magique-a-l-hopital-des-enfants-reine-fabiola-c-est-tres-touchant-de-les-voir-retrouver-le-sourire-11836215": {
+   "title": "Navidad en el Hôpital Universitaire des Enfants Reine Fabiola: «Es muy emotivo verles recuperar la sonrisa»",
+   "text": "Además del personal sanitario, el hospital trabaja con educadores."
   },
-  "https://www.rtbf.be/article/bruxelles-certains-convois-de-pompiers-seront-escortes-par-la-police-lors-du-nouvel-an-11835888": {
-   "title": "Bruselas: la policía escoltará a algunos convoyes de bomberos en Nochevieja",
-   "text": "El objetivo es evitar que sufran actos de violencia."
+  "https://www.brusselstimes.com/belgium/2468431/belgian-justice-ministers-considers-housing-inmates-on-military-bases/": {
+   "title": "La ministra de Justicia belga estudia alojar a personas presas en bases militares",
+   "text": "Annelies Verlinden (CD&V) estudia tres emplazamientos para crear plazas temporales."
   },
-  "https://www.rtbf.be/article/intemperies-quatorze-interventions-des-pompiers-a-bruxelles-en-raison-des-precipitations-11835986": {
-   "title": "Los bomberos de Bruselas hacen catorce intervenciones por la lluvia",
-   "text": "Fueron por calles inundadas al atascarse los sumideros."
+  "https://vrtnws.be/p.43p6yvQEo": {
+   "title": "Lanzan objetos a bomberos y policías en Laken mientras apagaban contenedores",
+   "text": "Fue el miércoles por la noche. Un agente recibió una pedrada en la rodilla y tuvo que ir al hospital."
+  },
+  "https://www.rtbf.be/article/une-seconde-vie-pour-les-sapins-de-noel-bruxellois-collectes-des-le-4-janvier-11836157": {
+   "title": "Bruselas recoge los árboles de Navidad desde el 4 de enero",
+   "text": "Antes de dejarlos en la calle hay que quitarles las bolas y las guirnaldas."
   }
  },
  "remove": {
-  "https://vrtnws.be/p.VLNwDlny6": "une un delito con la nacionalidad de una persona",
-  "https://www.brusselstimes.com/eu-affairs/2467870/ebrd-targets-moldovas-energy-crisis-womens-firms-with-e10m-eu-backed-loans/": "no trata de Bruselas ni de Bélgica"
+  "https://vrtnws.be/p.QAbwp0VOj": "no queda claro a qué alquileres afecta y no es de Bruselas"
  }
 }
