@@ -1,31 +1,31 @@
 {
- "date": "2026-12-31",
+ "date": "2027-01-01",
  "reviewed": [
-  "https://www.rtbf.be/article/un-noel-magique-a-l-hopital-des-enfants-reine-fabiola-c-est-tres-touchant-de-les-voir-retrouver-le-sourire-11836215",
-  "https://www.brusselstimes.com/belgium/2468431/belgian-justice-ministers-considers-housing-inmates-on-military-bases/",
-  "https://vrtnws.be/p.QAbwp0VOj",
-  "https://vrtnws.be/p.43p6yvQEo",
-  "https://www.rtbf.be/article/une-seconde-vie-pour-les-sapins-de-noel-bruxellois-collectes-des-le-4-janvier-11836157"
+  "https://vrtnws.be/p.qENJy1YBy",
+  "https://vrtnws.be/p.43pP57O9D",
+  "https://www.rtbf.be/article/tempete-eric-treize-interventions-des-pompiers-bruxellois-en-raison-des-conditions-meteorologiques-11836434",
+  "https://www.rtbf.be/article/saint-sylvestre-a-bruxelles-les-incidents-sont-restes-limites-mais-les-feux-d-artifice-ont-encore-fait-des-blesses-11836302",
+  "https://www.brusselstimes.com/brussels/2469137/police-arrest-16-in-brussels-as-emergency-services-report-calmer-new-years-eve/"
  ],
  "changes": {
-  "https://www.rtbf.be/article/un-noel-magique-a-l-hopital-des-enfants-reine-fabiola-c-est-tres-touchant-de-les-voir-retrouver-le-sourire-11836215": {
-   "title": "Navidad en el Hôpital Universitaire des Enfants Reine Fabiola: «Es muy emotivo verles recuperar la sonrisa»",
-   "text": "Además del personal sanitario, el hospital trabaja con educadores."
+  "https://vrtnws.be/p.qENJy1YBy": {
+   "title": "Jóvenes musulmanes recogen basura de las calles en 18 municipios belgas el 1 de enero",
+   "text": "La Ahmadiyya Moslim Gemeenschap lo hace cada año por estas fechas, junto a otros voluntarios."
   },
-  "https://www.brusselstimes.com/belgium/2468431/belgian-justice-ministers-considers-housing-inmates-on-military-bases/": {
-   "title": "La ministra de Justicia belga estudia alojar a personas presas en bases militares",
-   "text": "Annelies Verlinden (CD&V) estudia tres emplazamientos para crear plazas temporales."
+  "https://vrtnws.be/p.43pP57O9D": {
+   "title": "Francia: la tormenta Eric deja 400.000 hogares sin luz y alerta roja en dos departamentos",
+   "text": "Es el dato de las 15:00. Las autoridades francesas piden prudencia en la carretera."
   },
-  "https://vrtnws.be/p.43p6yvQEo": {
-   "title": "Lanzan objetos a bomberos y policías en Laken mientras apagaban contenedores",
-   "text": "Fue el miércoles por la noche. Un agente recibió una pedrada en la rodilla y tuvo que ir al hospital."
+  "https://www.rtbf.be/article/tempete-eric-treize-interventions-des-pompiers-bruxellois-en-raison-des-conditions-meteorologiques-11836434": {
+   "title": "Tormenta Eric: los bomberos de Bruselas hacen trece intervenciones",
+   "text": "Diez fueron por calles inundadas con sumideros atascados y dos por árboles caídos."
   },
-  "https://www.rtbf.be/article/une-seconde-vie-pour-les-sapins-de-noel-bruxellois-collectes-des-le-4-janvier-11836157": {
-   "title": "Bruselas recoge los árboles de Navidad desde el 4 de enero",
-   "text": "Antes de dejarlos en la calle hay que quitarles las bolas y las guirnaldas."
+  "https://www.rtbf.be/article/saint-sylvestre-a-bruxelles-les-incidents-sont-restes-limites-mais-les-feux-d-artifice-ont-encore-fait-des-blesses-11836302": {
+   "title": "Nochevieja en Bruselas: pocos incidentes, pero los fuegos artificiales vuelven a causar heridos",
+   "text": "Unas 50.000 personas se reunieron al pie del Atomium."
   }
  },
  "remove": {
-  "https://vrtnws.be/p.QAbwp0VOj": "no queda claro a qué alquileres afecta y no es de Bruselas"
+  "https://www.brusselstimes.com/brussels/2469137/police-arrest-16-in-brussels-as-emergency-services-report-calmer-new-years-eve/": "repite la noticia de Nochevieja y las cifras de detenciones del artículo no cuadran (45 en total, 16 por zonas)"
  }
 }
