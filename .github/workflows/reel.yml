@@ -16,7 +16,7 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q requests && python reel/publicar.py
