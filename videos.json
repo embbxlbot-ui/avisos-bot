@@ -1,5 +1,38 @@
 [
  {
+  "date": "2027-01-01",
+  "news": [
+   {
+    "title": "La tormenta Eric pasa por Bélgica",
+    "text": "Esta noche puede haber rachas de hasta 90 km/h en la costa. En las Ardenas pueden caer hasta 20 cm de nieve. Si conduces, mira antes cómo están las carreteras.",
+    "source": "RTBF",
+    "lang": "fr",
+    "url": "https://www.rtbf.be/article/tempete-eric-le-suivi-avec-de-la-pluie-du-vent-et-de-la-neige-pour-ce-premier-jour-de-l-an-11836371"
+   },
+   {
+    "title": "2026 fue el año más cálido en Bélgica desde 1833",
+    "text": "La temperatura media en Uccle fue de 12,5 °C y lo normal son 11 °C. Hubo 17 días de más de 30 °C.",
+    "source": "RTBF",
+    "lang": "fr",
+    "url": "https://www.rtbf.be/article/2026-fut-l-annee-la-plus-chaude-jamais-enregistree-en-belgique-infographies-11836391"
+   },
+   {
+    "title": "Cambios desde el 1 de enero",
+    "text": "El sello para una carta normal, no prioritaria, cuesta 1,77 euros. Más de 500.000 personas que trabajan en oficinas cobrarán un 4,35 % más. Las facturas de la luz y el gas tienen que ser más claras.",
+    "source": "The Brussels Times",
+    "lang": "en",
+    "url": "https://www.brusselstimes.com/brussels-2/2467497/pay-rises-higher-bills-and-e-scooters-leave-brussels-what-changes-in-belgium-on-1-january-2027/"
+   },
+   {
+    "title": "El euro cumple 25 años en nuestros bolsillos",
+    "text": "En 2002, doce países dejaron su moneda, entre ellos Bélgica y España. Más de la mitad de las monedas de francos belgas nunca se devolvió.",
+    "source": "RTBF",
+    "lang": "fr",
+    "url": "https://www.rtbf.be/article/l-euro-est-dans-nos-portefeuilles-depuis-deja-un-quart-de-siecle-11836133"
+   }
+  ]
+ },
+ {
   "date": "2026-12-31",
   "news": [
    {
