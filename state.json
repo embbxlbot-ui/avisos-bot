@@ -609,69 +609,7 @@
    "https://x.com/IC_Bruselas/status/2137881341438091307"
   ]
  },
- "pending": {
-  "resumen-2027-01-01": {
-   "caption": "Noticias de hoy en Bruselas y Bélgica, 1 de enero\n\nJóvenes musulmanes recogen basura de las calles en 18 municipios belgas el 1 de enero\nLa Ahmadiyya Moslim Gemeenschap lo hace cada año por estas fechas, junto a otros voluntarios.\nVRT NWS: https://vrtnws.be/p.qENJy1YBy\n\nFrancia: la tormenta Eric deja 400.000 hogares sin luz y alerta roja en dos departamentos\nEs el dato de las 15:00. Las autoridades francesas piden prudencia en la carretera.\nVRT NWS: https://vrtnws.be/p.43pP57O9D\n\nTormenta Eric: los bomberos de Bruselas hacen trece intervenciones\nDiez fueron por calles inundadas con sumideros atascados y dos por árboles caídos.\nRTBF: https://www.rtbf.be/article/tempete-eric-treize-interventions-des-pompiers-bruxellois-en-raison-des-conditions-meteorologiques-11836434\n\nNochevieja en Bruselas: pocos incidentes, pero los fuegos artificiales vuelven a causar heridos\nUnas 50.000 personas se reunieron al pie del Atomium.\nRTBF: https://www.rtbf.be/article/saint-sylvestre-a-bruxelles-les-incidents-sont-restes-limites-mais-les-feux-d-artifice-ont-encore-fait-des-blesses-11836302\n\nEnlace en la bio a cada noticia.\nTitulares y frases traducidos automáticamente. El texto que vale es el del medio.\n\nCuenta no oficial.",
-   "date": "2027-01-01",
-   "digest": [
-    {
-     "title": "Jóvenes musulmanes recogen basura de las calles en 18 municipios belgas el 1 de enero",
-     "text": "La Ahmadiyya Moslim Gemeenschap lo hace cada año por estas fechas, junto a otros voluntarios.",
-     "source": "VRT NWS",
-     "lang": "nl",
-     "url": "https://vrtnws.be/p.qENJy1YBy"
-    },
-    {
-     "title": "Francia: la tormenta Eric deja 400.000 hogares sin luz y alerta roja en dos departamentos",
-     "text": "Es el dato de las 15:00. Las autoridades francesas piden prudencia en la carretera.",
-     "source": "VRT NWS",
-     "lang": "nl",
-     "url": "https://vrtnws.be/p.43pP57O9D"
-    },
-    {
-     "title": "Tormenta Eric: los bomberos de Bruselas hacen trece intervenciones",
-     "text": "Diez fueron por calles inundadas con sumideros atascados y dos por árboles caídos.",
-     "source": "RTBF",
-     "lang": "fr",
-     "url": "https://www.rtbf.be/article/tempete-eric-treize-interventions-des-pompiers-bruxellois-en-raison-des-conditions-meteorologiques-11836434"
-    },
-    {
-     "title": "Nochevieja en Bruselas: pocos incidentes, pero los fuegos artificiales vuelven a causar heridos",
-     "text": "Unas 50.000 personas se reunieron al pie del Atomium.",
-     "source": "RTBF",
-     "lang": "fr",
-     "url": "https://www.rtbf.be/article/saint-sylvestre-a-bruxelles-les-incidents-sont-restes-limites-mais-les-feux-d-artifice-ont-encore-fait-des-blesses-11836302"
-    }
-   ],
-   "original": {
-    "https://vrtnws.be/p.qENJy1YBy": {
-     "title": "Van de kust tot Eupen: in 18 Belgische steden en gemeenten ruimden moslimjongeren vandaag zwerfvuil op",
-     "lead": "In 18 Belgische steden en gemeenten trokken telkens tientallen moslimjongeren en andere vrijwilligers vanmorgen de straten op om zwerfvuil te verzamelen. Dat doet de Ahmadiyya Moslim Gemeenschap al jaren traditioneel op 1 januari. \"Van je land houden is deel van ons geloof. Dat tonen we liever met een vuilniszak in de hand dan met grote woorden\", zegt Asif Bin Owais, nationaal voorzitter van Majlis Khuddam-ul-Ahmadiyya, de jongerenvereniging van Ahmadiyya Moslim Gemeenschap."
-    },
-    "https://vrtnws.be/p.43pP57O9D": {
-     "title": "400.000 gezinnen zonder stroom en code rood in 2 departementen: storm Eric laat zich stevig voelen in Frankrijk",
-     "lead": "In Frankrijk zaten rond 15 uur 400.000 huishoudens zonder stroom na de doortocht van storm Eric, die onder meer felle winden en hevige regen met zich meebrengt. De Franse autoriteiten manen hun landgenoten aan om voorzichtig te zijn als ze de weg opgaan."
-    },
-    "https://www.rtbf.be/article/tempete-eric-treize-interventions-des-pompiers-bruxellois-en-raison-des-conditions-meteorologiques-11836434": {
-     "title": "Tempête Eric : treize interventions des pompiers bruxellois en raison des conditions météorologiques",
-     "lead": "Deux interventions concernaient des arbres tombés, dix des voiries inondées à la suite de l'obstruction d'avaloirs et une..."
-    },
-    "https://www.rtbf.be/article/saint-sylvestre-a-bruxelles-les-incidents-sont-restes-limites-mais-les-feux-d-artifice-ont-encore-fait-des-blesses-11836302": {
-     "title": "Saint-Sylvestre à Bruxelles : les incidents sont restés limités, mais les feux d’artifice ont encore fait des blessés",
-     "lead": "Les festivités de la Saint-Sylvestre ont attiré les foules, dont 50.000 personnes au pied de l’Atomium pour le..."
-    },
-    "https://www.brusselstimes.com/brussels/2469137/police-arrest-16-in-brussels-as-emergency-services-report-calmer-new-years-eve/": {
-     "title": "Police arrest 45 in Brussels as emergency services report 'calmer' New Year's Eve",
-     "lead": ""
-    }
-   },
-   "message_id": 404,
-   "auto_at": "2027-01-01T21:00:00+01:00",
-   "reviewed": true,
-   "image": "resumen-2027-01-01-revisado",
-   "creation_id": "18144419017756209"
-  }
- },
+ "pending": {},
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
@@ -685,7 +623,8 @@
   "2137881341438091307",
   "resumen-2026-12-29",
   "resumen-2026-12-30",
-  "resumen-2026-12-31"
+  "resumen-2026-12-31",
+  "resumen-2027-01-01"
  ],
  "queue_done": [
   "cola-vivencia-2027",

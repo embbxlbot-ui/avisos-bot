@@ -1,5 +1,38 @@
 [
  {
+  "date": "2027-01-01",
+  "news": [
+   {
+    "title": "Jóvenes musulmanes recogen basura de las calles en 18 municipios belgas el 1 de enero",
+    "text": "La Ahmadiyya Moslim Gemeenschap lo hace cada año por estas fechas, junto a otros voluntarios.",
+    "source": "VRT NWS",
+    "lang": "nl",
+    "url": "https://vrtnws.be/p.qENJy1YBy"
+   },
+   {
+    "title": "Francia: la tormenta Eric deja 400.000 hogares sin luz y alerta roja en dos departamentos",
+    "text": "Es el dato de las 15:00. Las autoridades francesas piden prudencia en la carretera.",
+    "source": "VRT NWS",
+    "lang": "nl",
+    "url": "https://vrtnws.be/p.43pP57O9D"
+   },
+   {
+    "title": "Tormenta Eric: los bomberos de Bruselas hacen trece intervenciones",
+    "text": "Diez fueron por calles inundadas con sumideros atascados y dos por árboles caídos.",
+    "source": "RTBF",
+    "lang": "fr",
+    "url": "https://www.rtbf.be/article/tempete-eric-treize-interventions-des-pompiers-bruxellois-en-raison-des-conditions-meteorologiques-11836434"
+   },
+   {
+    "title": "Nochevieja en Bruselas: pocos incidentes, pero los fuegos artificiales vuelven a causar heridos",
+    "text": "Unas 50.000 personas se reunieron al pie del Atomium.",
+    "source": "RTBF",
+    "lang": "fr",
+    "url": "https://www.rtbf.be/article/saint-sylvestre-a-bruxelles-les-incidents-sont-restes-limites-mais-les-feux-d-artifice-ont-encore-fait-des-blesses-11836302"
+   }
+  ]
+ },
+ {
   "date": "2026-12-31",
   "news": [
    {
