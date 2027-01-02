@@ -506,7 +506,8 @@
    "https://www.stib.brussels#17ff73fbc1",
    "https://www.stib.brussels#c66d5c60c7",
    "https://www.stib.brussels#db3a754958",
-   "https://www.stib.brussels#fed998f94c"
+   "https://www.stib.brussels#fed998f94c",
+   "https://www.stib.brussels#ebeebc8e3e"
   ],
   "consejeria-trabajo": [
    "https://www.mites.gob.es/belgica/consejeria",
@@ -609,11 +610,27 @@
    "https://x.com/IC_Bruselas/status/2137881341438091307"
   ]
  },
- "pending": {},
+ "pending": {
+  "b49f21ddfd7a": {
+   "caption": "Avería en la línea M2 del metro: 6 trenes paralizados entre TRONE y GARE DU MIDI.\n\n🇪🇸 Traducción automática. Texto original: Métro défectueux M2 6 interrompus entre TRONE et GARE DU MIDI.\n\nEnlace en la bio.\nFuente: STIB · Transporte de Bruselas\n\nℹ️ Cuenta no oficial. Contenido compartido de fuentes oficiales; no nos responsabilizamos de cambios o información desactualizada. Confirma siempre en los canales oficiales.",
+   "link": [
+    "Avería en la línea M2 del metro: 6 trenes paralizados entre TRONE y GARE DU MIDI.",
+    "https://www.stib.brussels",
+    "STIB · Transporte de Bruselas"
+   ],
+   "date": "2027-01-02",
+   "src": "stib-avisos",
+   "key": "https://www.stib.brussels#ebeebc8e3e",
+   "message_id": 411,
+   "auto_at": "2027-01-03T07:00:00+00:00"
+  }
+ },
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
- "titles": {},
+ "titles": {
+  "avería en la línea m2 del metro: 6 trenes paralizados entre trone y gare du midi.": "2027-01-02"
+ },
  "published": [
   "cola-vivencia-2027",
   "resumen-2026-12-26",
