@@ -609,7 +609,73 @@
    "https://x.com/IC_Bruselas/status/2137881341438091307"
   ]
  },
- "pending": {},
+ "pending": {
+  "resumen-2027-01-02": {
+   "caption": "Noticias de hoy en Bruselas y Bélgica, 2 de enero\n\nEl tiempo en Bélgica: chubascos esta noche, sol mañana antes de que vuelva a nevar\nLa tormenta Eric continúa su camino hacia Polonia, dejando tras de sí unos paisajes invernales realmente bonitos.\nRTBF: https://www.rtbf.be/article/meteo-en-belgique-des-giboulees-ce-soir-du-soleil-demain-avant-le-retour-de-la-neige-11835544\n\nEl banco más pequeño de Bélgica retira sus servicios de Internet por temor a los ciberataques\nEl banco más pequeño de nuestro país, BankB, con sede en Waregem, ha retirado temporalmente de la red su página web y su plataforma de banca online.\nVRT NWS: https://vrtnws.be/p.dLRdVKBb4\n\nFiesta rave en Doische: los últimos asistentes están abandonando el recinto\nRTBF: https://www.rtbf.be/article/rave-party-a-doische-les-derniers-fetards-sont-en-train-de-quitter-le-site-11836543\n\nDetienen a un joven de 16 años que apuñaló a un chico de 14 años en la nuca en el Feldheimpark, en Zaventem\nEl joven de 16 años que, a finales de octubre, apuñaló a un chico de 14 años en la nuca con un cuchillo en el Feldheimpark, en Zaventem, ha sido detenido.\nVRT NWS: https://vrtnws.be/p.oLqOe6618\n\nBrussels Airlines cancela todos los vuelos a Tel Aviv durante 72 horas\nA los pasajeros se les ofrecerá la posibilidad de cambiar su reserva o solicitar un reembolso sin coste alguno.\nThe Brussels Times: https://www.brusselstimes.com/belgium/2470015/brussels-airlines-cancels-all-flights-to-tel-aviv-for-72-hours/\n\nEnlace en la bio a cada noticia.\nTitulares y frases traducidos automáticamente. El texto que vale es el del medio.\n\nCuenta no oficial.",
+   "date": "2027-01-02",
+   "digest": [
+    {
+     "title": "El tiempo en Bélgica: chubascos esta noche, sol mañana antes de que vuelva a nevar",
+     "text": "La tormenta Eric continúa su camino hacia Polonia, dejando tras de sí unos paisajes invernales realmente bonitos.",
+     "source": "RTBF",
+     "lang": "fr",
+     "url": "https://www.rtbf.be/article/meteo-en-belgique-des-giboulees-ce-soir-du-soleil-demain-avant-le-retour-de-la-neige-11835544"
+    },
+    {
+     "title": "El banco más pequeño de Bélgica retira sus servicios de Internet por temor a los ciberataques",
+     "text": "El banco más pequeño de nuestro país, BankB, con sede en Waregem, ha retirado temporalmente de la red su página web y su plataforma de banca online.",
+     "source": "VRT NWS",
+     "lang": "nl",
+     "url": "https://vrtnws.be/p.dLRdVKBb4"
+    },
+    {
+     "title": "Fiesta rave en Doische: los últimos asistentes están abandonando el recinto",
+     "text": "",
+     "source": "RTBF",
+     "lang": "fr",
+     "url": "https://www.rtbf.be/article/rave-party-a-doische-les-derniers-fetards-sont-en-train-de-quitter-le-site-11836543"
+    },
+    {
+     "title": "Detienen a un joven de 16 años que apuñaló a un chico de 14 años en la nuca en el Feldheimpark, en Zaventem",
+     "text": "El joven de 16 años que, a finales de octubre, apuñaló a un chico de 14 años en la nuca con un cuchillo en el Feldheimpark, en Zaventem, ha sido detenido.",
+     "source": "VRT NWS",
+     "lang": "nl",
+     "url": "https://vrtnws.be/p.oLqOe6618"
+    },
+    {
+     "title": "Brussels Airlines cancela todos los vuelos a Tel Aviv durante 72 horas",
+     "text": "A los pasajeros se les ofrecerá la posibilidad de cambiar su reserva o solicitar un reembolso sin coste alguno.",
+     "source": "The Brussels Times",
+     "lang": "en",
+     "url": "https://www.brusselstimes.com/belgium/2470015/brussels-airlines-cancels-all-flights-to-tel-aviv-for-72-hours/"
+    }
+   ],
+   "original": {
+    "https://www.rtbf.be/article/meteo-en-belgique-des-giboulees-ce-soir-du-soleil-demain-avant-le-retour-de-la-neige-11835544": {
+     "title": "Météo en Belgique : des giboulées ce soir, du soleil demain avant le retour de la neige",
+     "lead": "La tempête Eric poursuit sa route vers la Pologne, laissant derrière elle de bien jolis paysages hivernaux. Les chutes de..."
+    },
+    "https://vrtnws.be/p.dLRdVKBb4": {
+     "title": "Kleinste bank van België haalt diensten offline uit vrees voor cyberaanvallen",
+     "lead": "De kleinste bank van ons land, BankB uit Waregem, heeft haar website en onlinebankingplatform tijdelijk offline gehaald. Volgens CEO Inge Ampe zijn er geen veiligheidsproblemen, maar neemt ze de maatregel uit voorzorg."
+    },
+    "https://www.rtbf.be/article/rave-party-a-doische-les-derniers-fetards-sont-en-train-de-quitter-le-site-11836543": {
+     "title": "Rave party à Doische : les derniers fêtards sont en train de quitter le site",
+     "lead": "Présent sur place des 9 heures ce samedi matin avec la police, le bourgmestre de Doische Pascal Jacquiez avait demandé..."
+    },
+    "https://vrtnws.be/p.oLqOe6618": {
+     "title": "Jongen van 16 opgepakt die jongen (14) in achterhoofd stak in Feldheimpark in Zaventem",
+     "lead": "De 16-jarige jongen die eind oktober een 14-jarige met een mes in het achterhoofd heeft gestoken in het Feldheimpark in Zaventem, is opgepakt. De jongeman werd op kerstdag aangehouden en zit momenteel in een gesloten jeugdinstelling in Everberg."
+    },
+    "https://www.brusselstimes.com/belgium/2470015/brussels-airlines-cancels-all-flights-to-tel-aviv-for-72-hours/": {
+     "title": "Brussels Airlines cancels all flights to Tel Aviv for 72 hours",
+     "lead": "Passengers will be ordered free rebooking or refund."
+    }
+   },
+   "message_id": 407,
+   "auto_at": "2027-01-02T21:00:00+01:00"
+  }
+ },
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
@@ -674,6 +740,6 @@
  "story_jobs": {},
  "x_error": null,
  "x_since": "2137881341438091307",
- "digest_last": "2027-01-01",
+ "digest_last": "2027-01-02",
  "x_next": 1798920118
 }
