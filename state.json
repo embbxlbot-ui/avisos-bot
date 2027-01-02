@@ -609,62 +609,7 @@
    "https://x.com/IC_Bruselas/status/2137881341438091307"
   ]
  },
- "pending": {
-  "resumen-2027-01-02": {
-   "caption": "Noticias de hoy en Bruselas y Bélgica, 2 de enero\n\nEl tiempo en Bélgica: chubascos esta noche y sol mañana, antes de que vuelva la nieve\nLa tormenta Eric sigue su camino hacia Polonia.\nRTBF: https://www.rtbf.be/article/meteo-en-belgique-des-giboulees-ce-soir-du-soleil-demain-avant-le-retour-de-la-neige-11835544\n\nBankB, el banco más pequeño de Bélgica, desconecta su web y su banca online por precaución\nTeme ciberataques. Su directora dice que no hay problemas de seguridad y que es temporal.\nVRT NWS: https://vrtnws.be/p.dLRdVKBb4\n\nBrussels Airlines cancela sus vuelos a Tel Aviv al menos 72 horas, en principio hasta el 4 de enero\nSe puede cambiar la fecha gratis o pedir el reembolso completo.\nThe Brussels Times: https://www.brusselstimes.com/belgium/2470015/brussels-airlines-cancels-all-flights-to-tel-aviv-for-72-hours/\n\nEnlace en la bio a cada noticia.\nTitulares y frases traducidos automáticamente. El texto que vale es el del medio.\n\nCuenta no oficial.",
-   "date": "2027-01-02",
-   "digest": [
-    {
-     "title": "El tiempo en Bélgica: chubascos esta noche y sol mañana, antes de que vuelva la nieve",
-     "text": "La tormenta Eric sigue su camino hacia Polonia.",
-     "source": "RTBF",
-     "lang": "fr",
-     "url": "https://www.rtbf.be/article/meteo-en-belgique-des-giboulees-ce-soir-du-soleil-demain-avant-le-retour-de-la-neige-11835544"
-    },
-    {
-     "title": "BankB, el banco más pequeño de Bélgica, desconecta su web y su banca online por precaución",
-     "text": "Teme ciberataques. Su directora dice que no hay problemas de seguridad y que es temporal.",
-     "source": "VRT NWS",
-     "lang": "nl",
-     "url": "https://vrtnws.be/p.dLRdVKBb4"
-    },
-    {
-     "title": "Brussels Airlines cancela sus vuelos a Tel Aviv al menos 72 horas, en principio hasta el 4 de enero",
-     "text": "Se puede cambiar la fecha gratis o pedir el reembolso completo.",
-     "source": "The Brussels Times",
-     "lang": "en",
-     "url": "https://www.brusselstimes.com/belgium/2470015/brussels-airlines-cancels-all-flights-to-tel-aviv-for-72-hours/"
-    }
-   ],
-   "original": {
-    "https://www.rtbf.be/article/meteo-en-belgique-des-giboulees-ce-soir-du-soleil-demain-avant-le-retour-de-la-neige-11835544": {
-     "title": "Météo en Belgique : des giboulées ce soir, du soleil demain avant le retour de la neige",
-     "lead": "La tempête Eric poursuit sa route vers la Pologne, laissant derrière elle de bien jolis paysages hivernaux. Les chutes de..."
-    },
-    "https://vrtnws.be/p.dLRdVKBb4": {
-     "title": "Kleinste bank van België haalt diensten offline uit vrees voor cyberaanvallen",
-     "lead": "De kleinste bank van ons land, BankB uit Waregem, heeft haar website en onlinebankingplatform tijdelijk offline gehaald. Volgens CEO Inge Ampe zijn er geen veiligheidsproblemen, maar neemt ze de maatregel uit voorzorg."
-    },
-    "https://www.rtbf.be/article/rave-party-a-doische-les-derniers-fetards-sont-en-train-de-quitter-le-site-11836543": {
-     "title": "Rave party à Doische : les derniers fêtards sont en train de quitter le site",
-     "lead": "Présent sur place des 9 heures ce samedi matin avec la police, le bourgmestre de Doische Pascal Jacquiez avait demandé..."
-    },
-    "https://vrtnws.be/p.oLqOe6618": {
-     "title": "Jongen van 16 opgepakt die jongen (14) in achterhoofd stak in Feldheimpark in Zaventem",
-     "lead": "De 16-jarige jongen die eind oktober een 14-jarige met een mes in het achterhoofd heeft gestoken in het Feldheimpark in Zaventem, is opgepakt. De jongeman werd op kerstdag aangehouden en zit momenteel in een gesloten jeugdinstelling in Everberg."
-    },
-    "https://www.brusselstimes.com/belgium/2470015/brussels-airlines-cancels-all-flights-to-tel-aviv-for-72-hours/": {
-     "title": "Brussels Airlines cancels all flights to Tel Aviv for 72 hours",
-     "lead": "Passengers will be ordered free rebooking or refund."
-    }
-   },
-   "message_id": 408,
-   "auto_at": "2027-01-02T21:00:00+01:00",
-   "reviewed": true,
-   "image": "resumen-2027-01-02-revisado",
-   "creation_id": "18144587788756209"
-  }
- },
+ "pending": {},
  "last": {
   "exteriores-recomendaciones": "2026-12-26"
  },
@@ -679,7 +624,8 @@
   "resumen-2026-12-29",
   "resumen-2026-12-30",
   "resumen-2026-12-31",
-  "resumen-2027-01-01"
+  "resumen-2027-01-01",
+  "resumen-2027-01-02"
  ],
  "queue_done": [
   "cola-vivencia-2027",

@@ -1,5 +1,31 @@
 [
  {
+  "date": "2027-01-02",
+  "news": [
+   {
+    "title": "El tiempo en Bélgica: chubascos esta noche y sol mañana, antes de que vuelva la nieve",
+    "text": "La tormenta Eric sigue su camino hacia Polonia.",
+    "source": "RTBF",
+    "lang": "fr",
+    "url": "https://www.rtbf.be/article/meteo-en-belgique-des-giboulees-ce-soir-du-soleil-demain-avant-le-retour-de-la-neige-11835544"
+   },
+   {
+    "title": "BankB, el banco más pequeño de Bélgica, desconecta su web y su banca online por precaución",
+    "text": "Teme ciberataques. Su directora dice que no hay problemas de seguridad y que es temporal.",
+    "source": "VRT NWS",
+    "lang": "nl",
+    "url": "https://vrtnws.be/p.dLRdVKBb4"
+   },
+   {
+    "title": "Brussels Airlines cancela sus vuelos a Tel Aviv al menos 72 horas, en principio hasta el 4 de enero",
+    "text": "Se puede cambiar la fecha gratis o pedir el reembolso completo.",
+    "source": "The Brussels Times",
+    "lang": "en",
+    "url": "https://www.brusselstimes.com/belgium/2470015/brussels-airlines-cancels-all-flights-to-tel-aviv-for-72-hours/"
+   }
+  ]
+ },
+ {
   "date": "2027-01-01",
   "news": [
    {
