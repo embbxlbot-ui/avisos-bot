@@ -1,31 +1,28 @@
 {
- "date": "2027-01-01",
+ "date": "2027-01-02",
  "reviewed": [
-  "https://vrtnws.be/p.qENJy1YBy",
-  "https://vrtnws.be/p.43pP57O9D",
-  "https://www.rtbf.be/article/tempete-eric-treize-interventions-des-pompiers-bruxellois-en-raison-des-conditions-meteorologiques-11836434",
-  "https://www.rtbf.be/article/saint-sylvestre-a-bruxelles-les-incidents-sont-restes-limites-mais-les-feux-d-artifice-ont-encore-fait-des-blesses-11836302",
-  "https://www.brusselstimes.com/brussels/2469137/police-arrest-16-in-brussels-as-emergency-services-report-calmer-new-years-eve/"
+  "https://www.rtbf.be/article/meteo-en-belgique-des-giboulees-ce-soir-du-soleil-demain-avant-le-retour-de-la-neige-11835544",
+  "https://vrtnws.be/p.dLRdVKBb4",
+  "https://www.rtbf.be/article/rave-party-a-doische-les-derniers-fetards-sont-en-train-de-quitter-le-site-11836543",
+  "https://vrtnws.be/p.oLqOe6618",
+  "https://www.brusselstimes.com/belgium/2470015/brussels-airlines-cancels-all-flights-to-tel-aviv-for-72-hours/"
  ],
  "changes": {
-  "https://vrtnws.be/p.qENJy1YBy": {
-   "title": "Jóvenes musulmanes recogen basura de las calles en 18 municipios belgas el 1 de enero",
-   "text": "La Ahmadiyya Moslim Gemeenschap lo hace cada año por estas fechas, junto a otros voluntarios."
+  "https://www.rtbf.be/article/meteo-en-belgique-des-giboulees-ce-soir-du-soleil-demain-avant-le-retour-de-la-neige-11835544": {
+   "title": "El tiempo en Bélgica: chubascos esta noche y sol mañana, antes de que vuelva la nieve",
+   "text": "La tormenta Eric sigue su camino hacia Polonia."
   },
-  "https://vrtnws.be/p.43pP57O9D": {
-   "title": "Francia: la tormenta Eric deja 400.000 hogares sin luz y alerta roja en dos departamentos",
-   "text": "Es el dato de las 15:00. Las autoridades francesas piden prudencia en la carretera."
+  "https://vrtnws.be/p.dLRdVKBb4": {
+   "title": "BankB, el banco más pequeño de Bélgica, desconecta su web y su banca online por precaución",
+   "text": "Teme ciberataques. Su directora dice que no hay problemas de seguridad y que es temporal."
   },
-  "https://www.rtbf.be/article/tempete-eric-treize-interventions-des-pompiers-bruxellois-en-raison-des-conditions-meteorologiques-11836434": {
-   "title": "Tormenta Eric: los bomberos de Bruselas hacen trece intervenciones",
-   "text": "Diez fueron por calles inundadas con sumideros atascados y dos por árboles caídos."
-  },
-  "https://www.rtbf.be/article/saint-sylvestre-a-bruxelles-les-incidents-sont-restes-limites-mais-les-feux-d-artifice-ont-encore-fait-des-blesses-11836302": {
-   "title": "Nochevieja en Bruselas: pocos incidentes, pero los fuegos artificiales vuelven a causar heridos",
-   "text": "Unas 50.000 personas se reunieron al pie del Atomium."
+  "https://www.brusselstimes.com/belgium/2470015/brussels-airlines-cancels-all-flights-to-tel-aviv-for-72-hours/": {
+   "title": "Brussels Airlines cancela sus vuelos a Tel Aviv al menos 72 horas, en principio hasta el 4 de enero",
+   "text": "Se puede cambiar la fecha gratis o pedir el reembolso completo."
   }
  },
  "remove": {
-  "https://www.brusselstimes.com/brussels/2469137/police-arrest-16-in-brussels-as-emergency-services-report-calmer-new-years-eve/": "repite la noticia de Nochevieja y las cifras de detenciones del artículo no cuadran (45 en total, 16 por zonas)"
+  "https://www.rtbf.be/article/rave-party-a-doische-les-derniers-fetards-sont-en-train-de-quitter-le-site-11836543": "suceso menor de fuera de Bruselas",
+  "https://vrtnws.be/p.oLqOe6618": "suceso de fuera de Bruselas, de octubre y con menores"
  }
 }
