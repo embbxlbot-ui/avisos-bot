@@ -1,5 +1,38 @@
 [
  {
+  "date": "2027-01-02",
+  "news": [
+   {
+    "title": "Empiezan las rebajas de invierno en Bélgica",
+    "text": "En Flandes, los descuentos empiezan en un 30 % de media. Más de una cuarta parte de los comercios rebaja ya un 40 o un 50 %.",
+    "source": "The Brussels Times",
+    "lang": "en",
+    "url": "https://www.brusselstimes.com/belgium/2469940/retailers-target-january-bargain-hunters-with-large-discounts/"
+   },
+   {
+    "title": "Miles de personas pasean por la nieve en las Hautes-Fagnes",
+    "text": "Hoy había hasta 15 cm de nieve. El domingo por la tarde saldrá el sol. El lunes por la mañana puede haber hielo en las carreteras: si conduces, ten cuidado.",
+    "source": "RTBF",
+    "lang": "fr",
+    "url": "https://www.rtbf.be/article/balade-enneigee-dans-les-fagnes-pour-des-milliers-de-personnes-11836648"
+   },
+   {
+    "title": "Préstamos baratos para renovar la casa en Flandes",
+    "text": "Más de 57.000 hogares que compraron en 2023 o 2024 una vivienda con etiqueta energética E o F podrán pedir el préstamo Mijn VerbouwLening. Quienes menos ganan no pagan intereses.",
+    "source": "The Brussels Times",
+    "lang": "en",
+    "url": "https://www.brusselstimes.com/belgium/2470075/over-50000-flemish-homeowners-to-gain-access-to-cheap-loans/"
+   },
+   {
+    "title": "Los reyes de Bélgica salen en la serie flamenca Familie",
+    "text": "Philippe y Mathilde reciben en Laeken a los personajes de Annie Geeraerts y Ray Verhaeghe, que tienen 100 años. El capítulo está desde hoy en VTM GO+ y se emite en VTM el viernes 8 de enero.",
+    "source": "The Brussels Times",
+    "lang": "en",
+    "url": "https://www.brusselstimes.com/belgium/2470011/king-philippe-and-queen-mathilde-to-make-flemish-soap-opera-debut/"
+   }
+  ]
+ },
+ {
   "date": "2027-01-01",
   "news": [
    {
